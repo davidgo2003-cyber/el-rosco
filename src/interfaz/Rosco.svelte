@@ -4,7 +4,7 @@
   import type { VistaPublica } from "../compartido/vista";
   import { contarLetras } from "../motor/partida";
   import type { EstadoLetra } from "../motor/tipos";
-  import { movimientoReducido } from "./movimiento";
+  import { caminoCorto, movimientoReducido } from "./movimiento";
 
   interface Props {
     vista: VistaPublica;
@@ -50,6 +50,32 @@
     return definicion;
   });
 
+  // El primer plano es solo para jugar: antes de empezar y al final se ve el rosco entero.
+  // El concursante no tiene una definición que leer, así que también lo ve entero.
+  const camara = $derived(vista.camara === "cerca" && (enGrande || !enJuego) ? "inclina" : vista.camara);
+
+  // En primer plano gira el rosco; en las demás cámaras, solo se mueve el foco
+  let giro = $state(0);
+  let atencion = $state(0);
+  $effect.pre(() => {
+    const angulo = (vista.actual ?? 0) * paso;
+    giro = caminoCorto(giro, camara === "cerca" ? 90 - angulo : 0);
+    atencion = caminoCorto(atencion, angulo);
+  });
+
+  let plano: HTMLElement;
+  let destello: HTMLElement;
+
+  /** Luz de color que sale de la letra. Con la cámara fija no hay. */
+  function iluminar(indice: number, color: string) {
+    const disco = discos[indice]?.getBoundingClientRect();
+    if (!disco || camara === "fija") return;
+    destello.style.setProperty("--x", `${disco.x + disco.width / 2}px`);
+    destello.style.setProperty("--y", `${disco.y + disco.height / 2}px`);
+    destello.style.setProperty("--color", color);
+    destello.animate({ opacity: [0, 0.7, 0] }, { duration: 650, easing: "ease-out" });
+  }
+
   // Animaciones de cada jugada, en esta pantalla y en la del concursante
   const discos: HTMLElement[] = $state([]);
   let previa: VistaPublica | null = null;
@@ -65,12 +91,21 @@
 
     switch (suceso.tipo) {
       case "acierto":
+        iluminar(suceso.indice, "var(--green)");
         discos[suceso.indice]?.animate(
           { translate: ["0 0", "0 -45%", "0 0", "0 -12%", "0 0"] },
           { duration: 550, easing: "ease-out" }
         );
         break;
       case "fallo":
+        iluminar(suceso.indice, "var(--red)");
+        if (camara !== "fija") {
+          // Se suma a la posición de la cámara
+          plano.animate(
+            { translate: ["0 0", "-9px 0", "8px 0", "-5px 0", "3px 0", "0 0"] },
+            { duration: 340, composite: "add" }
+          );
+        }
         discos[suceso.indice]?.animate(
           { translate: ["0 0", "-18% 0", "16% 0", "-11% 0", "6% 0", "0 0"] },
           { duration: 450, easing: "ease-in-out" }
@@ -91,22 +126,34 @@
   }
 </script>
 
-<section class="rosco" data-fase={vista.fase} aria-label="Rosco de letras">
-  <ol class="rosco__letters">
-    {#each vista.rosco as casilla, i (casilla.letra)}
-      <li class="letter" style:--angle="{i * paso}deg">
-        <span
-          class="letter__disc"
-          bind:this={discos[i]}
-          style:--i={i}
-          data-estado={casilla.estado}
-          aria-current={i === vista.actual ? "true" : undefined}
-        >
-          {casilla.letra}<span class="visually-hidden">, {NOMBRES[casilla.estado]}</span>
-        </span>
-      </li>
-    {/each}
-  </ol>
+<section
+  class="rosco"
+  data-fase={vista.fase}
+  data-camara={camara}
+  aria-label="Rosco de letras"
+  style:--giro="{giro}deg"
+  style:--atencion="{atencion}deg"
+>
+  <div class="rosco__destello" bind:this={destello}></div>
+  <div class="rosco__plano" bind:this={plano}>
+    <div class="rosco__foco"></div>
+    <div class="rosco__fondo"></div>
+    <ol class="rosco__letters">
+      {#each vista.rosco as casilla, i (casilla.letra)}
+        <li class="letter" style:--angle="{i * paso}deg">
+          <span
+            class="letter__disc"
+            bind:this={discos[i]}
+            style:--i={i}
+            data-estado={casilla.estado}
+            aria-current={i === vista.actual ? "true" : undefined}
+          >
+            {casilla.letra}<span class="visually-hidden">, {NOMBRES[casilla.estado]}</span>
+          </span>
+        </li>
+      {/each}
+    </ol>
+  </div>
 
   <div class="rosco__center">
     <div aria-live="polite">
@@ -133,4 +180,13 @@
     <span class="counter__value">{total.acierto}</span>
     <span class="counter__label">aciertos</span>
   </div>
+
+  {#if camara === "cerca"}
+    <!-- En primer plano no caben todas las letras: esta tira las resume -->
+    <div class="rosco__tira" aria-hidden="true">
+      {#each vista.rosco as casilla, i (casilla.letra)}
+        <span data-estado={casilla.estado} data-actual={i === vista.actual}>{casilla.letra}</span>
+      {/each}
+    </div>
+  {/if}
 </section>

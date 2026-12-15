@@ -1,4 +1,5 @@
 import { LETRAS, type Letra } from "../datos/letras";
+import { caminoCorto } from "./movimiento";
 import type { Modo } from "./sesion";
 
 export type Nivel = "menu" | "modos";
@@ -34,9 +35,7 @@ const LADO: Record<Nivel, number> = { menu: 90, modos: 0 };
 
 /** Grados que debe tener el rosco para enseñar una letra, girando por el camino más corto. */
 export function girarHasta(giro: number, nivel: Nivel, letra: Letra): number {
-  const destino = LADO[nivel] - LETRAS.indexOf(letra) * PASO;
-  const resto = (((destino - giro) % 360) + 360) % 360;
-  return giro + (resto > 180 ? resto - 360 : resto);
+  return caminoCorto(giro, LADO[nivel] - LETRAS.indexOf(letra) * PASO);
 }
 
 /** Qué opción queda elegida al pulsar una tecla, o null si no es una tecla de movimiento. */

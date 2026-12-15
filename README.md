@@ -99,6 +99,7 @@ Crea en la carpeta `dist/`:
 - Modos familiar e individual.
 - Editor de preguntas: crear, corregir, ocultar, importar y exportar, con temáticas propias.
 - Roscos creados con IA sobre la temática que elijas. Es lo único que usa internet y necesita una clave propia de la [API de Claude](https://platform.claude.com), de pago por uso; se guarda cifrada en el ordenador.
+- Tres cámaras para la partida, que se eligen en Ajustes: clásica, se inclina y primer plano. La luz cambia con la temática y se vuelve roja al acabarse el tiempo.
 - Sonidos propios, animaciones en cada jugada y confeti al completar el rosco. El silencio se recuerda.
 - Animación de entrada, menú principal y elección de modo, con sonido. La animación se salta con cualquier tecla y se puede quitar en Ajustes.
 - Pantalla para preparar la partida: concursante, tiempo, temática y dificultad.

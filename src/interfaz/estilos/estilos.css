@@ -81,12 +81,74 @@ body {
    Fondo de plató
    ---------------------------------------------------------- */
 
+/* Registrados para que un cambio de color sea gradual */
+@property --cielo {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #08206e;
+}
+
+@property --cielo-medio {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #061650;
+}
+
+@property --halo {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4a86ff;
+}
+
+@property --rayo {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #62e0ff;
+}
+
 .stage {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: radial-gradient(120% 85% at 50% 40%, var(--navy-800) 0%, #061650 42%, var(--navy-950) 78%);
+  background: radial-gradient(120% 85% at 50% 40%, var(--cielo) 0%, var(--cielo-medio) 42%, var(--navy-950) 78%);
+  transition:
+    --cielo 1.2s linear,
+    --cielo-medio 1.2s linear,
+    --halo 1.2s linear,
+    --rayo 1.2s linear;
+}
+
+/* En la partida, la luz sale de la temática y se vuelve roja al acabarse el tiempo */
+.stage[data-viva="true"] {
+  --luz: color-mix(in oklab, var(--tema), #c4122f calc(var(--tension) * 100%));
+  --cielo: color-mix(in oklab, var(--luz) 75%, var(--navy-950));
+  --cielo-medio: color-mix(in oklab, var(--luz) 42%, var(--navy-950));
+  --halo: color-mix(in oklab, var(--luz) 85%, #fff);
+  --rayo: color-mix(in oklab, var(--tema) 35%, #fff);
+}
+
+.stage__borde {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 22vmin #5a0012;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.stage__borde[data-aviso="true"] {
+  animation: borde 1s ease-out infinite;
+}
+
+@keyframes borde {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  20% {
+    opacity: 1;
+  }
 }
 
 .stage__rays {
@@ -96,7 +158,7 @@ body {
   width: 220vmax;
   height: 220vmax;
   translate: -50% -50%;
-  background: repeating-conic-gradient(from 0deg, rgb(98 224 255 / 0.1) 0deg 5deg, transparent 5deg 15deg);
+  background: repeating-conic-gradient(from 0deg, rgb(from var(--rayo) r g b / 0.1) 0deg 5deg, transparent 5deg 15deg);
   mask-image: radial-gradient(circle, #000 0%, transparent 42%);
   animation: spin 180s linear infinite;
 }
@@ -108,7 +170,7 @@ body {
   width: min(120vw, 980px);
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: radial-gradient(circle, rgb(74 134 255 / 0.45), transparent 62%);
+  background: radial-gradient(circle, rgb(from var(--halo) r g b / 0.45), transparent 62%);
 }
 
 .stage__floor {
@@ -119,8 +181,8 @@ body {
   height: 70vh;
   translate: -50% 0;
   border-radius: 50%;
-  border: 2px solid rgb(98 224 255 / 0.35);
-  background: radial-gradient(ellipse at 50% 20%, rgb(98 224 255 / 0.22), rgb(23 71 214 / 0.14) 40%, transparent 70%);
+  border: 2px solid rgb(from var(--rayo) r g b / 0.35);
+  background: radial-gradient(ellipse at 50% 20%, rgb(from var(--rayo) r g b / 0.22), rgb(from var(--halo) r g b / 0.14) 40%, transparent 70%);
 }
 
 .stage__floor::after {
@@ -160,6 +222,68 @@ body {
   position: relative;
   width: var(--size);
   aspect-ratio: 1;
+  transition:
+    --giro 1s cubic-bezier(0.4, 0, 0.2, 1),
+    --atencion 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Cámara: todo lo que se mueve con ella. Los textos van fuera para que no se deformen. */
+.rosco__plano {
+  --inclina: 0;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--size);
+  height: var(--size);
+  translate: -50% 0;
+  transform: perspective(calc(var(--size) * 1.7)) rotateX(calc(cos(var(--atencion)) * var(--inclina) * -13deg))
+    rotateY(calc(sin(var(--atencion)) * var(--inclina) * -13deg));
+  transition:
+    --inclina 0.9s ease,
+    scale 1.1s cubic-bezier(0.65, 0, 0.2, 1),
+    translate 1.1s cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+.rosco[data-camara="inclina"]:not([data-fase="fin"]) .rosco__plano {
+  --inclina: 1;
+}
+
+/* Un foco recorre el rosco de letra en letra */
+.rosco__foco {
+  --g: calc(var(--atencion) + var(--giro));
+  position: absolute;
+  inset: 25%;
+  transform: translate(calc(sin(var(--g)) * var(--radius)), calc(cos(var(--g)) * var(--radius) * -1));
+  background: radial-gradient(circle, rgb(255 197 58 / 0.5), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.rosco[data-fase="jugando"]:not([data-camara="fija"]) .rosco__foco {
+  opacity: 1;
+}
+
+.rosco__destello {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), var(--color, transparent), transparent 55%);
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: none;
+}
+
+.rosco__fondo,
+.rosco__center {
+  position: absolute;
+  inset: calc(var(--disc) + var(--size) * 0.06);
+  border-radius: 50%;
+}
+
+.rosco__fondo {
+  background: radial-gradient(circle, rgb(8 32 110 / 0.75), rgb(3 10 42 / 0.88));
+  border: 1px solid rgb(98 224 255 / 0.25);
+  box-shadow: inset 0 0 40px rgb(98 224 255 / 0.12);
+  transition: opacity 0.6s ease;
 }
 
 .rosco__letters {
@@ -178,12 +302,31 @@ body {
   width: var(--disc);
   aspect-ratio: 1;
   translate: -50% -50%;
-  transform: rotate(var(--angle)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--angle) * -1));
+  --g: calc(var(--angle) + var(--giro));
+  transform: rotate(var(--g)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--g) * -1));
 }
 
 /* La letra en juego queda por encima de sus vecinas */
 .letter:has([aria-current="true"]) {
   z-index: 1;
+}
+
+@property --giro {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --atencion {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --inclina {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 
 /* --foco pasa de 0 a 1 en la letra en juego y --latido sube y baja sin parar.
@@ -230,7 +373,7 @@ body {
   font-size: calc(var(--disc) * 0.5);
   line-height: 1;
   text-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
-  scale: calc(1 + var(--foco) * (0.12 + 0.1 * var(--latido)));
+  scale: calc(1 + var(--foco) * (var(--crece, 0.12) + 0.1 * var(--latido)));
   box-shadow:
     0 0 0 calc(var(--disc) * var(--foco) * (0.04 + 0.06 * var(--latido))) rgb(255 197 58 / 0.4),
     0 0 calc(var(--disc) * (0.28 + var(--foco) * (0.2 + 0.5 * var(--latido))))
@@ -267,16 +410,10 @@ body {
 
 /* Centro del rosco: pista y definición */
 .rosco__center {
-  position: absolute;
-  inset: calc(var(--disc) + var(--size) * 0.06);
   display: grid;
   place-content: center;
   padding: 12%;
-  border-radius: 50%;
   text-align: center;
-  background: radial-gradient(circle, rgb(8 32 110 / 0.75), rgb(3 10 42 / 0.88));
-  border: 1px solid rgb(98 224 255 / 0.25);
-  box-shadow: inset 0 0 40px rgb(98 224 255 / 0.12);
 }
 
 .clue__hint {
@@ -330,7 +467,7 @@ body {
 /* Marcadores: tiempo y aciertos en las esquinas inferiores */
 .counter {
   position: absolute;
-  bottom: 0;
+  top: calc(var(--size) * 0.82);
   width: calc(var(--size) * 0.18);
   aspect-ratio: 1;
   display: grid;
@@ -344,7 +481,7 @@ body {
 
 .counter--time {
   --ring: var(--cyan);
-  left: calc(var(--size) * -0.06);
+  left: calc(50% - var(--size) * 0.56);
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
@@ -372,7 +509,7 @@ body {
 
 .counter--hits {
   --ring: var(--green);
-  right: calc(var(--size) * -0.06);
+  left: calc(50% + var(--size) * 0.38);
 }
 
 .counter__value {
@@ -385,6 +522,114 @@ body {
 .counter__label {
   font-size: max(0.7rem, calc(var(--size) * 0.024));
   color: var(--ink-soft);
+}
+
+/* ----------------------------------------------------------
+   Cámara en primer plano: la letra a la izquierda y el texto a la derecha
+   ---------------------------------------------------------- */
+
+/* El rosco ampliado se sale por arriba y por abajo: no debe haber desplazamiento */
+.game:has([data-camara="cerca"]) {
+  overflow: clip;
+}
+
+.rosco:not([data-camara="fija"]) {
+  --crece: 0.2;
+}
+
+.rosco[data-camara="cerca"] {
+  --zoom: 2.4;
+  --texto: 45vw;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  height: var(--size);
+  aspect-ratio: auto;
+}
+
+.rosco[data-camara="cerca"] .rosco__plano {
+  scale: var(--zoom);
+  translate: calc(-50% - 26vw - var(--radius) * var(--zoom)) 0;
+}
+
+.rosco[data-camara="cerca"] .rosco__fondo {
+  opacity: 0.25;
+}
+
+.rosco[data-camara="cerca"] .rosco__center {
+  inset: 0 3vw calc(var(--size) * 0.38) var(--texto);
+  place-content: center start;
+  justify-items: start;
+  padding: 0;
+  border-radius: 0;
+  text-align: left;
+  /* Espera a que las letras dejen libre este lado */
+  animation: aparecer 0.5s ease 0.45s backwards;
+}
+
+.rosco[data-camara="cerca"] .clue__hint {
+  font-size: min(4.6vw, calc(var(--size) * 0.11));
+}
+
+.rosco[data-camara="cerca"] .clue__text {
+  margin: 0.4em 0 0;
+  max-width: none;
+  font-size: min(2.7vw, calc(var(--size) * 0.062));
+  line-height: 1.25;
+}
+
+.rosco[data-camara="cerca"] .clue__answer {
+  margin-inline: 0;
+  font-size: max(0.95rem, calc(var(--size) * 0.038));
+  text-align: center;
+}
+
+.rosco[data-camara="cerca"] .counter {
+  top: calc(var(--size) * 0.66);
+  left: var(--texto);
+}
+
+.rosco[data-camara="cerca"] .counter--hits {
+  left: calc(var(--texto) + var(--size) * 0.23);
+}
+
+.rosco__tira {
+  position: absolute;
+  left: var(--texto);
+  top: calc(var(--size) * 0.9);
+  display: flex;
+  gap: 0.28vw;
+  animation: aparecer 0.5s ease 0.45s backwards;
+}
+
+.rosco__tira span {
+  width: 1.75vw;
+  height: 1.75vw;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blue-600);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1vw;
+  line-height: 1;
+}
+
+.rosco__tira [data-estado="acierto"] {
+  background: #178f45;
+}
+
+.rosco__tira [data-estado="fallo"] {
+  background: #c81f37;
+}
+
+.rosco__tira [data-actual="true"] {
+  box-shadow: 0 0 0 0.18vw var(--gold);
+}
+
+/* Las letras ampliadas pasan por detrás de los botones */
+.controles {
+  position: relative;
+  z-index: 1;
 }
 
 /* ----------------------------------------------------------
@@ -926,6 +1171,9 @@ legend.campo__nombre {
 
 @media (prefers-reduced-motion: reduce) {
   .stage__rays,
+  .stage__borde[data-aviso="true"],
+  .rosco[data-camara="cerca"] .rosco__center,
+  .rosco__tira,
   .rosco__letters,
   .letter__disc,
   .repaso,
@@ -933,6 +1181,11 @@ legend.campo__nombre {
     animation: none;
   }
 
+  .stage,
+  .rosco,
+  .rosco__plano,
+  .rosco__foco,
+  .rosco__fondo,
   .letter__disc,
   .btn {
     transition: none;

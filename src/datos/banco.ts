@@ -1,6 +1,7 @@
 import { LETRAS } from "./letras";
 import type { Dificultad, Pregunta } from "./pregunta";
 import general from "./preguntas/general.json";
+import { TEMATICA_GENERAL } from "./tematica";
 import { problemasDe } from "./validacion";
 
 /** Comprueba una lista de preguntas leída de JSON. Lanza un error si alguna no es válida. */
@@ -43,7 +44,7 @@ export function listarTematicas(banco: readonly Pregunta[]): string[] {
   return [...new Set(banco.map((pregunta) => pregunta.tematica))].sort((a, b) => a.localeCompare(b, "es"));
 }
 
-export const TEMATICA_GENERAL = "general";
+export { TEMATICA_GENERAL };
 
 /** Cuántas letras tienen alguna pregunta de la temática. */
 export function letrasCubiertas(banco: readonly Pregunta[], tematica: string): number {

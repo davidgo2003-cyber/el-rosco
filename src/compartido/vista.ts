@@ -1,7 +1,18 @@
 import type { Letra } from "../datos/letras";
 import type { Pregunta, TipoPregunta } from "../datos/pregunta";
+import { TEMATICA_GENERAL } from "../datos/tematica";
 import { segundosRestantes } from "../motor/partida";
 import type { CasillaRosco, EstadoLetra, EstadoPartida, Fase, MotivoFin, TipoJugada } from "../motor/tipos";
+
+/** Cómo se ve el rosco durante la partida. Se elige en Ajustes. */
+export const CAMARAS = ["fija", "inclina", "cerca"] as const;
+export type Camara = (typeof CAMARAS)[number];
+
+/** Lo que no cambia las reglas, solo el aspecto. */
+export interface Ambiente {
+  tematica: string;
+  camara: Camara;
+}
 
 export interface ItemRepaso {
   letra: Letra;
@@ -15,7 +26,7 @@ export interface ItemRepaso {
  * mientras se juega: solo aparecen en el repaso, con la partida acabada.
  * Al añadir un campo, hay que añadirlo también en electron/vista.js.
  */
-export interface VistaPublica {
+export interface VistaPublica extends Ambiente {
   fase: Fase;
   motivoFin: MotivoFin | null;
   nombre: string;
@@ -34,7 +45,8 @@ export interface VistaPublica {
 export function crearVista(
   partida: EstadoPartida,
   preguntas: readonly Pregunta[],
-  nombre: string
+  nombre: string,
+  { tematica, camara }: Ambiente = { tematica: TEMATICA_GENERAL, camara: "fija" }
 ): VistaPublica {
   const { fase, actual, historial } = partida;
   const ultima = historial.at(-1);
@@ -43,6 +55,8 @@ export function crearVista(
     fase,
     motivoFin: partida.motivoFin,
     nombre,
+    tematica,
+    camara,
     segundos: segundosRestantes(partida),
     rosco: partida.rosco.map(({ letra, estado }) => ({ letra, estado })),
     actual,

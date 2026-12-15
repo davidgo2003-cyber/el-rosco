@@ -1,3 +1,6 @@
+import { CAMARAS, type Camara } from "../compartido/vista";
+
+const CLAVE_CAMARA = "rosco.camara";
 const CLAVE_SILENCIO = "rosco.silencio";
 const CLAVE_ENTRADA = "rosco.entrada";
 const CLAVE_VISTAS = "rosco.vistas";
@@ -26,6 +29,23 @@ export const guardarSilencio = (silencio: boolean) => guardarSiNo(CLAVE_SILENCIO
 /** Si se ve la animación al abrir el juego. */
 export const leerEntrada = () => leerSiNo(CLAVE_ENTRADA, true);
 export const guardarEntrada = (entrada: boolean) => guardarSiNo(CLAVE_ENTRADA, entrada);
+
+export function leerCamara(): Camara {
+  try {
+    const valor = localStorage.getItem(CLAVE_CAMARA);
+    return CAMARAS.find((camara) => camara === valor) ?? "cerca";
+  } catch {
+    return "cerca";
+  }
+}
+
+export function guardarCamara(camara: Camara): void {
+  try {
+    localStorage.setItem(CLAVE_CAMARA, camara);
+  } catch {
+    // Solo se pierde el recuerdo para la próxima vez
+  }
+}
 
 /** Ids de las preguntas que ya han salido, de la más antigua a la más reciente. */
 export function leerVistas(): string[] {

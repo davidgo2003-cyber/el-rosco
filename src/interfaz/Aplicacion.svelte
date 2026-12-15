@@ -16,7 +16,7 @@
   import Menu from "./Menu.svelte";
   import type { Destino } from "./menus";
   import { movimientoReducido } from "./movimiento";
-  import { guardarEntrada, guardarSilencio, leerEntrada, leerSilencio } from "./preferencias";
+  import { guardarCamara, guardarEntrada, guardarSilencio, leerCamara, leerEntrada, leerSilencio } from "./preferencias";
   import Preguntas from "./Preguntas.svelte";
   import Repaso from "./Repaso.svelte";
   import Rosco from "./Rosco.svelte";
@@ -78,7 +78,10 @@
   let pantalla = $state.raw<EstadoPantalla>({ abierta: false, aparte: false, haySegundoMonitor: false });
   window.presentador?.alCambiarPantalla((estado) => (pantalla = estado));
 
-  const vista = $derived(crearVista($partida, $preguntas, $ajustes.nombre));
+  let camara = $state(leerCamara());
+  $effect(() => guardarCamara(camara));
+
+  const vista = $derived(crearVista($partida, $preguntas, $ajustes.nombre, { tematica: $ajustes.tematica, camara }));
   const enTexto = $derived(JSON.stringify(vista));
   $effect(() => window.presentador?.publicar(JSON.parse(enTexto)));
 
@@ -130,7 +133,7 @@
 
 <svelte:window onkeydown={alPulsarTecla} />
 
-<Escenario />
+<Escenario {vista} />
 
 <main class="game" class:game--individual={individual}>
   {#if $partida.fase === "configuracion"}
@@ -151,6 +154,7 @@
         entrada={conEntrada}
         alternarEntrada={() => (conEntrada = !conEntrada)}
         {verEntrada}
+        bind:camara
       />
     {:else if seccion.nombre === "inicio"}
       <Inicio

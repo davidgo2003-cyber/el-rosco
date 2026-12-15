@@ -1,8 +1,24 @@
-<script lang="ts"></script>
+<script lang="ts">
+  import type { VistaPublica } from "../compartido/vista";
+  import { colorDeTematica, tensionDe } from "./ambiente";
+
+  /** Sin partida, o con la cámara fija, la luz no cambia. */
+  const { vista = null }: { vista?: VistaPublica | null } = $props();
+
+  const viva = $derived(vista !== null && vista.fase !== "configuracion" && vista.camara !== "fija");
+  const tension = $derived(viva && vista ? tensionDe(vista) : 0);
+</script>
 
 <!-- Fondo de plató: rayos de luz, halo y suelo iluminado -->
-<div class="stage" aria-hidden="true">
+<div
+  class="stage"
+  aria-hidden="true"
+  data-viva={viva}
+  style:--tema={viva && vista ? colorDeTematica(vista.tematica) : undefined}
+  style:--tension={tension}
+>
   <div class="stage__rays"></div>
   <div class="stage__glow"></div>
   <div class="stage__floor"></div>
+  <div class="stage__borde" data-aviso={tension === 1 && vista?.fase === "jugando"}></div>
 </div>

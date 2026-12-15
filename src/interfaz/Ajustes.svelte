@@ -1,12 +1,21 @@
 <script lang="ts">
+  import type { Camara } from "../compartido/vista";
+
   interface Props {
     silencio: boolean;
     alternarSilencio: () => void;
     entrada: boolean;
     alternarEntrada: () => void;
     verEntrada: () => void;
+    camara: Camara;
   }
-  const { silencio, alternarSilencio, entrada, alternarEntrada, verEntrada }: Props = $props();
+  let { silencio, alternarSilencio, entrada, alternarEntrada, verEntrada, camara = $bindable() }: Props = $props();
+
+  const CAMARAS: { valor: Camara; texto: string; detalle: string }[] = [
+    { valor: "fija", texto: "Clásica", detalle: "El rosco quieto, como siempre" },
+    { valor: "inclina", texto: "Se inclina", detalle: "El rosco entero se mueve hacia la letra" },
+    { valor: "cerca", texto: "Primer plano", detalle: "La letra y la definición en grande" }
+  ];
 
   const puente = window.presentador;
   let hayClave = $state<boolean | null>(null);
@@ -31,6 +40,19 @@
     <input type="checkbox" role="switch" checked={entrada} onchange={alternarEntrada} />
   </label>
   <button class="btn btn--menor" type="button" onclick={verEntrada}>Ver la animación</button>
+
+  <fieldset class="campo">
+    <legend class="interruptor">Cámara de la partida</legend>
+    <div class="opciones">
+      {#each CAMARAS as opcion (opcion.valor)}
+        <label class="opcion">
+          <input class="visually-hidden" type="radio" value={opcion.valor} bind:group={camara} />
+          {opcion.texto}
+          <span class="opcion__detalle">{opcion.detalle}</span>
+        </label>
+      {/each}
+    </div>
+  </fieldset>
 
   {#if hayClave !== null}
     <div class="campo">

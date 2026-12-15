@@ -30,7 +30,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 6 (menú inicial e interfaz nueva) en marcha: hechos la entrada, los menús y Ajustes. Faltan las mejoras de la partida (ver la hoja de ruta). De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Fase 6 (menú inicial e interfaz nueva) terminada. Siguiente: Fase 7 (puntuaciones y 1 contra 1). De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -60,7 +60,7 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 - `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
 - `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `generacion.ts` (revisa lo que escribe la IA y repite las letras que fallan) y `preguntas/*.json`.
 - `src/index.html` y `src/concursante.html`: las dos páginas. La del concursante no debe importar el banco ni la sesión.
-- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
+- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
 - `compilado/` (Vite) y `dist/` (electron-builder): generadas, fuera de Git.
 
 El rosco escala con la variable CSS `--size`. Colores de las letras: azul (pendiente), verde (acierto), rojo (fallo) y borde dorado (letra actual).
@@ -119,6 +119,14 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Con un clic basta: si la opción no era la elegida, primero gira y después entra. También flechas, rueda, inicial e Intro.
 - Esc vuelve atrás y solo lo atiende `Aplicacion.svelte`. En pantalla completa, el proceso principal lo usa para salir de ella y no llega a la página.
 - La entrada se salta con cualquier tecla o clic y no sale con `prefers-reduced-motion`. Los sonidos de los menús son los `Efecto` de `sonidos.ts`. Abrir el audio para la página cerca de un segundo: se hace con el telón en negro (`preparar`).
+
+### Cámaras y luz
+
+- Cámaras: `fija` (clásica), `inclina` y `cerca` (primer plano, la de por defecto). Se recuerda en `localStorage`.
+- La cámara y la temática viajan en la `VistaPublica` (`Ambiente`), así que llegan también al concursante.
+- El primer plano solo se usa mientras se juega. Antes de empezar, al final y en la pantalla del concursante se ve el rosco entero, con `inclina`.
+- `Rosco.svelte`: lo que mueve la cámara va dentro de `.rosco__plano`; los textos y marcadores, fuera. `--giro` gira el rosco y `--atencion` mueve el foco.
+- Luz: `ambiente.ts` da el color de cada temática (fijo, calculado con su nombre y nunca rojo) y la tensión de los últimos 40 s. Con la cámara clásica no cambia.
 
 ### Sonidos y animaciones
 
@@ -191,7 +199,7 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
   - Guardar los roscos generados y recurrir al banco local si no hay conexión.
 - **Fase 6 – Menú inicial e interfaz nueva** (pedido por David). Va después de la IA, que es la prioridad, y antes de los modos nuevos, que necesitan un sitio desde el que elegirse.
   - **Menú inicial** (hecho): El rosco (Familiar o Individual), Preguntas, Crear con IA y Ajustes. 1 contra 1, Puntuaciones y Fútbol se añaden al menú cuando existan. David eligió mezclar dos prototipos, con una animación de entrada.
-  - **Partida** (pendiente, preguntar a David): transición continua del menú al rosco de la partida, cámara que se acerca a la letra actual, y luces y color que cambian según la temática y la tensión del tiempo. La interfaz actual gusta: enseñar un prototipo antes de cambiarla.
+  - **Partida** (hecho): tres cámaras a elegir en Ajustes, y luz que cambia con la temática y con el tiempo. David pidió conservar las tres.
   - Debe seguir funcionando con teclado, con `prefers-reduced-motion` y sin dependencias nuevas sin preguntar.
 - **Fase 7 – Puntuaciones y 1 contra 1** (pedido por David):
   - **Puntuaciones:** guardar cada partida en un archivo local (jugador, fecha, modo, temática, nivel, aciertos, fallos y tiempo restante). Récord de cada jugador y clasificación, separados por modo y nivel para que sean comparables. Aviso de "¡Nuevo récord!" al terminar.

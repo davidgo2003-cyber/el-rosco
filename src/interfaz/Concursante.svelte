@@ -10,7 +10,7 @@
   window.concursante?.alRecibirVista((nueva) => (vista = nueva));
 </script>
 
-<Escenario />
+<Escenario {vista} />
 
 <main class="game game--concursante">
   {#if vista === null || vista.fase === "configuracion"}

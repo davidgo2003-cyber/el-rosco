@@ -6,6 +6,7 @@ const ESTADOS = ["pendiente", "acierto", "fallo"];
 const TIPOS = ["empieza", "contiene"];
 const JUGADAS = ["acierto", "fallo", "pasar"];
 const MOTIVOS = ["completado", "tiempo"];
+const CAMARAS = ["fija", "inclina", "cerca"];
 const MAX_LETRAS = 25;
 
 const esUnoDe = (valor, lista) => typeof valor === "string" && lista.includes(valor);
@@ -23,12 +24,15 @@ const esJugada = (j, letras) =>
 /** Devuelve una copia limpia de la vista, o null si no es válida. */
 function limpiarVista(dato) {
   if (dato === null || typeof dato !== "object") return null;
-  const { fase, motivoFin, nombre, segundos, rosco, actual, tipoPista, jugadas, ultimaJugada, repaso } = dato;
+  const { fase, motivoFin, nombre, tematica, camara, segundos, rosco, actual } = dato;
+  const { tipoPista, jugadas, ultimaJugada, repaso } = dato;
 
   const valida =
     esUnoDe(fase, FASES) &&
     (motivoFin === null || esUnoDe(motivoFin, MOTIVOS)) &&
     esTexto(nombre, 40) &&
+    esTexto(tematica, 100) &&
+    esUnoDe(camara, CAMARAS) &&
     esEntero(segundos, 3600) &&
     esLista(rosco) &&
     rosco.every(esCasilla) &&
@@ -43,6 +47,8 @@ function limpiarVista(dato) {
     fase,
     motivoFin,
     nombre,
+    tematica,
+    camara,
     segundos,
     rosco: rosco.map(({ letra, estado }) => ({ letra, estado })),
     actual,

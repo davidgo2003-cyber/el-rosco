@@ -13,7 +13,7 @@ function preparar() {
   return {
     motor,
     avanzar: (ms: number) => (hora += ms),
-    vista: () => crearVista(motor.obtenerEstado(), preguntas, "Ana")
+    vista: () => crearVista(motor.obtenerEstado(), preguntas, "Ana", { tematica: "cine", camara: "inclina" })
   };
 }
 

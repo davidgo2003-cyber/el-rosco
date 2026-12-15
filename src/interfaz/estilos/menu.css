@@ -405,6 +405,10 @@
    Ajustes
    ---------------------------------------------------------- */
 
+.inicio--ajustes legend {
+  margin-bottom: 0.4rem;
+}
+
 .inicio--ajustes .campo__ayuda {
   text-align: left;
 }
