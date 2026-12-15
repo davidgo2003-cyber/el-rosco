@@ -30,12 +30,14 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 0 terminada. Siguiente: Fase 1.** El motor está completo y con tests, y dibuja el rosco. Todavía no se puede jugar: faltan los controles, las pantallas, las preguntas y quien envíe el `tick` mientras corre el tiempo. No hay preload ni IPC.
+**Fase 1 terminada. Siguiente: Fase 2.** El modo familiar en una pantalla está completo: inicio, partida y final con repaso. El banco local tiene 125 preguntas de temática "general" (5 por letra). Cada rosco es aleatorio y no repite las preguntas de la partida anterior.
+
+Niveles: fácil (dificultad 1), mezclado (todas) y difícil (2 y 3). Los tests exigen al menos 2 preguntas por letra en cada temática y nivel. Los ajustes del inicio se pierden al cerrar la app. No hay preload ni IPC.
 
 ### Comandos
 
 - `npm start`: compila y abre la app.
-- `npm test`: tests del motor (Vitest).
+- `npm test`: tests del motor, las preguntas y la lógica de la interfaz (Vitest).
 - `npm run tipos`: comprobación de tipos (svelte-check).
 - `npm run dist`: genera el instalador NSIS y la versión portable para Windows en `dist/`. Puede tardar más de 10 minutos.
 
@@ -48,8 +50,8 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 - `electron/main.js`: ventana de 1280x860 sin menú. F11 pantalla completa, Esc para salir de ella, F12 devtools solo sin empaquetar.
 - `electron/protocolo.js`: sirve `compilado/` en `app://rosco/` y rechaza rutas de fuera de esa carpeta.
 - `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
-- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON).
-- `src/interfaz/`: componentes Svelte, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
+- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `banco.ts` (carga y sorteo) y `preguntas/*.json`.
+- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
 - `compilado/` (Vite) y `dist/` (electron-builder): generadas, fuera de Git.
 
 El rosco escala con la variable CSS `--size`. Colores de las letras: azul (pendiente), verde (acierto), rojo (fallo) y borde dorado (letra actual).
@@ -75,6 +77,15 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 { id, letra, tipo: "empieza" | "contiene", definicion, respuesta, alternativas: [], dificultad: 1-3, tematica }
 ```
 
+## Modos de juego
+
+La pantalla de inicio dejará elegir entre dos:
+
+- **Familiar:** hay presentador y el concursante responde en voz alta. **El concursante no debe ver la definición**: la gracia es que el presentador la lea. Su pantalla solo enseña el rosco, la letra, el tipo de pista, el tiempo y los aciertos.
+- **Individual:** juega una persona sola, sin presentador. Lee la definición en pantalla, escribe la respuesta y el juego la corrige (sin tener en cuenta tildes ni mayúsculas, y aceptando las `alternativas`).
+
+Para que solo el presentador vea las preguntas hay dos vías: una segunda pantalla (Fase 2) o el móvil o tablet del presentador en la red de casa (Fase 7). Con una sola pantalla (Fase 1) no se puede evitar que se vea la definición, solo la respuesta.
+
 ## Modo familiar
 
 - **Presentador:** ve la definición y la respuesta, lee en voz alta y controla el rosco.
@@ -89,7 +100,7 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 | Pausa / reanudar | P |
 | Ver la respuesta | Mantener R |
 
-### Reglas de la partida individual
+### Reglas con un solo concursante
 
 - Tiempo configurable, 150 s por defecto. Empieza al pulsar "Empezar".
 - Acierto y fallo marcan la letra y avanzan a la siguiente pendiente. Pasar la deja pendiente para la siguiente vuelta.
@@ -97,7 +108,7 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Acaba cuando no quedan pendientes o se agota el tiempo.
 - Deshacer recupera la letra y el turno, pero no el tiempo gastado.
 - Si la última jugada cerró el rosco, se puede deshacer desde el final y la partida vuelve en pausa. Si se agotó el tiempo, no.
-- Pasar palabra **no** detiene el tiempo en individual. Es configurable, porque con 2 jugadores sí lo detendrá. Al detenerlo, la partida queda en pausa hasta pulsar "Continuar".
+- Pasar palabra **no** detiene el tiempo con un solo concursante. Es configurable, porque con 2 jugadores sí lo detendrá. Al detenerlo, la partida queda en pausa hasta pulsar "Continuar".
 
 ### Interfaz
 
@@ -113,7 +124,7 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 
 - **Fase 0 – Base:** CLAUDE.md, herramientas, motor con máquina de estados y tests, reorganización de carpetas.
 - **Fase 1 – Modo familiar en una pantalla:** todo lo anterior, más un banco local de preguntas originales (al menos 2 por letra, temática "general") y rosco aleatorio en cada partida.
-- **Fase 2 – Dos ventanas:** público (pantalla completa, detecta el segundo monitor) y panel del presentador, sincronizados con el motor.
+- **Fase 2 – Dos ventanas y dos modos:** pantalla del público (completa, detecta el segundo monitor) y panel del presentador, sincronizados con el motor. La definición y la respuesta solo llegan al panel del presentador. Se añade el modo individual y el selector de modo.
 - **Fase 3 – Sonidos y animaciones:** acierto, fallo, pasar, cuenta atrás y rosco completado con confeti. Silenciar con M. Sonidos propios o de licencia libre, en local.
 - **Fase 4 – Gestión de preguntas:** editor, paquetes por temática, importar/exportar JSON y evitar repetir preguntas recientes.
 - **Fase 5 – Preguntas con IA:** rosco completo con la API de Claude según temática, dificultad y edad.
@@ -121,4 +132,4 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
   - Validar el JSON: la respuesta empieza por o contiene la letra, la definición no incluye la respuesta y no hay duplicados. Regenerar solo las letras inválidas.
   - Guardar los roscos generados y recurrir al banco local si no hay conexión.
 - **Fase 6 – Competición:** 2 jugadores o equipos con un rosco cada uno. Pasar o fallar cede el turno y detiene tu reloj. Marcadores y récords en un archivo local.
-- **Fase 7 – Extras:** móvil como mando (servidor local + QR + WebSocket), lectura con voz, modo infantil, estadísticas y temas visuales.
+- **Fase 7 – Extras:** móvil o tablet como panel del presentador, con las preguntas y los controles (servidor local + QR + WebSocket), lectura con voz, modo infantil, estadísticas y temas visuales.

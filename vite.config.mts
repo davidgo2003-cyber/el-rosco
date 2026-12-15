@@ -7,6 +7,7 @@ const ruta = (relativa: string) => fileURLToPath(new URL(relativa, import.meta.u
 export default defineConfig({
   root: ruta("./src"),
   base: "./",
+  cacheDir: ruta("./node_modules/.vite"),
   plugins: [svelte({ configFile: false })],
   build: {
     outDir: ruta("./compilado"),

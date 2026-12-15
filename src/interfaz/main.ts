@@ -1,7 +1,9 @@
 import { mount } from "svelte";
-import { LETRAS } from "../datos/letras";
+import { BANCO_LOCAL } from "../datos/banco";
 import { crearMotor } from "../motor/motor";
 import Aplicacion from "./Aplicacion.svelte";
+import { conectarReloj } from "./reloj";
+import { crearSesion } from "./sesion";
 import "./estilos/fuentes.css";
 import "./estilos/estilos.css";
 
@@ -9,8 +11,7 @@ const destino = document.getElementById("app");
 if (!destino) throw new Error("Falta el elemento #app");
 
 const motor = crearMotor(() => performance.now());
+const sesion = crearSesion(motor, BANCO_LOCAL);
+conectarReloj(motor);
 
-// Hasta que llegue la pantalla de inicio (Fase 1), la partida se prepara al abrir
-motor.enviar({ tipo: "configurar", letras: LETRAS });
-
-mount(Aplicacion, { target: destino, props: { motor } });
+mount(Aplicacion, { target: destino, props: { sesion } });

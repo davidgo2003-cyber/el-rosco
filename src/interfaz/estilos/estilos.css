@@ -23,12 +23,20 @@
 
   /* Medidas del rosco: todo escala a partir de --size */
   --size: min(86vw, 66vh, 620px);
-  --disc: calc(var(--size) * 0.094);
-  --radius: calc(var(--size) / 2 - var(--disc) / 2 - var(--size) * 0.012);
 
   color-scheme: dark;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* En el final, el rosco deja sitio a la lista de repaso */
+.tablero[data-final="true"] {
+  --size: min(42vw, 62vh, 560px);
+}
+
+.rosco {
+  --disc: calc(var(--size) * 0.094);
+  --radius: calc(var(--size) / 2 - var(--disc) / 2 - var(--size) * 0.012);
 }
 
 html,
@@ -122,7 +130,7 @@ body {
 .game {
   position: relative;
   z-index: 1;
-  min-height: 100%;
+  min-height: 100vh;
   display: grid;
   place-items: center;
   align-content: center;
@@ -159,7 +167,41 @@ body {
   transform: rotate(var(--angle)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--angle) * -1));
 }
 
+/* La letra en juego queda por encima de sus vecinas */
+.letter:has([aria-current="true"]) {
+  z-index: 1;
+}
+
+/* --foco pasa de 0 a 1 en la letra en juego y --latido sube y baja sin parar.
+   Al ir por separado, el cambio de letra es fluido aunque el latido esté a medias. */
+@property --foco {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --latido {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.rosco__letters {
+  animation: latido 0.9s ease-in-out infinite alternate;
+}
+
+.rosco[data-fase="pausa"] .rosco__letters {
+  animation-play-state: paused;
+}
+
+@keyframes latido {
+  to {
+    --latido: 1;
+  }
+}
+
 .letter__disc {
+  --brillo: rgb(74 134 255 / 0.55);
   width: 100%;
   height: 100%;
   padding: 0;
@@ -174,10 +216,13 @@ body {
   font-size: calc(var(--disc) * 0.5);
   line-height: 1;
   text-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
+  scale: calc(1 + var(--foco) * (0.12 + 0.1 * var(--latido)));
   box-shadow:
-    0 0 calc(var(--disc) * 0.25) rgb(74 134 255 / 0.55),
+    0 0 0 calc(var(--disc) * var(--foco) * (0.04 + 0.06 * var(--latido))) rgb(255 197 58 / 0.4),
+    0 0 calc(var(--disc) * (0.28 + var(--foco) * (0.2 + 0.5 * var(--latido))))
+      color-mix(in srgb, var(--gold) calc(var(--foco) * 100%), var(--brillo)),
     inset 0 -3px 6px rgb(0 0 0 / 0.25);
-  transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, scale 0.25s ease;
+  transition: --foco 0.4s ease, border-color 0.4s ease;
   /* Entrada: las letras aparecen una tras otra */
   animation: pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
   animation-delay: calc(var(--i) * 40ms);
@@ -185,26 +230,18 @@ body {
 
 .letter__disc[data-estado="acierto"] {
   background: radial-gradient(circle at 35% 30%, #63e894, var(--green) 60%, #12863d);
-  box-shadow:
-    0 0 calc(var(--disc) * 0.3) rgb(34 195 95 / 0.6),
-    inset 0 -3px 6px rgb(0 0 0 / 0.25);
+  --brillo: rgb(34 195 95 / 0.6);
 }
 
 .letter__disc[data-estado="fallo"] {
   background: radial-gradient(circle at 35% 30%, #ff6f80, var(--red) 60%, #a5162a);
-  box-shadow:
-    0 0 calc(var(--disc) * 0.3) rgb(238 48 72 / 0.6),
-    inset 0 -3px 6px rgb(0 0 0 / 0.25);
+  --brillo: rgb(238 48 72 / 0.6);
 }
 
 /* Letra en juego */
 .letter__disc[aria-current="true"] {
-  scale: 1.14;
+  --foco: 1;
   border-color: var(--gold);
-  box-shadow:
-    0 0 0 calc(var(--disc) * 0.05) rgb(255 197 58 / 0.35),
-    0 0 calc(var(--disc) * 0.45) rgb(255 197 58 / 0.7),
-    inset 0 -3px 6px rgb(0 0 0 / 0.25);
 }
 
 @keyframes pop {
@@ -244,6 +281,30 @@ body {
   color: var(--ink-soft);
 }
 
+.clue__text--definicion {
+  font-size: clamp(1rem, calc(var(--size) * 0.036), 1.5rem);
+  line-height: 1.3;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.clue__answer {
+  margin: 0.9em auto 0;
+  padding: 0.3em 1em;
+  min-width: 11em;
+  border: 1px dashed rgb(98 224 255 / 0.35);
+  border-radius: 999px;
+  font-size: max(0.9rem, calc(var(--size) * 0.03));
+  color: var(--ink-soft);
+}
+
+.clue__answer[data-visible="true"] {
+  border: 1px solid var(--cyan);
+  background: rgb(98 224 255 / 0.15);
+  color: var(--ink);
+  font-weight: 600;
+}
+
 /* Marcadores: tiempo y aciertos en las esquinas inferiores */
 .counter {
   position: absolute;
@@ -262,6 +323,29 @@ body {
 .counter--time {
   --ring: var(--cyan);
   left: calc(var(--size) * -0.06);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Últimos 10 segundos: rojo y un latido por segundo */
+.counter--time[data-aviso="true"] {
+  --ring: var(--red);
+  background: radial-gradient(circle at 40% 30%, #8f1226, #2a0310);
+  animation: aviso 1s ease-out infinite;
+}
+
+.rosco[data-fase="pausa"] .counter--time {
+  animation-play-state: paused;
+}
+
+@keyframes aviso {
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  20% {
+    scale: 1.14;
+  }
 }
 
 .counter--hits {
@@ -282,61 +366,347 @@ body {
 }
 
 /* ----------------------------------------------------------
-   Respuesta
+   Pantalla de inicio
    ---------------------------------------------------------- */
 
-.answer {
-  width: min(var(--size), 100%);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+.inicio {
+  width: min(34rem, 100%);
+  display: grid;
+  gap: clamp(0.8rem, 2.6vh, 1.5rem);
+  padding: clamp(1.1rem, 4vh, 2.25rem);
+  border: 1px solid rgb(98 224 255 / 0.3);
+  border-radius: 1.75rem;
+  background: rgb(3 10 42 / 0.78);
+  box-shadow: 0 0 60px rgb(74 134 255 / 0.35);
 }
 
-.answer__input {
-  flex: 1 1 14rem;
+.inicio__titulo {
+  margin: 0;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 8vh, 3.75rem);
+  line-height: 1;
+  text-align: center;
+  color: var(--gold);
+}
+
+.campo {
+  margin: 0;
+  padding: 0;
+  border: 0;
   min-width: 0;
-  padding: 0.8rem 1.1rem;
-  border-radius: 999px;
-  border: 2px solid rgb(98 224 255 / 0.4);
-  background: rgb(3 10 42 / 0.7);
-  color: var(--ink);
-  font: inherit;
-  font-size: 1.1rem;
+  display: grid;
+  gap: 0.4rem;
 }
 
-.answer__input::placeholder {
+.campo__nombre {
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 600;
   color: var(--ink-soft);
 }
 
-.btn {
-  flex: 0 0 auto;
-  padding: 0.8rem 1.3rem;
-  border: 0;
-  border-radius: 999px;
+legend.campo__nombre {
+  margin-bottom: 0.4rem;
+}
+
+.campo__valor {
   font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
-  font-weight: 600;
-  font-size: 1.05rem;
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+.campo__entrada {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border: 2px solid rgb(98 224 255 / 0.4);
+  border-radius: 0.9rem;
+  background: var(--navy-950);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.15rem;
+}
+
+.campo__entrada::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.75;
+}
+
+.campo__deslizador {
+  width: 100%;
+  margin: 0;
+  height: 1.75rem;
+  accent-color: var(--gold);
   cursor: pointer;
 }
 
-.btn--answer {
+.opciones {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.5rem;
+}
+
+.opcion {
+  position: relative;
+  padding: 0.6rem;
+  border: 2px solid rgb(98 224 255 / 0.4);
+  border-radius: 0.9rem;
+  text-align: center;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.opcion:has(:checked) {
+  border-color: var(--gold);
+  background: rgb(255 197 58 / 0.2);
+}
+
+.campo__entrada:focus-visible,
+.campo__deslizador:focus-visible,
+.opcion:has(:focus-visible) {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.inicio .btn {
+  min-height: 3.75rem;
+}
+
+/* ----------------------------------------------------------
+   Pantalla final
+   ---------------------------------------------------------- */
+
+.tablero[data-final="true"] {
+  width: min(70rem, 100%);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  padding-left: calc(var(--size) * 0.06);
+}
+
+.repaso {
+  height: var(--size);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: clamp(0.5rem, 1.5vh, 1rem);
+  animation: aparecer 0.5s ease backwards;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    translate: 2rem 0;
+  }
+}
+
+.repaso__totales {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+.repaso__total {
+  padding: 0.5rem 0.25rem;
+  display: flex;
+  flex-direction: column-reverse;
+  border: 2px solid var(--tono);
+  border-radius: 1rem;
+  background: rgb(3 10 42 / 0.7);
+  text-align: center;
+}
+
+.repaso__total dt {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.repaso__total dd {
+  margin: 0;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+
+.repaso__titulo {
+  margin: 0;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--gold);
+}
+
+.repaso__lista {
+  /* Retiene dentro del desplazamiento los textos para lectores de pantalla */
+  position: relative;
+  margin: 0;
+  padding: 0 0.5rem 0 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-color: rgb(98 224 255 / 0.5) transparent;
+}
+
+.repaso__lista:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.repaso__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.8rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid rgb(98 224 255 / 0.18);
+}
+
+.repaso__letra {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  background: var(--tono);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.repaso__respuesta {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.repaso__definicion {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+[data-tono="acierto"] {
+  --tono: var(--green);
+}
+
+[data-tono="fallo"] {
+  --tono: var(--red);
+}
+
+[data-tono="pendiente"] {
+  --tono: var(--blue-600);
+}
+
+/* ----------------------------------------------------------
+   Controles del presentador
+   ---------------------------------------------------------- */
+
+.controles {
+  width: min(44rem, 100%);
+  display: grid;
+  gap: 0.7rem;
+}
+
+/* Altura fija: el rosco no se mueve al cambiar de botones */
+.controles__fila {
+  min-height: 2.5rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.controles__fila--principal {
+  min-height: 4.25rem;
+}
+
+.controles__fila--principal .btn {
+  flex: 1 1 0;
+  max-width: 18rem;
+}
+
+.btn {
+  padding: 0.5rem 1.2rem;
+  border: 0;
+  border-radius: 1.1rem;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.15rem;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.3rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.15s ease, scale 0.1s ease;
+}
+
+.btn:hover:enabled {
+  filter: brightness(1.12);
+}
+
+.btn:active:enabled {
+  scale: 0.97;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.btn__tecla {
+  font-family: "Barlow", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: pre;
+}
+
+.btn--acierto {
   background: var(--green);
   color: #03250f;
 }
 
-.btn--pass {
+.btn--fallo {
+  background: var(--red);
+  color: #fff;
+}
+
+.btn--pasar {
   background: var(--gold);
   color: #3a2600;
 }
 
-.answer :disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.btn--menor {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid rgb(98 224 255 / 0.4);
+  background: rgb(3 10 42 / 0.7);
+  color: var(--ink);
+  font-size: 1rem;
 }
 
-.answer :focus-visible {
-  outline: 3px solid var(--cyan);
-  outline-offset: 2px;
+.btn--respuesta {
+  touch-action: none;
+}
+
+.btn--respuesta[aria-pressed="true"] {
+  border-color: var(--cyan);
+  background: rgb(98 224 255 / 0.25);
+}
+
+.btn--menor .btn__tecla {
+  color: var(--ink-soft);
 }
 
 /* ----------------------------------------------------------
@@ -345,11 +715,15 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .stage__rays,
-  .letter__disc {
+  .rosco__letters,
+  .letter__disc,
+  .repaso,
+  .counter--time[data-aviso="true"] {
     animation: none;
   }
 
-  .letter__disc {
+  .letter__disc,
+  .btn {
     transition: none;
   }
 }
