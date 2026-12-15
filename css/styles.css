@@ -1,0 +1,368 @@
+/* ==========================================================
+   El Rosco — estilos
+   ========================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  /* Paleta de plató */
+  --navy-950: #030a2a;
+  --navy-800: #08206e;
+  --blue-600: #1747d6;
+  --blue-400: #4a86ff;
+  --cyan: #62e0ff;
+  --gold: #ffc53a;
+  --green: #22c35f;
+  --red: #ee3048;
+  --ink: #f3f7ff;
+  --ink-soft: #b9c8f2;
+
+  /* Medidas del rosco: todo escala a partir de --size */
+  --size: min(86vw, 66vh, 620px);
+  --disc: calc(var(--size) * 0.094);
+  --radius: calc(var(--size) / 2 - var(--disc) / 2 - var(--size) * 0.012);
+
+  color-scheme: dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--navy-950);
+  color: var(--ink);
+  font-family: "Barlow", "Segoe UI", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------
+   Fondo de plató
+   ---------------------------------------------------------- */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: radial-gradient(120% 85% at 50% 40%, var(--navy-800) 0%, #061650 42%, var(--navy-950) 78%);
+}
+
+.stage__rays {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 220vmax;
+  height: 220vmax;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(from 0deg, rgb(98 224 255 / 0.1) 0deg 5deg, transparent 5deg 15deg);
+  mask-image: radial-gradient(circle, #000 0%, transparent 42%);
+  animation: spin 180s linear infinite;
+}
+
+.stage__glow {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(120vw, 980px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgb(74 134 255 / 0.45), transparent 62%);
+}
+
+.stage__floor {
+  position: absolute;
+  left: 50%;
+  bottom: -44vh;
+  width: 170vw;
+  height: 70vh;
+  translate: -50% 0;
+  border-radius: 50%;
+  border: 2px solid rgb(98 224 255 / 0.35);
+  background: radial-gradient(ellipse at 50% 20%, rgb(98 224 255 / 0.22), rgb(23 71 214 / 0.14) 40%, transparent 70%);
+}
+
+.stage__floor::after {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  border: 1px solid rgb(98 224 255 / 0.2);
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ----------------------------------------------------------
+   Layout del juego
+   ---------------------------------------------------------- */
+
+.game {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: clamp(1rem, 3vh, 2rem);
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+/* ----------------------------------------------------------
+   Rosco
+   ---------------------------------------------------------- */
+
+.rosco {
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1;
+}
+
+.rosco__letters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  inset: 0;
+}
+
+/* Cada letra se coloca girando desde el centro (--angle lo pone JS) */
+.letter {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--disc);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform: rotate(var(--angle)) translateY(calc(var(--radius) * -1)) rotate(calc(var(--angle) * -1));
+}
+
+.letter__disc {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: max(2px, calc(var(--disc) * 0.06)) solid rgb(255 255 255 / 0.85);
+  background: radial-gradient(circle at 35% 30%, var(--blue-400), var(--blue-600) 60%, #0d2c9a);
+  color: var(--ink);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--disc) * 0.5);
+  line-height: 1;
+  text-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  box-shadow:
+    0 0 calc(var(--disc) * 0.25) rgb(74 134 255 / 0.55),
+    inset 0 -3px 6px rgb(0 0 0 / 0.25);
+  transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, scale 0.25s ease;
+  /* Entrada: las letras aparecen una tras otra */
+  animation: pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  animation-delay: calc(var(--i) * 40ms);
+}
+
+.letter__disc[data-state="correct"] {
+  background: radial-gradient(circle at 35% 30%, #63e894, var(--green) 60%, #12863d);
+  box-shadow:
+    0 0 calc(var(--disc) * 0.3) rgb(34 195 95 / 0.6),
+    inset 0 -3px 6px rgb(0 0 0 / 0.25);
+}
+
+.letter__disc[data-state="wrong"] {
+  background: radial-gradient(circle at 35% 30%, #ff6f80, var(--red) 60%, #a5162a);
+  box-shadow:
+    0 0 calc(var(--disc) * 0.3) rgb(238 48 72 / 0.6),
+    inset 0 -3px 6px rgb(0 0 0 / 0.25);
+}
+
+/* Letra en juego */
+.letter__disc[aria-current="true"] {
+  scale: 1.14;
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 calc(var(--disc) * 0.05) rgb(255 197 58 / 0.35),
+    0 0 calc(var(--disc) * 0.45) rgb(255 197 58 / 0.7),
+    inset 0 -3px 6px rgb(0 0 0 / 0.25);
+}
+
+.letter__disc:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+@keyframes pop {
+  from {
+    scale: 0;
+    opacity: 0;
+  }
+}
+
+/* Centro del rosco: pista y definición */
+.rosco__center {
+  position: absolute;
+  inset: calc(var(--disc) + var(--size) * 0.06);
+  display: grid;
+  place-content: center;
+  padding: 12%;
+  border-radius: 50%;
+  text-align: center;
+  background: radial-gradient(circle, rgb(8 32 110 / 0.75), rgb(3 10 42 / 0.88));
+  border: 1px solid rgb(98 224 255 / 0.25);
+  box-shadow: inset 0 0 40px rgb(98 224 255 / 0.12);
+}
+
+.clue__hint {
+  margin: 0;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--size) * 0.06);
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.clue__text {
+  margin: 0.6em auto 0;
+  max-width: 28ch;
+  font-size: clamp(0.9rem, calc(var(--size) * 0.032), 1.25rem);
+  color: var(--ink-soft);
+}
+
+/* Marcadores: tiempo y aciertos en las esquinas inferiores */
+.counter {
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--size) * 0.18);
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  text-align: center;
+  background: radial-gradient(circle at 40% 30%, #12308f, var(--navy-950));
+  border: max(2px, calc(var(--size) * 0.008)) solid var(--ring);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--ring) 45%, transparent);
+}
+
+.counter--time {
+  --ring: var(--cyan);
+  left: calc(var(--size) * -0.06);
+}
+
+.counter--hits {
+  --ring: var(--green);
+  right: calc(var(--size) * -0.06);
+}
+
+.counter__value {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--size) * 0.068);
+  line-height: 1;
+}
+
+.counter__label {
+  font-size: max(0.7rem, calc(var(--size) * 0.024));
+  color: var(--ink-soft);
+}
+
+/* ----------------------------------------------------------
+   Respuesta
+   ---------------------------------------------------------- */
+
+.answer {
+  width: min(var(--size), 100%);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.answer__input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: 0.8rem 1.1rem;
+  border-radius: 999px;
+  border: 2px solid rgb(98 224 255 / 0.4);
+  background: rgb(3 10 42 / 0.7);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.answer__input::placeholder {
+  color: var(--ink-soft);
+}
+
+.btn {
+  flex: 0 0 auto;
+  padding: 0.8rem 1.3rem;
+  border: 0;
+  border-radius: 999px;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.btn--answer {
+  background: var(--green);
+  color: #03250f;
+}
+
+.btn--pass {
+  background: var(--gold);
+  color: #3a2600;
+}
+
+.answer :disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.answer :focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ----------------------------------------------------------
+   Movimiento reducido
+   ---------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .stage__rays,
+  .letter__disc {
+    animation: none;
+  }
+
+  .letter__disc {
+    transition: none;
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>El Rosco</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/letters.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <!-- Fondo de plató: rayos de luz, halo y suelo iluminado -->
+  <div class="stage" aria-hidden="true">
+    <div class="stage__rays"></div>
+    <div class="stage__glow"></div>
+    <div class="stage__floor"></div>
+  </div>
+
+  <main class="game">
+    <section class="rosco" aria-label="Rosco de letras">
+      <ol class="rosco__letters" id="rosco-letters"></ol>
+
+      <div class="rosco__center" aria-live="polite">
+        <p class="clue__hint" id="clue-hint">Empieza por A</p>
+        <p class="clue__text" id="clue-text">Aquí aparecerá la definición de cada letra.</p>
+      </div>
+
+      <div class="counter counter--time">
+        <span class="counter__value" id="time">150</span>
+        <span class="counter__label">segundos</span>
+      </div>
+      <div class="counter counter--hits">
+        <span class="counter__value" id="hits">0</span>
+        <span class="counter__label">aciertos</span>
+      </div>
+    </section>
+
+    <form class="answer" id="answer-form" autocomplete="off">
+      <label class="visually-hidden" for="answer-input">Tu respuesta</label>
+      <input class="answer__input" id="answer-input" type="text" placeholder="Escribe tu respuesta" disabled>
+      <button class="btn btn--answer" type="submit" disabled>Responder</button>
+      <button class="btn btn--pass" type="button" disabled>Pasar palabra</button>
+    </form>
+
+    <p class="note">Modo prueba: haz clic en una letra para ver sus colores (acierto, fallo, pendiente).</p>
+  </main>
+</body>
+</html>
