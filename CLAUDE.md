@@ -1,0 +1,124 @@
+# El Rosco
+
+Juego de escritorio inspirado en la prueba final del "rosco" de los concursos de TV: 25 letras en círculo y una definición por letra que hay que acertar antes de que se acabe el tiempo. Proyecto personal.
+
+Repo: https://github.com/davidgo2003-cyber/el-rosco (rama `main`).
+
+> Este archivo se actualiza al final de cada fase.
+
+## Visión
+
+Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opciones y una interfaz moderna, fluida e inteligente. Cada decisión técnica se piensa para escalar: más modos, más jugadores, varias pantallas, móvil como mando y preguntas generadas por IA.
+
+## Reglas fijas
+
+- Diseño propio. Nada de logotipos, nombres ni marcas del programa de TV.
+- 25 letras, sin K ni W. Cada pregunta es "empieza por" o "contiene" (lo normal en Ñ, Q, X e Y).
+- Todo en español: interfaz, comentarios, commits y comunicación.
+- Funciona sin internet, salvo las funciones de IA. No se carga nada externo.
+- Electron 45.4.1 y electron-builder 26.18.0, con versiones exactas.
+- No ejecutar `npm audit fix --force`: los avisos vienen de herramientas de desarrollo.
+- Preguntar antes de añadir cualquier dependencia.
+
+## Forma de trabajar
+
+1. Implementar.
+2. Probar con `npm start`.
+3. Enseñar el resultado.
+4. Hacer commit solo cuando David lo confirme.
+5. Preguntar antes de cada push.
+
+## Estado actual
+
+**Fase 0 terminada. Siguiente: Fase 1.** El motor está completo y con tests, y dibuja el rosco. Todavía no se puede jugar: faltan los controles, las pantallas, las preguntas y quien envíe el `tick` mientras corre el tiempo. No hay preload ni IPC.
+
+### Comandos
+
+- `npm start`: compila y abre la app.
+- `npm test`: tests del motor (Vitest).
+- `npm run tipos`: comprobación de tipos (svelte-check).
+- `npm run dist`: genera el instalador NSIS y la versión portable para Windows en `dist/`. Puede tardar más de 10 minutos.
+
+### Herramientas
+
+Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. TypeScript se queda en la 6: `svelte-check` 4.8.1 no admite la 7.0.
+
+### Estructura
+
+- `electron/main.js`: ventana de 1280x860 sin menú. F11 pantalla completa, Esc para salir de ella, F12 devtools solo sin empaquetar.
+- `electron/protocolo.js`: sirve `compilado/` en `app://rosco/` y rechaza rutas de fuera de esa carpeta.
+- `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
+- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON).
+- `src/interfaz/`: componentes Svelte, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
+- `compilado/` (Vite) y `dist/` (electron-builder): generadas, fuera de Git.
+
+El rosco escala con la variable CSS `--size`. Colores de las letras: azul (pendiente), verde (acierto), rojo (fallo) y borde dorado (letra actual).
+
+### CSP
+
+No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar `style:propiedad={valor}` y no `style="..."`.
+
+## Arquitectura
+
+- **Motor separado de la interfaz.** Lógica pura, sin DOM ni Electron. La interfaz envía acciones y se suscribe a los cambios de estado.
+- **Máquina de estados:** configuración → listo → jugando ⇄ pausa → fin.
+- **Acciones:** configurar, empezar, acierto, fallo, pasar, deshacer, pausar, reanudar, tick, volver. Las que no tocan en la fase actual se ignoran.
+- **Estado inmutable y convertible a JSON**, para poder enviarlo a otras ventanas o al móvil. Solo contiene letras: la respuesta no debe llegar nunca a la pantalla del público.
+- **Historial de acciones:** permite deshacer y servirá para repeticiones y estadísticas.
+- **Temporizador con marcas de tiempo reales**, nunca contando ticks de `setInterval`. Cada acción descuenta antes el tiempo pasado, así que una jugada que llega tarde no cuenta.
+- **Tests unitarios** del motor.
+- **Seguridad de Electron:** mantener `contextIsolation`, `sandbox`, `nodeIntegration` desactivado y la CSP. Comunicación con el proceso principal solo por preload + IPC, con una API mínima y validada.
+
+### Esquema de las preguntas (JSON)
+
+```
+{ id, letra, tipo: "empieza" | "contiene", definicion, respuesta, alternativas: [], dificultad: 1-3, tematica }
+```
+
+## Modo familiar
+
+- **Presentador:** ve la definición y la respuesta, lee en voz alta y controla el rosco.
+- **Concursante:** responde en voz alta. No escribe nada.
+
+| Acción | Teclas |
+| --- | --- |
+| Acierto (verde) | A, flecha derecha |
+| Fallo (rojo) | F, flecha izquierda |
+| Pasar palabra (amarillo) | Barra espaciadora |
+| Deshacer | Ctrl+Z |
+| Pausa / reanudar | P |
+| Ver la respuesta | Mantener R |
+
+### Reglas de la partida individual
+
+- Tiempo configurable, 150 s por defecto. Empieza al pulsar "Empezar".
+- Acierto y fallo marcan la letra y avanzan a la siguiente pendiente. Pasar la deja pendiente para la siguiente vuelta.
+- El rosco solo da vueltas por las letras pendientes.
+- Acaba cuando no quedan pendientes o se agota el tiempo.
+- Deshacer recupera la letra y el turno, pero no el tiempo gastado.
+- Si la última jugada cerró el rosco, se puede deshacer desde el final y la partida vuelve en pausa. Si se agotó el tiempo, no.
+- Pasar palabra **no** detiene el tiempo en individual. Es configurable, porque con 2 jugadores sí lo detendrá. Al detenerlo, la partida queda en pausa hasta pulsar "Continuar".
+
+### Interfaz
+
+- **Respuesta privada:** con una sola pantalla está oculta y solo se ve mientras se mantiene pulsado un botón o la tecla R.
+- **Letra actual:** pulso suave de escala y brillo dorado que late. Visible desde el sofá, sin molestar.
+- **Cambio de letra:** transición fluida. Respetar `prefers-reduced-motion`.
+- **Últimos 10 s:** el marcador cambia de color y late.
+- **Al llegar a 0:** se bloquean los controles y aparece la pantalla final.
+- **Pantalla de inicio:** nombre, tiempo, temática y dificultad. Al principio filtran el banco local; después servirán para la IA.
+- **Pantalla final:** aciertos, fallos, letras sin contestar, lista de respuestas falladas o pendientes, "Jugar otra vez" y "Volver al inicio".
+
+## Hoja de ruta
+
+- **Fase 0 – Base:** CLAUDE.md, herramientas, motor con máquina de estados y tests, reorganización de carpetas.
+- **Fase 1 – Modo familiar en una pantalla:** todo lo anterior, más un banco local de preguntas originales (al menos 2 por letra, temática "general") y rosco aleatorio en cada partida.
+- **Fase 2 – Dos ventanas:** público (pantalla completa, detecta el segundo monitor) y panel del presentador, sincronizados con el motor.
+- **Fase 3 – Sonidos y animaciones:** acierto, fallo, pasar, cuenta atrás y rosco completado con confeti. Silenciar con M. Sonidos propios o de licencia libre, en local.
+- **Fase 4 – Gestión de preguntas:** editor, paquetes por temática, importar/exportar JSON y evitar repetir preguntas recientes.
+- **Fase 5 – Preguntas con IA:** rosco completo con la API de Claude según temática, dificultad y edad.
+  - Llamada solo desde el proceso principal. Clave guardada con `safeStorage`, nunca en el renderer, los logs ni el repo.
+  - Validar el JSON: la respuesta empieza por o contiene la letra, la definición no incluye la respuesta y no hay duplicados. Regenerar solo las letras inválidas.
+  - Guardar los roscos generados y recurrir al banco local si no hay conexión.
+- **Fase 6 – Competición:** 2 jugadores o equipos con un rosco cada uno. Pasar o fallar cede el turno y detiene tu reloj. Marcadores y récords en un archivo local.
+- **Fase 7 – Extras:** móvil como mando (servidor local + QR + WebSocket), lectura con voz, modo infantil, estadísticas y temas visuales.

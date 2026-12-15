@@ -174,7 +174,6 @@ body {
   font-size: calc(var(--disc) * 0.5);
   line-height: 1;
   text-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
-  cursor: pointer;
   box-shadow:
     0 0 calc(var(--disc) * 0.25) rgb(74 134 255 / 0.55),
     inset 0 -3px 6px rgb(0 0 0 / 0.25);
@@ -184,14 +183,14 @@ body {
   animation-delay: calc(var(--i) * 40ms);
 }
 
-.letter__disc[data-state="correct"] {
+.letter__disc[data-estado="acierto"] {
   background: radial-gradient(circle at 35% 30%, #63e894, var(--green) 60%, #12863d);
   box-shadow:
     0 0 calc(var(--disc) * 0.3) rgb(34 195 95 / 0.6),
     inset 0 -3px 6px rgb(0 0 0 / 0.25);
 }
 
-.letter__disc[data-state="wrong"] {
+.letter__disc[data-estado="fallo"] {
   background: radial-gradient(circle at 35% 30%, #ff6f80, var(--red) 60%, #a5162a);
   box-shadow:
     0 0 calc(var(--disc) * 0.3) rgb(238 48 72 / 0.6),
@@ -206,11 +205,6 @@ body {
     0 0 0 calc(var(--disc) * 0.05) rgb(255 197 58 / 0.35),
     0 0 calc(var(--disc) * 0.45) rgb(255 197 58 / 0.7),
     inset 0 -3px 6px rgb(0 0 0 / 0.25);
-}
-
-.letter__disc:focus-visible {
-  outline: 3px solid var(--cyan);
-  outline-offset: 3px;
 }
 
 @keyframes pop {
@@ -343,13 +337,6 @@ body {
 .answer :focus-visible {
   outline: 3px solid var(--cyan);
   outline-offset: 2px;
-}
-
-.note {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--ink-soft);
-  text-align: center;
 }
 
 /* ----------------------------------------------------------

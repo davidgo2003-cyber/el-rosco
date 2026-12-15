@@ -1,0 +1,21 @@
+import { fileURLToPath } from "node:url";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { defineConfig } from "vitest/config";
+
+const ruta = (relativa: string) => fileURLToPath(new URL(relativa, import.meta.url));
+
+export default defineConfig({
+  root: ruta("./src"),
+  base: "./",
+  plugins: [svelte({ configFile: false })],
+  build: {
+    outDir: ruta("./compilado"),
+    emptyOutDir: true,
+    // La CSP no admite fuentes incrustadas como data:
+    assetsInlineLimit: 0
+  },
+  test: {
+    environment: "node",
+    include: ["**/*.test.ts"]
+  }
+});

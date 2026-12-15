@@ -1,6 +1,9 @@
 // Proceso principal de Electron: crea la ventana del juego.
 const { app, BrowserWindow, Menu } = require("electron");
 const path = require("node:path");
+const { URL_INICIO, atenderProtocolo, declararProtocolo } = require("./protocolo");
+
+declararProtocolo();
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -19,7 +22,7 @@ function createWindow() {
     }
   });
 
-  win.loadFile(path.join(__dirname, "..", "src", "index.html"));
+  win.loadURL(URL_INICIO);
 
   // Se muestra cuando ya está pintada, para evitar el parpadeo en blanco
   win.once("ready-to-show", () => win.show());
@@ -44,6 +47,7 @@ function createWindow() {
 Menu.setApplicationMenu(null);
 
 app.whenReady().then(() => {
+  atenderProtocolo();
   createWindow();
 
   app.on("activate", () => {

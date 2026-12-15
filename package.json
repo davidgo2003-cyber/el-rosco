@@ -7,12 +7,21 @@
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win"
+    "start": "npm run compilar && electron .",
+    "compilar": "vite build",
+    "test": "vitest run",
+    "tipos": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "dist": "npm run compilar && electron-builder --win"
   },
   "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
     "electron": "45.4.1",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.0",
+    "svelte": "5.61.1",
+    "svelte-check": "4.8.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
   },
   "build": {
     "appId": "com.davidgo2003.elrosco",
@@ -22,7 +31,8 @@
     },
     "files": [
       "electron/**/*",
-      "src/**/*",
+      "compilado/**/*",
+      "src/interfaz/fuentes/LICENSE-*.txt",
       "build/icon.png"
     ],
     "win": {
@@ -37,5 +47,8 @@
       "allowToChangeInstallationDirectory": true,
       "shortcutName": "El Rosco"
     }
+  },
+  "engines": {
+    "node": "^22.12.0 || >=24"
   }
 }
