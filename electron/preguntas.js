@@ -130,4 +130,4 @@ function crearAlmacen(ruta) {
   };
 }
 
-module.exports = { copiarPreguntas, crearAlmacen, leerJson, limpiarColeccion };
+module.exports = { conReintentos, copiarPreguntas, crearAlmacen, leerJson, limpiarColeccion };

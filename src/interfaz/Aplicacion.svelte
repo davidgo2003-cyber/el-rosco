@@ -6,6 +6,7 @@
   import { crearVista, type VistaPublica } from "../compartido/vista";
   import BotonSonido from "./BotonSonido.svelte";
   import Confeti from "./Confeti.svelte";
+  import CrearConIA from "./CrearConIA.svelte";
   import Controles from "./Controles.svelte";
   import Inicio from "./Inicio.svelte";
   import ControlesIndividual from "./ControlesIndividual.svelte";
@@ -27,7 +28,8 @@
   // svelte-ignore state_referenced_locally
   const { banco } = biblioteca;
 
-  let editando = $state(false);
+  // Qué se ve cuando no hay partida, y con qué temática se abre
+  let seccion = $state.raw<{ nombre: "inicio" | "preguntas" | "ia"; tematica?: string }>({ nombre: "inicio" });
   const partida = readable(motor.obtenerEstado(), (avisar) => motor.suscribir(avisar));
 
   const pregunta = $derived($partida.actual === null ? null : ($preguntas[$partida.actual] ?? null));
@@ -63,6 +65,7 @@
     // Jugando a solas no hay a quien enseñar la otra pantalla
     if (nuevos.modo === "individual") window.presentador?.cerrarPantalla();
     sesion.prepararPartida(nuevos);
+    seccion = { nombre: "inicio" };
   }
 
   function alternarPantalla() {
@@ -85,18 +88,30 @@
 
 <main class="game" class:game--individual={individual}>
   {#if $partida.fase === "configuracion"}
-    {#if editando}
-      <Preguntas {biblioteca} volver={() => (editando = false)} />
+    {#if seccion.nombre === "preguntas"}
+      <Preguntas {biblioteca} inicial={seccion.tematica} volver={() => (seccion = { nombre: "inicio" })} />
+    {:else if seccion.nombre === "ia"}
+      <CrearConIA
+        {biblioteca}
+        volver={() => (seccion = { nombre: "inicio" })}
+        jugar={(tematica) => (seccion = { nombre: "inicio", tematica })}
+        revisar={(tematica) => (seccion = { nombre: "preguntas", tematica })}
+      />
     {:else}
       <Inicio
-        ajustes={$ajustes}
+        ajustes={{ ...$ajustes, tematica: seccion.tematica ?? $ajustes.tematica }}
         tematicas={$tematicas}
         banco={$banco}
         {jugar}
         {pantalla}
         {alternarPantalla}
+        crearConIA={() => (seccion = { nombre: "ia" })}
       />
-      <button class="btn btn--menor abrir-preguntas" type="button" onclick={() => (editando = true)}>
+      <button
+        class="btn btn--menor abrir-preguntas"
+        type="button"
+        onclick={() => (seccion = { nombre: "preguntas" })}
+      >
         Preguntas
       </button>
     {/if}

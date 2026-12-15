@@ -1,4 +1,5 @@
 import type { Coleccion } from "../datos/coleccion";
+import type { ErrorIA, PeticionIA, RespuestaIA } from "../datos/generacion";
 import type { Pregunta } from "../datos/pregunta";
 import type { VistaPublica } from "./vista";
 
@@ -26,6 +27,16 @@ export interface PuentePresentador {
   /** null si se cancela. Los datos llegan sin revisar; son null si el archivo no se puede leer. */
   importarPreguntas(): Promise<{ archivo: string; datos: unknown } | null>;
   exportarPreguntas(nombre: string, preguntas: Pregunta[]): Promise<"guardado" | "cancelado" | "error">;
+  /** La clave se puede guardar y borrar, pero no leer. */
+  estadoIA(): Promise<{ hayClave: boolean; sePuedeGuardar: boolean }>;
+  /** Comprueba la clave y la guarda cifrada. Devuelve null si todo va bien. */
+  guardarClaveIA(clave: string): Promise<ErrorIA | null>;
+  borrarClaveIA(): Promise<void>;
+  pedirPreguntasIA(peticion: PeticionIA): Promise<RespuestaIA>;
+  cancelarIA(): void;
+  abrirConsolaIA(): void;
+  /** Avisa de las letras que van llegando. Devuelve una función para dejar de escuchar. */
+  alAvanzarIA(avisar: (letras: string[]) => void): () => void;
 }
 
 /** API que ofrece electron/preload-concursante.js: solo recibe. */

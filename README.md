@@ -96,6 +96,7 @@ Crea en la carpeta `dist/`:
 - Controles con botones y teclado, tiempo en marcha, letra actual animada y aviso en los últimos 10 segundos.
 - Modos familiar e individual.
 - Editor de preguntas: crear, corregir, ocultar, importar y exportar, con temáticas propias.
+- Roscos creados con IA sobre la temática que elijas. Es lo único que usa internet y necesita una clave propia de la [API de Claude](https://platform.claude.com), de pago por uso; se guarda cifrada en el ordenador.
 - Sonidos propios, animaciones en cada jugada y confeti al completar el rosco. El silencio se recuerda.
 - Pantalla de inicio: concursante, tiempo, temática y dificultad.
 - 250 preguntas propias (10 por letra) y un rosco aleatorio en cada partida.

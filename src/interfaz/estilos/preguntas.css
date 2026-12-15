@@ -312,3 +312,73 @@
     padding: 0.9rem;
   }
 }
+
+/* ----------------------------------------------------------
+   Crear con IA
+   ---------------------------------------------------------- */
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.enlace:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 0.3rem;
+}
+
+.ia__titulo {
+  font-size: clamp(2rem, 6vh, 3rem);
+}
+
+.ia__pasos {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.ia__texto {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ia__error {
+  margin: 0;
+  text-align: center;
+  color: #ff9aa6;
+}
+
+.ia__error:empty {
+  display: none;
+}
+
+.ia__letras {
+  justify-content: center;
+  padding: 0.6rem 0;
+}
+
+.ia__letra {
+  width: 2.4rem;
+  height: 2.4rem;
+  display: grid;
+  place-content: center;
+  cursor: default;
+  opacity: 0.35;
+  transition: opacity 0.4s ease, background 0.4s ease, scale 0.4s ease;
+}
+
+.ia__letra[data-lista="true"] {
+  background: var(--green);
+  opacity: 1;
+  scale: 1.08;
+}

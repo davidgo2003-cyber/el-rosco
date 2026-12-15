@@ -30,7 +30,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 4 terminada. Siguiente: Fase 5 (IA).** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Fase 5 (IA) terminada. Siguiente: Fase 6 (menú inicial e interfaz nueva). De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -45,21 +45,22 @@ Niveles: fácil (dificultad 1), mezclado (todas) y difícil (2 y 3). Los tests e
 
 ### Herramientas
 
-Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. TypeScript se queda en la 6: `svelte-check` 4.8.1 no admite la 7.0.
+Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. La única dependencia de la app es `@anthropic-ai/sdk` 1.21.0 (aprobada por David), que solo usa el proceso principal. TypeScript se queda en la 6: `svelte-check` 4.8.1 no admite la 7.0.
 
 ### Estructura
 
 - `electron/main.js`: arranque de la app.
 - `electron/ventanas.js`: las dos ventanas (presentador y concursante), sus atajos (F11, Esc, F12 solo sin empaquetar), el IPC y los cambios de monitor.
 - `electron/preguntas.js`: lee, revisa y guarda las preguntas propias. `electron/dialogos.js`: importar y exportar.
+- `electron/ia.js`: clave cifrada y petición a la API de Claude.
 - `electron/vista.js`: revisa lo que se manda al concursante y copia solo los campos conocidos.
 - `electron/preload-*.js`: API mínima de cada ventana (`window.presentador` y `window.concursante`).
 - `electron/protocolo.js`: sirve `compilado/` en `app://rosco/` y rechaza rutas de fuera de esa carpeta.
 - `src/compartido/`: `vista.ts` (lo que puede ver el concursante), `sucesos.ts` (compara dos vistas y dice qué ha pasado) y `puente.ts` (tipos de la API de los preload).
 - `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
-- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación) y `preguntas/*.json`.
+- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `generacion.ts` (revisa lo que escribe la IA y repite las letras que fallan) y `preguntas/*.json`.
 - `src/index.html` y `src/concursante.html`: las dos páginas. La del concursante no debe importar el banco ni la sesión.
-- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
+- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
 - `compilado/` (Vite) y `dist/` (electron-builder): generadas, fuera de Git.
 
 El rosco escala con la variable CSS `--size`. Colores de las letras: azul (pendiente), verde (acierto), rojo (fallo) y borde dorado (letra actual).
@@ -99,6 +100,16 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Windows bloquea a ratos los archivos recién escritos (`EPERM`): cualquier escritura debe reintentarse, como en `conReintentos`.
 - El proceso principal comprueba tipos y tamaños; `validacion.ts`, las reglas del juego.
 - Para probar sin tocar los datos reales, arrancar con otra carpeta (`app.setPath("userData", ...)`).
+
+### Preguntas con IA
+
+- La clave se guarda cifrada con `safeStorage` en `clave-ia.bin` (`userData`). La interfaz puede guardarla y borrarla, pero no leerla. No escribirla nunca en un log.
+- Modelo `claude-opus-5-5`, esfuerzo medio, respuesta con esquema JSON y `fallbacks: "default"` (si rechaza una petición, la atiende otro modelo). Si cambia el modelo, cambiar también los precios de `costeDe`.
+- Solo se envían la temática, la edad, la dificultad y las respuestas que ya hay de esa temática. Nunca nombres de jugadores.
+- Hasta 3 intentos, y cada uno pide solo las letras que faltan. Las que no salgan se completan con General.
+- Las preguntas se guardan como propias, con `id` que empieza por `ia-`.
+- Los errores viajan como códigos (`ErrorIA`) y los textos están en `CrearConIA.svelte`. Las clases de error con código propio no están en el `require` del SDK: usar `error.errorCode`.
+- Para probar sin gastar: `ANTHROPIC_BASE_URL` apuntando a un servidor local. Instalada, la app ignora esa variable.
 
 ### Sonidos y animaciones
 

@@ -12,5 +12,16 @@ contextBridge.exposeInMainWorld("presentador", {
   leerPreguntas: () => ipcRenderer.invoke("preguntas:leer"),
   guardarPreguntas: (coleccion) => ipcRenderer.invoke("preguntas:guardar", coleccion),
   importarPreguntas: () => ipcRenderer.invoke("preguntas:importar"),
-  exportarPreguntas: (nombre, preguntas) => ipcRenderer.invoke("preguntas:exportar", { nombre, preguntas })
+  exportarPreguntas: (nombre, preguntas) => ipcRenderer.invoke("preguntas:exportar", { nombre, preguntas }),
+  estadoIA: () => ipcRenderer.invoke("ia:estado"),
+  guardarClaveIA: (clave) => ipcRenderer.invoke("ia:guardar-clave", clave),
+  borrarClaveIA: () => ipcRenderer.invoke("ia:borrar-clave"),
+  pedirPreguntasIA: (peticion) => ipcRenderer.invoke("ia:pedir", peticion),
+  cancelarIA: () => ipcRenderer.send("ia:cancelar"),
+  abrirConsolaIA: () => ipcRenderer.send("ia:consola"),
+  alAvanzarIA: (avisar) => {
+    const recibir = (_evento, letras) => avisar(letras);
+    ipcRenderer.on("ia:avance", recibir);
+    return () => ipcRenderer.off("ia:avance", recibir);
+  }
 });

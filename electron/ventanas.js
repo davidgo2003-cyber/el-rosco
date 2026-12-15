@@ -3,6 +3,7 @@
 const { app, BrowserWindow, ipcMain, screen } = require("electron");
 const path = require("node:path");
 const { exportarPreguntas, importarPreguntas } = require("./dialogos");
+const { crearIA } = require("./ia");
 const { crearAlmacen } = require("./preguntas");
 const { URL_CONCURSANTE, URL_PRESENTADOR } = require("./protocolo");
 const { limpiarVista } = require("./vista");
@@ -10,6 +11,7 @@ const { limpiarVista } = require("./vista");
 let presentador = null;
 let concursante = null;
 let ultimaVista = null;
+let ia = null;
 
 function crearVentana({ url, preload, ...opciones }) {
   const ventana = new BrowserWindow({
@@ -68,6 +70,7 @@ function abrirPresentador() {
   ventana.on("closed", () => {
     presentador = null;
     ultimaVista = null;
+    ia?.cancelar();
     concursante?.close();
   });
 }
@@ -152,6 +155,14 @@ function atenderMensajes() {
   responderPresentador("preguntas:guardar", (dato) => almacen.guardar(dato));
   responderPresentador("preguntas:importar", () => importarPreguntas(presentador));
   responderPresentador("preguntas:exportar", (dato) => exportarPreguntas(presentador, dato));
+
+  ia = crearIA((letras) => presentador?.webContents.send("ia:avance", letras));
+  responderPresentador("ia:estado", () => ia.estado());
+  responderPresentador("ia:guardar-clave", (clave) => ia.guardarClave(clave));
+  responderPresentador("ia:borrar-clave", () => ia.borrarClave());
+  responderPresentador("ia:pedir", (peticion) => ia.pedirPreguntas(peticion));
+  alPresentador("ia:cancelar", () => ia.cancelar());
+  alPresentador("ia:consola", () => ia.abrirConsola());
 
   ipcMain.on("vista:pedir", (evento) => {
     if (concursante && evento.sender === concursante.webContents && ultimaVista) {

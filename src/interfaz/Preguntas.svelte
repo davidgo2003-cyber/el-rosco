@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { TEMATICA_GENERAL } from "../datos/banco";
   import {
     analizarImportacion,
@@ -18,7 +19,13 @@
   import FormularioPregunta from "./FormularioPregunta.svelte";
   import { conMayuscula, contar } from "./texto";
 
-  const { biblioteca, volver }: { biblioteca: Biblioteca; volver: () => void } = $props();
+  interface Props {
+    biblioteca: Biblioteca;
+    volver: () => void;
+    /** Temática que se enseña al abrir. */
+    inicial?: string;
+  }
+  const { biblioteca, volver, inicial = "" }: Props = $props();
 
   // La biblioteca no cambia mientras la app está abierta
   // svelte-ignore state_referenced_locally
@@ -31,7 +38,7 @@
   const nuevoId = () => `propia-${crypto.randomUUID()}`;
 
   // --- Lista y filtros ---
-  let tematica = $state("");
+  let tematica = $state(untrack(() => inicial));
   let letra = $state<Letra | "">("");
   let busqueda = $state("");
 

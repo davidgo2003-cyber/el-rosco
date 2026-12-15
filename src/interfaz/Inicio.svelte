@@ -14,8 +14,9 @@
     jugar: (ajustes: Ajustes) => void;
     pantalla: EstadoPantalla;
     alternarPantalla: () => void;
+    crearConIA: () => void;
   }
-  const { ajustes, tematicas, banco, jugar, pantalla, alternarPantalla }: Props = $props();
+  const { ajustes, tematicas, banco, jugar, pantalla, alternarPantalla, crearConIA }: Props = $props();
 
   const MODOS: { valor: Modo; texto: string; detalle: string }[] = [
     { valor: "familiar", texto: "Familiar", detalle: "Alguien lee y controla" },
@@ -83,7 +84,10 @@
     </div>
 
     <div class="campo">
-      <label class="campo__nombre" for="tematica">Temática</label>
+      <div class="campo__nombre">
+        <label for="tematica">Temática</label>
+        <button class="enlace" type="button" onclick={crearConIA}>Crear con IA</button>
+      </div>
       <select class="campo__entrada" id="tematica" bind:value={elegidos.tematica}>
         {#each tematicas as tematica (tematica)}
           <option value={tematica}>{conMayuscula(tematica)}</option>
