@@ -30,9 +30,9 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 3 terminada. Siguiente: Fase 4.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Fase 4 en marcha: hechos los bloques 1 y 2 (preguntas propias y editor), sin confirmar por David. Siguiente: bloque 3 (125 preguntas más) y Fase 5.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
-El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 125 preguntas de temática "general" (5 por letra). Cada rosco es aleatorio y no repite las preguntas de la partida anterior.
+El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 125 preguntas de temática "general" (5 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
 Niveles: fácil (dificultad 1), mezclado (todas) y difícil (2 y 3). Los tests exigen al menos 2 preguntas por letra en cada temática y nivel. Los ajustes del inicio se pierden al cerrar la app; el silencio se recuerda (`localStorage`).
 
@@ -51,14 +51,15 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 
 - `electron/main.js`: arranque de la app.
 - `electron/ventanas.js`: las dos ventanas (presentador y concursante), sus atajos (F11, Esc, F12 solo sin empaquetar), el IPC y los cambios de monitor.
+- `electron/preguntas.js`: lee, revisa y guarda las preguntas propias. `electron/dialogos.js`: importar y exportar.
 - `electron/vista.js`: revisa lo que se manda al concursante y copia solo los campos conocidos.
 - `electron/preload-*.js`: API mínima de cada ventana (`window.presentador` y `window.concursante`).
 - `electron/protocolo.js`: sirve `compilado/` en `app://rosco/` y rechaza rutas de fuera de esa carpeta.
 - `src/compartido/`: `vista.ts` (lo que puede ver el concursante), `sucesos.ts` (compara dos vistas y dice qué ha pasado) y `puente.ts` (tipos de la API de los preload).
 - `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
-- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo) y `preguntas/*.json`.
+- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación) y `preguntas/*.json`.
 - `src/index.html` y `src/concursante.html`: las dos páginas. La del concursante no debe importar el banco ni la sesión.
-- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
+- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
 - `compilado/` (Vite) y `dist/` (electron-builder): generadas, fuera de Git.
 
 El rosco escala con la variable CSS `--size`. Colores de las letras: azul (pendiente), verde (acierto), rojo (fallo) y borde dorado (letra actual).
@@ -90,6 +91,15 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - La definición y la respuesta no salen de la ventana del presentador hasta la fase `fin`. Al añadir un campo a la vista hay que añadirlo en `src/compartido/vista.ts` y en `electron/vista.js`.
 - El presentador ve siempre la respuesta solo si la del concursante está en otro monitor. En el mismo monitor sigue haciendo falta la R.
 
+### Preguntas propias
+
+- Se guardan en `preguntas.json`, en la carpeta de datos de la app (`userData`), con una copia de la versión anterior. Si el archivo se daña, se aparta y se recupera la copia.
+- Las del juego nunca se modifican: se guarda la corrección o que está oculta, por su `id`. Por eso **no hay que cambiar los `id` de `preguntas/*.json`**.
+- El sorteo busca cada letra en la temática y nivel elegidos, después en la temática con cualquier nivel y después en General. Una temática puede tener pocas letras.
+- Windows bloquea a ratos los archivos recién escritos (`EPERM`): cualquier escritura debe reintentarse, como en `conReintentos`.
+- El proceso principal comprueba tipos y tamaños; `validacion.ts`, las reglas del juego.
+- Para probar sin tocar los datos reales, arrancar con otra carpeta (`app.setPath("userData", ...)`).
+
 ### Sonidos y animaciones
 
 - Salen de `detectarSucesos(antes, ahora)`, sin tocar el motor. Deshacer, pausar y continuar no producen sucesos.
@@ -108,7 +118,7 @@ La pantalla de inicio deja elegir entre dos:
   - Sin deshacer ni ver la respuesta. Las letras no son atajos.
   - Usa `ControlesIndividual.svelte`, `Sesion.responder` y `src/datos/correccion.ts`.
 
-Para que solo el presentador vea las preguntas hay dos vías: una segunda pantalla (Fase 2) o el móvil o tablet del presentador en la red de casa (Fase 7). Con una sola pantalla (Fase 1) no se puede evitar que se vea la definición, solo la respuesta.
+Para que solo el presentador vea las preguntas hay dos vías: una segunda pantalla (Fase 2) o el móvil o tablet del presentador en la red de casa (Fase 9). Con una sola pantalla (Fase 1) no se puede evitar que se vea la definición, solo la respuesta.
 
 ## Modo familiar
 
@@ -151,10 +161,39 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
 - **Fase 1 – Modo familiar en una pantalla:** todo lo anterior, más un banco local de preguntas originales (al menos 2 por letra, temática "general") y rosco aleatorio en cada partida.
 - **Fase 2 – Dos ventanas y dos modos:** pantalla del público (completa, detecta el segundo monitor) y panel del presentador, sincronizados con el motor. La definición y la respuesta solo llegan al panel del presentador. Se añade el modo individual y el selector de modo.
 - **Fase 3 – Sonidos y animaciones:** acierto, fallo, pasar, cuenta atrás y rosco completado con confeti. Silenciar con M. Sonidos propios o de licencia libre, en local.
-- **Fase 4 – Gestión de preguntas:** editor, paquetes por temática, importar/exportar JSON y evitar repetir preguntas recientes.
+- **Fase 4 – Gestión de preguntas:** editor, paquetes por temática, importar/exportar JSON y evitar repetir preguntas recientes. Plan aprobado.
+  - Bloque 1: preguntas propias en un archivo local (con copia de la versión anterior), temáticas incompletas rellenadas con General y memoria de las preguntas que ya han salido.
+  - Bloque 2: editor con lista, filtros y formulario; corregir u ocultar las del juego; importar y exportar.
+  - Bloque 3: 125 preguntas más en General, hasta 10 por letra, con sinónimos.
 - **Fase 5 – Preguntas con IA:** rosco completo con la API de Claude según temática, dificultad y edad.
   - Llamada solo desde el proceso principal. Clave guardada con `safeStorage`, nunca en el renderer, los logs ni el repo.
   - Validar el JSON: la respuesta empieza por o contiene la letra, la definición no incluye la respuesta y no hay duplicados. Regenerar solo las letras inválidas.
   - Guardar los roscos generados y recurrir al banco local si no hay conexión.
-- **Fase 6 – Competición:** 2 jugadores o equipos con un rosco cada uno. Pasar o fallar cede el turno y detiene tu reloj. Marcadores y récords en un archivo local.
-- **Fase 7 – Extras:** móvil o tablet como panel del presentador, con las preguntas y los controles (servidor local + QR + WebSocket), lectura con voz, modo infantil, estadísticas y temas visuales.
+- **Fase 6 – Menú inicial e interfaz nueva** (pedido por David). Va después de la IA, que es la prioridad, y antes de los modos nuevos, que necesitan un sitio desde el que elegirse.
+  - **Menú inicial** antes de la pantalla actual: Jugar, 1 contra 1, Fútbol, Preguntas, Puntuaciones y Ajustes. La pantalla de ahora pasa a ser la de preparar la partida.
+  - **Interfaz:** la actual gusta; se busca algo aún mejor. Antes de cambiarla, hacer 2 o 3 prototipos para que David elija. Ideas: el propio rosco como menú (cada opción es una letra que se ilumina al girar), plató con profundidad que se mueve con el ratón, transición continua en la que el menú se convierte en el rosco de la partida, cámara que se acerca a la letra actual, luces y color que cambian según la temática y la tensión del tiempo.
+  - Debe seguir funcionando con teclado, con `prefers-reduced-motion` y sin dependencias nuevas sin preguntar.
+- **Fase 7 – Puntuaciones y 1 contra 1** (pedido por David):
+  - **Puntuaciones:** guardar cada partida en un archivo local (jugador, fecha, modo, temática, nivel, aciertos, fallos y tiempo restante). Récord de cada jugador y clasificación, separados por modo y nivel para que sean comparables. Aviso de "¡Nuevo récord!" al terminar.
+  - **1 contra 1:** 2 jugadores o equipos con un rosco y un reloj cada uno. Pasar palabra o fallar detiene tu reloj y cede el turno (confirmado por David); con un acierto sigues tú. Gana quien tenga más aciertos; con empate, menos fallos y después más tiempo restante.
+- **Fase 8 – Modo fútbol** (pedido por David): como el rosco, pero con un once. En lugar de 25 letras en círculo, 11 posiciones sobre un campo propio, cada una con su pregunta y sus colores de acierto, fallo y pendiente.
+  - Decidir con David antes de empezar: si cada posición pide adivinar al futbolista que juega ahí o una pregunta cualquiera de fútbol, si se elige la formación (4-3-3, 4-4-2...) y si hay 1 contra 1 por equipos.
+  - El motor identifica cada casilla por su letra: habrá que generalizarlo a "casillas" con un nombre.
+  - Sin escudos, fotos ni marcas de clubes o competiciones.
+- **Fase 9 – Extras:** móvil o tablet como panel del presentador, con las preguntas y los controles (servidor local + QR + WebSocket), lectura con voz, modo infantil, estadísticas y temas visuales.
+
+### Ideas por decidir
+
+Propuestas de Claude, sin aprobar ni asignar a una fase. Preguntar a David antes de hacer ninguna.
+
+- **Perfiles:** jugadores guardados con su color o avatar, para no escribir el nombre cada vez y unir sus puntuaciones.
+- **Recordar los ajustes** del inicio al cerrar la app.
+- **Ventaja entre edades:** en el 1 contra 1, tiempo y nivel distintos para cada jugador, para que un niño juegue contra un adulto.
+- **Torneo familiar:** varios jugadores por turnos y clasificación de la noche.
+- **Repasar los fallos:** un rosco hecho con las preguntas que has fallado.
+- **Rosco del día:** el mismo para toda la familia cada día, con racha de días jugados.
+- **Pistas y comodines:** ver la segunda letra o el número de letras a cambio de segundos.
+- **Marcar una pregunta como mala** desde el repaso, para corregirla después en el editor.
+- **Casi acertado:** en el modo individual, avisar de una errata de una sola letra en vez de contarla como fallo.
+- **Accesibilidad:** tamaño de letra ajustable y símbolos además de colores para personas daltónicas.
+- **Logros** y resumen de la partida como imagen para compartir.

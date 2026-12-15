@@ -17,6 +17,16 @@ export function cumpleLetra(palabra: string, letra: Letra, tipo: TipoPregunta): 
   return tipo === "empieza" ? limpia.startsWith(buscada) : limpia.includes(buscada);
 }
 
+/** Tamaños máximos: la definición tiene que caber en el centro del rosco. */
+export const LIMITES = { definicion: 110, respuesta: 40, alternativas: 10, tematica: 30 } as const;
+
+const FALTAS = {
+  id: "falta el identificador",
+  definicion: "falta la definición",
+  respuesta: "falta la respuesta",
+  tematica: "falta la temática"
+} as const;
+
 const esTexto = (valor: unknown): valor is string => typeof valor === "string" && valor.trim() !== "";
 const enPalabras = (texto: string) => ` ${normalizar(texto).replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
 
@@ -26,8 +36,8 @@ export function problemasDe(dato: unknown): string[] {
   const p = dato as Record<string, unknown>;
   const problemas: string[] = [];
 
-  for (const campo of ["id", "definicion", "respuesta", "tematica"]) {
-    if (!esTexto(p[campo])) problemas.push(`falta "${campo}"`);
+  for (const [campo, falta] of Object.entries(FALTAS)) {
+    if (!esTexto(p[campo])) problemas.push(falta);
   }
   if (!LETRAS.includes(p.letra as Letra)) problemas.push("la letra no está en el rosco");
   if (p.tipo !== "empieza" && p.tipo !== "contiene") problemas.push("el tipo no es válido");
@@ -40,7 +50,21 @@ export function problemasDe(dato: unknown): string[] {
   if (problemas.length > 0) return problemas;
 
   const pregunta = dato as Pregunta;
-  for (const palabra of [pregunta.respuesta, ...pregunta.alternativas]) {
+  const palabras = [pregunta.respuesta, ...pregunta.alternativas];
+  if (pregunta.id.length > 100) problemas.push("el identificador es demasiado largo");
+  if (pregunta.definicion.trim().length > LIMITES.definicion) {
+    problemas.push(`la definición pasa de ${LIMITES.definicion} caracteres`);
+  }
+  if (palabras.some((palabra) => palabra.trim().length > LIMITES.respuesta)) {
+    problemas.push(`las respuestas no pueden pasar de ${LIMITES.respuesta} caracteres`);
+  }
+  if (pregunta.alternativas.length > LIMITES.alternativas) {
+    problemas.push(`no puede haber más de ${LIMITES.alternativas} alternativas`);
+  }
+  if (pregunta.tematica.trim().length > LIMITES.tematica) {
+    problemas.push(`la temática pasa de ${LIMITES.tematica} caracteres`);
+  }
+  for (const palabra of palabras) {
     if (!cumpleLetra(palabra, pregunta.letra, pregunta.tipo)) {
       problemas.push(`"${palabra}" no cumple la pista de la ${pregunta.letra}`);
     }

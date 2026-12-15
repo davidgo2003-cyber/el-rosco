@@ -8,5 +8,9 @@ contextBridge.exposeInMainWorld("presentador", {
   alCambiarPantalla: (avisar) => {
     ipcRenderer.on("pantalla:estado", (_evento, estado) => avisar(estado));
     ipcRenderer.send("pantalla:consultar");
-  }
+  },
+  leerPreguntas: () => ipcRenderer.invoke("preguntas:leer"),
+  guardarPreguntas: (coleccion) => ipcRenderer.invoke("preguntas:guardar", coleccion),
+  importarPreguntas: () => ipcRenderer.invoke("preguntas:importar"),
+  exportarPreguntas: (nombre, preguntas) => ipcRenderer.invoke("preguntas:exportar", { nombre, preguntas })
 });

@@ -1,17 +1,21 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import type { EstadoPantalla } from "../compartido/puente";
-  import type { Nivel } from "../datos/banco";
+  import { letrasCubiertas, TEMATICA_GENERAL, type Nivel } from "../datos/banco";
+  import { LETRAS } from "../datos/letras";
+  import type { Pregunta } from "../datos/pregunta";
   import type { Ajustes, Modo } from "./sesion";
+  import { conMayuscula } from "./texto";
 
   interface Props {
     ajustes: Ajustes;
     tematicas: readonly string[];
+    banco: readonly Pregunta[];
     jugar: (ajustes: Ajustes) => void;
     pantalla: EstadoPantalla;
     alternarPantalla: () => void;
   }
-  const { ajustes, tematicas, jugar, pantalla, alternarPantalla }: Props = $props();
+  const { ajustes, tematicas, banco, jugar, pantalla, alternarPantalla }: Props = $props();
 
   const MODOS: { valor: Modo; texto: string; detalle: string }[] = [
     { valor: "familiar", texto: "Familiar", detalle: "Alguien lee y controla" },
@@ -25,15 +29,21 @@
   ];
 
   // Copia de trabajo: los ajustes solo cambian al pulsar Jugar
-  const elegidos = $state(untrack(() => ({ ...ajustes })));
+  const elegidos = $state(
+    untrack(() => ({
+      ...ajustes,
+      // La temática puede haberse quedado sin preguntas desde la última partida
+      tematica: tematicas.includes(ajustes.tematica) ? ajustes.tematica : TEMATICA_GENERAL
+    }))
+  );
+
+  const cubiertas = $derived(letrasCubiertas(banco, elegidos.tematica));
 
   const enMinutos = $derived.by(() => {
     const minutos = Math.floor(elegidos.segundos / 60);
     const resto = elegidos.segundos % 60;
     return minutos === 0 ? "" : ` (${minutos} min${resto ? ` ${resto} s` : ""})`;
   });
-
-  const conMayuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
   function alEnviar(evento: SubmitEvent) {
     evento.preventDefault();
@@ -81,6 +91,11 @@
       </select>
     </div>
   </div>
+  {#if elegidos.tematica !== TEMATICA_GENERAL && cubiertas < LETRAS.length}
+    <p class="campo__ayuda">
+      Esta temática tiene {cubiertas} de {LETRAS.length} letras. Las demás saldrán de General.
+    </p>
+  {/if}
 
   <div class="campo">
     <label class="campo__nombre" for="tiempo">

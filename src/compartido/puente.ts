@@ -1,4 +1,12 @@
+import type { Coleccion } from "../datos/coleccion";
+import type { Pregunta } from "../datos/pregunta";
 import type { VistaPublica } from "./vista";
+
+export interface LecturaColeccion {
+  estado: "bien" | "recuperado" | "danado" | "ilegible";
+  /** null si todavía no hay nada guardado o no se ha podido leer. */
+  coleccion: Coleccion | null;
+}
 
 export interface EstadoPantalla {
   abierta: boolean;
@@ -13,6 +21,11 @@ export interface PuentePresentador {
   abrirPantalla(): void;
   cerrarPantalla(): void;
   alCambiarPantalla(avisar: (estado: EstadoPantalla) => void): void;
+  leerPreguntas(): Promise<LecturaColeccion>;
+  guardarPreguntas(coleccion: Coleccion): Promise<boolean>;
+  /** null si se cancela. Los datos llegan sin revisar; son null si el archivo no se puede leer. */
+  importarPreguntas(): Promise<{ archivo: string; datos: unknown } | null>;
+  exportarPreguntas(nombre: string, preguntas: Pregunta[]): Promise<"guardado" | "cancelado" | "error">;
 }
 
 /** API que ofrece electron/preload-concursante.js: solo recibe. */

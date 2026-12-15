@@ -11,17 +11,23 @@
   import ControlesIndividual from "./ControlesIndividual.svelte";
   import Escenario from "./Escenario.svelte";
   import { guardarSilencio, leerSilencio } from "./preferencias";
+  import Preguntas from "./Preguntas.svelte";
   import Repaso from "./Repaso.svelte";
   import Rosco from "./Rosco.svelte";
+  import type { Biblioteca } from "./biblioteca";
   import { confetiPara } from "./celebracion";
   import { crearSonidos } from "./sonidos";
   import type { Ajustes, Sesion } from "./sesion";
 
-  const { sesion }: { sesion: Sesion } = $props();
+  const { sesion, biblioteca }: { sesion: Sesion; biblioteca: Biblioteca } = $props();
 
   // La sesión no cambia mientras la app está abierta
   // svelte-ignore state_referenced_locally
   const { motor, preguntas, ajustes, tematicas } = sesion;
+  // svelte-ignore state_referenced_locally
+  const { banco } = biblioteca;
+
+  let editando = $state(false);
   const partida = readable(motor.obtenerEstado(), (avisar) => motor.suscribir(avisar));
 
   const pregunta = $derived($partida.actual === null ? null : ($preguntas[$partida.actual] ?? null));
@@ -79,7 +85,21 @@
 
 <main class="game" class:game--individual={individual}>
   {#if $partida.fase === "configuracion"}
-    <Inicio ajustes={$ajustes} {tematicas} {jugar} {pantalla} {alternarPantalla} />
+    {#if editando}
+      <Preguntas {biblioteca} volver={() => (editando = false)} />
+    {:else}
+      <Inicio
+        ajustes={$ajustes}
+        tematicas={$tematicas}
+        banco={$banco}
+        {jugar}
+        {pantalla}
+        {alternarPantalla}
+      />
+      <button class="btn btn--menor abrir-preguntas" type="button" onclick={() => (editando = true)}>
+        Preguntas
+      </button>
+    {/if}
   {:else}
     <div class="tablero" data-final={$partida.fase === "fin"}>
       <Rosco

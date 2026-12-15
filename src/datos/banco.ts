@@ -43,20 +43,48 @@ export function listarTematicas(banco: readonly Pregunta[]): string[] {
   return [...new Set(banco.map((pregunta) => pregunta.tematica))].sort((a, b) => a.localeCompare(b, "es"));
 }
 
+export const TEMATICA_GENERAL = "general";
+
+/** Cuántas letras tienen alguna pregunta de la temática. */
+export function letrasCubiertas(banco: readonly Pregunta[], tematica: string): number {
+  return new Set(banco.filter((p) => p.tematica === tematica).map((p) => p.letra)).size;
+}
+
+/**
+ * Grupos de preguntas para el sorteo, del preferido al último recurso. Si a una temática
+ * le faltan letras, se completa con General.
+ */
+export function gruposPara(banco: readonly Pregunta[], { tematica, nivel }: Filtro): Pregunta[][] {
+  const deTematica = (nombre: string) => banco.filter((p) => p.tematica === nombre);
+  return [
+    filtrarPreguntas(banco, { tematica, nivel }),
+    deTematica(tematica),
+    filtrarPreguntas(banco, { tematica: TEMATICA_GENERAL, nivel }),
+    deTematica(TEMATICA_GENERAL)
+  ];
+}
+
 /**
  * Elige al azar una pregunta por letra, en el orden del rosco.
- * @param evitar ids que solo se usan si una letra no tiene otra opción
+ * @param grupos para cada letra se usa el primer grupo que la tenga
+ * @param vistas ids que ya han salido, del más antiguo al más reciente. Si en una letra
+ *   han salido todas, se elige entre la mitad más antigua
  * @param azar número entre 0 (incluido) y 1 (sin incluir)
  */
 export function sortearRosco(
-  banco: readonly Pregunta[],
-  evitar: ReadonlySet<string> = new Set(),
+  grupos: readonly (readonly Pregunta[])[],
+  vistas: readonly string[] = [],
   azar: () => number = Math.random
 ): Pregunta[] {
+  const turno = new Map(vistas.map((id, i) => [id, i]));
+
   return LETRAS.map((letra) => {
-    const todas = banco.filter((pregunta) => pregunta.letra === letra);
-    const nuevas = todas.filter((pregunta) => !evitar.has(pregunta.id));
-    const opciones = nuevas.length > 0 ? nuevas : todas;
+    const candidatas = grupos.map((g) => g.filter((p) => p.letra === letra)).find((g) => g.length > 0) ?? [];
+    const nuevas = candidatas.filter((p) => !turno.has(p.id));
+    const antiguas = candidatas
+      .toSorted((a, b) => (turno.get(a.id) ?? -1) - (turno.get(b.id) ?? -1))
+      .slice(0, Math.ceil(candidatas.length / 2));
+    const opciones = nuevas.length > 0 ? nuevas : antiguas;
     const elegida = opciones[Math.floor(azar() * opciones.length)];
     if (!elegida) throw new Error(`No hay preguntas para la letra ${letra}`);
     return elegida;

@@ -3,6 +3,7 @@ import {
   BANCO_LOCAL,
   filtrarPreguntas,
   leerPreguntas,
+  letrasCubiertas,
   listarTematicas,
   NIVELES,
   sortearRosco,
@@ -44,7 +45,10 @@ describe("validación", () => {
       { alternativas: "Ropero" },
       { alternativas: ["Ropero"] },
       { respuesta: "Ropero" },
-      { definicion: "Un ARMARIO es un mueble." }
+      { definicion: "Un ARMARIO es un mueble." },
+      { definicion: "x".repeat(111) },
+      { respuesta: "A".repeat(41) },
+      { tematica: "x".repeat(31) }
     ];
     for (const error of errores) expect(problemasDe({ ...VALIDA, ...error }), JSON.stringify(error)).not.toEqual([]);
     expect(problemasDe(null)).not.toEqual([]);
@@ -90,19 +94,30 @@ describe("banco local", () => {
 describe("sorteo", () => {
   it("saca una pregunta por letra y en orden", () => {
     for (const azar of [() => 0, () => 0.999999, Math.random]) {
-      expect(sortearRosco(BANCO_LOCAL, new Set(), azar).map((p) => p.letra)).toEqual([...LETRAS]);
+      expect(sortearRosco([BANCO_LOCAL], [], azar).map((p) => p.letra)).toEqual([...LETRAS]);
     }
   });
 
   it("no repite las de la partida anterior si hay otras", () => {
-    const primera = sortearRosco(BANCO_LOCAL);
-    const usadas = new Set(primera.map((p) => p.id));
-    expect(sortearRosco(BANCO_LOCAL, usadas).some((p) => usadas.has(p.id))).toBe(false);
-    const todas = new Set(BANCO_LOCAL.map((p) => p.id));
-    expect(sortearRosco(BANCO_LOCAL, todas)).toHaveLength(25);
+    const vistas: string[] = [];
+    for (let i = 0; i < 5; i++) vistas.push(...sortearRosco([BANCO_LOCAL], vistas).map((p) => p.id));
+    expect(new Set(vistas).size).toBe(125);
+  });
+
+  it("si ya han salido todas, elige entre las más antiguas", () => {
+    const deLaA = BANCO_LOCAL.filter((p) => p.letra === "A").map((p) => p.id);
+    const vistas = [...deLaA, ...BANCO_LOCAL.filter((p) => p.letra !== "A").map((p) => p.id)];
+    for (let i = 0; i < 40; i++) {
+      expect(deLaA.slice(0, 3)).toContain(sortearRosco([BANCO_LOCAL], vistas)[0]!.id);
+    }
+  });
+
+  it("usa el primer grupo que tiene la letra, aunque ya haya salido", () => {
+    expect(sortearRosco([[], [VALIDA], BANCO_LOCAL], ["prueba"])[0]).toBe(VALIDA);
+    expect(letrasCubiertas([VALIDA], "general")).toBe(1);
   });
 
   it("avisa si falta una letra", () => {
-    expect(() => sortearRosco([VALIDA])).toThrow("letra B");
+    expect(() => sortearRosco([[VALIDA]])).toThrow("letra B");
   });
 });

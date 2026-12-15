@@ -4,7 +4,7 @@ import { BANCO_LOCAL, sortearRosco } from "../datos/banco";
 import { crearMotor } from "../motor/motor";
 import { crearVista } from "./vista";
 
-const preguntas = sortearRosco(BANCO_LOCAL);
+const preguntas = sortearRosco([BANCO_LOCAL]);
 
 function preparar() {
   let hora = 0;

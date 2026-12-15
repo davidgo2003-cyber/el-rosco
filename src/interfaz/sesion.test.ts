@@ -1,4 +1,4 @@
-import { get } from "svelte/store";
+import { get, readable } from "svelte/store";
 import { beforeEach, expect, it } from "vitest";
 import { BANCO_LOCAL } from "../datos/banco";
 import { crearMotor, type Motor } from "../motor/motor";
@@ -13,7 +13,7 @@ let sesion: Sesion;
 beforeEach(() => {
   hora = 0;
   motor = crearMotor(() => hora);
-  sesion = crearSesion(motor, BANCO_LOCAL);
+  sesion = crearSesion(motor, readable(BANCO_LOCAL), BANCO_LOCAL);
 });
 
 it("aplica los ajustes y no pasa las respuestas al motor", () => {
@@ -39,10 +39,29 @@ it("jugar otra vez conserva los ajustes y cambia las preguntas", () => {
   expect(motor.obtenerEstado().restanteMs).toBe(90_000);
 });
 
-it("si no hay preguntas para el filtro, no deja la partida a medias", () => {
-  expect(() => sesion.prepararPartida({ ...AJUSTES, tematica: "otra" })).toThrow();
-  expect(motor.obtenerEstado().fase).toBe("configuracion");
-  expect(get(sesion.ajustes).nombre).toBe("");
+it("una temática incompleta se completa con General, y las letras ocultas con la reserva", () => {
+  const propia = { ...BANCO_LOCAL[0]!, id: "mia", tematica: "familia", dificultad: 1 as const };
+  const sinB = BANCO_LOCAL.filter((p) => p.letra !== "B");
+  sesion = crearSesion(motor, readable([propia, ...sinB]), BANCO_LOCAL);
+  expect(get(sesion.tematicas)).toEqual(["familia", "general"]);
+  sesion.prepararPartida({ ...AJUSTES, tematica: "familia" });
+  const rosco = get(sesion.preguntas);
+  expect(rosco[0]!.id).toBe("mia");
+  expect(rosco[1]!.letra).toBe("B");
+  expect(rosco.slice(2).every((p) => p.tematica === "general" && p.dificultad >= 2)).toBe(true);
+});
+
+it("recuerda lo que ha salido solo si se empieza a jugar, y lo pone al final", () => {
+  let guardadas: readonly string[] = ["vieja"];
+  const memoria = { leer: () => guardadas, guardar: (v: readonly string[]) => void (guardadas = v) };
+  sesion = crearSesion(motor, readable(BANCO_LOCAL), BANCO_LOCAL, memoria);
+  sesion.prepararPartida(AJUSTES);
+  motor.enviar({ tipo: "volver" });
+  expect(guardadas).toEqual(["vieja"]);
+  sesion.prepararPartida(AJUSTES);
+  motor.enviar({ tipo: "empezar" });
+  motor.enviar({ tipo: "acierto" });
+  expect(guardadas).toEqual(["vieja", ...get(sesion.preguntas).map((p) => p.id)]);
 });
 
 it("corrige lo que se escribe y hace la jugada que toca", () => {

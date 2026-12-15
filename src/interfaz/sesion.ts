@@ -1,5 +1,5 @@
-import { get, readonly, writable, type Readable } from "svelte/store";
-import { filtrarPreguntas, listarTematicas, sortearRosco, type Filtro } from "../datos/banco";
+import { derived, get, readonly, writable, type Readable } from "svelte/store";
+import { gruposPara, listarTematicas, sortearRosco, TEMATICA_GENERAL, type Filtro } from "../datos/banco";
 import { esCorrecta } from "../datos/correccion";
 import type { Pregunta } from "../datos/pregunta";
 import type { Motor } from "../motor/motor";
@@ -24,7 +24,7 @@ export interface Resultado {
 
 export interface Sesion {
   motor: Motor;
-  tematicas: readonly string[];
+  tematicas: Readable<readonly string[]>;
   /** Últimos ajustes usados. Se conservan al volver al inicio. */
   ajustes: Readable<Ajustes>;
   /** Preguntas de la partida, en el orden del rosco. Incluyen la respuesta: solo para el presentador. */
@@ -41,18 +41,43 @@ export interface Sesion {
   responder(texto: string): Resultado | null;
 }
 
+/** Recuerdo de las preguntas que ya han salido, aunque se cierre la app. */
+export interface Memoria {
+  leer(): readonly string[];
+  guardar(vistas: readonly string[]): void;
+}
+
+const SIN_MEMORIA: Memoria = { leer: () => [], guardar: () => undefined };
+
 /** Une el motor, que solo conoce letras, con las preguntas de la partida. */
-export function crearSesion(motor: Motor, banco: readonly Pregunta[]): Sesion {
-  const tematicas = listarTematicas(banco);
+export function crearSesion(
+  motor: Motor,
+  banco: Readable<readonly Pregunta[]>,
+  /** Preguntas del juego, por si el usuario ha ocultado todas las de una letra. */
+  reserva: readonly Pregunta[],
+  memoria: Memoria = SIN_MEMORIA
+): Sesion {
+  const tematicas = derived(banco, listarTematicas);
   const ajustes = writable<Ajustes>({
     modo: "familiar",
     nombre: "",
     segundos: 150,
-    tematica: tematicas[0] ?? "general",
+    tematica: TEMATICA_GENERAL,
     nivel: "mezclado"
   });
   const preguntas = writable<readonly Pregunta[]>([]);
-  let usadas: ReadonlySet<string> = new Set();
+  let vistas = memoria.leer();
+
+  // Cuentan como vistas al empezar, no al prepararlas: si se vuelve atrás no se gastan
+  let sinApuntar = false;
+  motor.suscribir(({ fase }) => {
+    if (fase !== "jugando" || !sinApuntar) return;
+    sinApuntar = false;
+    const ids = get(preguntas).map((pregunta) => pregunta.id);
+    const nuevas = new Set(ids);
+    vistas = [...vistas.filter((id) => !nuevas.has(id)), ...ids];
+    memoria.guardar(vistas);
+  });
 
   return {
     motor,
@@ -65,8 +90,8 @@ export function crearSesion(motor: Motor, banco: readonly Pregunta[]): Sesion {
       if (fase === "jugando" || fase === "pausa") return;
 
       const elegidos = nuevos ?? get(ajustes);
-      const rosco = sortearRosco(filtrarPreguntas(banco, elegidos), usadas);
-      usadas = new Set(rosco.map((pregunta) => pregunta.id));
+      const rosco = sortearRosco([...gruposPara(get(banco), elegidos), reserva], vistas);
+      sinApuntar = true;
       ajustes.set({ ...elegidos, nombre: elegidos.nombre.trim() });
       preguntas.set(rosco);
       motor.enviar({

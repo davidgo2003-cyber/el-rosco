@@ -2,6 +2,8 @@
 // La partida vive en la del presentador; la del concursante solo recibe la vista pública.
 const { app, BrowserWindow, ipcMain, screen } = require("electron");
 const path = require("node:path");
+const { exportarPreguntas, importarPreguntas } = require("./dialogos");
+const { crearAlmacen } = require("./preguntas");
 const { URL_CONCURSANTE, URL_PRESENTADOR } = require("./protocolo");
 const { limpiarVista } = require("./vista");
 
@@ -137,6 +139,19 @@ function atenderMensajes() {
     ultimaVista = vista;
     concursante?.webContents.send("vista:recibir", vista);
   });
+
+  // Igual que alPresentador, pero con respuesta
+  const responderPresentador = (canal, atender) =>
+    ipcMain.handle(canal, (evento, dato) => {
+      if (!presentador || evento.sender !== presentador.webContents) throw new Error("No permitido");
+      return atender(dato);
+    });
+
+  const almacen = crearAlmacen(path.join(app.getPath("userData"), "preguntas.json"));
+  responderPresentador("preguntas:leer", () => almacen.leer());
+  responderPresentador("preguntas:guardar", (dato) => almacen.guardar(dato));
+  responderPresentador("preguntas:importar", () => importarPreguntas(presentador));
+  responderPresentador("preguntas:exportar", (dato) => exportarPreguntas(presentador, dato));
 
   ipcMain.on("vista:pedir", (evento) => {
     if (concursante && evento.sender === concursante.webContents && ultimaVista) {

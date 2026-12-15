@@ -27,6 +27,10 @@ Atajos: `F11` pantalla completa, `Esc` para salir de ella, `F12` herramientas de
 - **Familiar:** una persona lee las definiciones y controla el rosco; el concursante responde en voz alta.
 - **Individual:** lees la definición, escribes la respuesta y el juego la corrige. No importan las tildes, las mayúsculas ni el artículo. `Intro` responde y, con la caja vacía, pasa palabra.
 
+## Tus preguntas
+
+El botón **Preguntas** del inicio abre el editor. Puedes crear temáticas con pocas letras: las que falten se completan con General. Las preguntas se guardan en tu ordenador, aparte del juego, y se pueden exportar a un archivo para compartirlas.
+
 ## Controles del modo familiar
 
 | Acción | Teclas |
@@ -91,6 +95,7 @@ Crea en la carpeta `dist/`:
 - El rosco y los marcadores se dibujan a partir del motor.
 - Controles con botones y teclado, tiempo en marcha, letra actual animada y aviso en los últimos 10 segundos.
 - Modos familiar e individual.
+- Editor de preguntas: crear, corregir, ocultar, importar y exportar, con temáticas propias.
 - Sonidos propios, animaciones en cada jugada y confeti al completar el rosco. El silencio se recuerda.
 - Pantalla de inicio: concursante, tiempo, temática y dificultad.
 - 125 preguntas propias (5 por letra) y un rosco aleatorio en cada partida.
