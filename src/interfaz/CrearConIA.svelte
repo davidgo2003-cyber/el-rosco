@@ -246,6 +246,6 @@
   {/if}
 
   {#if paso !== "creando"}
-    <button class="btn btn--menor" type="button" onclick={volver}>Volver al inicio</button>
+    <button class="btn btn--menor" type="button" onclick={volver}>Volver</button>
   {/if}
 </section>

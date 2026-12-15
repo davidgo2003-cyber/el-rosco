@@ -182,7 +182,7 @@
     <button class="btn btn--menor" type="button" onclick={exportar}>
       Exportar {tematicaActiva ? conMayuscula(tematicaActiva) : "todas"}
     </button>
-    <button class="btn btn--menor" type="button" onclick={() => siNoHayCambios(volver)}>Volver al inicio</button>
+    <button class="btn btn--menor" type="button" onclick={() => siNoHayCambios(volver)}>Volver al menú</button>
   </header>
 
   {#if $aviso}

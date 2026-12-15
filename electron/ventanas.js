@@ -46,6 +46,8 @@ function atenderAtajo(ventana, evento, tecla) {
     evento.preventDefault();
   } else if (tecla.key === "Escape" && ventana.isFullScreen()) {
     ventana.setFullScreen(false);
+    // Que no sirva además para volver atrás en el menú
+    evento.preventDefault();
   } else if (tecla.key === "F12" && !app.isPackaged) {
     ventana.webContents.toggleDevTools();
     evento.preventDefault();

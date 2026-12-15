@@ -9,6 +9,7 @@ import { crearSesion } from "./sesion";
 import "./estilos/fuentes.css";
 import "./estilos/estilos.css";
 import "./estilos/preguntas.css";
+import "./estilos/menu.css";
 
 const destino = document.getElementById("app");
 if (!destino) throw new Error("Falta el elemento #app");

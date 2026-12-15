@@ -20,6 +20,8 @@ npm test        # tests
 npm run tipos   # comprobación de tipos
 ```
 
+En el menú: flechas o rueda para moverte, `Intro` para entrar, la inicial de cada opción para ir directamente y `Esc` para volver.
+
 Atajos: `F11` pantalla completa, `Esc` para salir de ella, `F12` herramientas de desarrollo (solo en modo desarrollo).
 
 ## Modos de juego
@@ -29,7 +31,7 @@ Atajos: `F11` pantalla completa, `Esc` para salir de ella, `F12` herramientas de
 
 ## Tus preguntas
 
-El botón **Preguntas** del inicio abre el editor. Puedes crear temáticas con pocas letras: las que falten se completan con General. Las preguntas se guardan en tu ordenador, aparte del juego, y se pueden exportar a un archivo para compartirlas.
+La opción **Preguntas** del menú abre el editor. Puedes crear temáticas con pocas letras: las que falten se completan con General. Las preguntas se guardan en tu ordenador, aparte del juego, y se pueden exportar a un archivo para compartirlas.
 
 ## Controles del modo familiar
 
@@ -47,7 +49,7 @@ El botón **Preguntas** del inicio abre el editor. Puedes crear temáticas con p
 ## Jugar con dos pantallas
 
 1. Conecta la tele o el segundo monitor y, en Windows, elige **Extender** (Win+P). Con "Duplicar" se verían las preguntas.
-2. En la pantalla de inicio, pulsa **Abrir pantalla del concursante en el otro monitor**.
+2. En el menú, elige **El rosco** y **Familiar**, y pulsa **Abrir pantalla del concursante en el otro monitor**.
 
 Sin segundo monitor se abre como una ventana normal.
 
@@ -98,7 +100,8 @@ Crea en la carpeta `dist/`:
 - Editor de preguntas: crear, corregir, ocultar, importar y exportar, con temáticas propias.
 - Roscos creados con IA sobre la temática que elijas. Es lo único que usa internet y necesita una clave propia de la [API de Claude](https://platform.claude.com), de pago por uso; se guarda cifrada en el ordenador.
 - Sonidos propios, animaciones en cada jugada y confeti al completar el rosco. El silencio se recuerda.
-- Pantalla de inicio: concursante, tiempo, temática y dificultad.
+- Animación de entrada, menú principal y elección de modo, con sonido. La animación se salta con cualquier tecla y se puede quitar en Ajustes.
+- Pantalla para preparar la partida: concursante, tiempo, temática y dificultad.
 - 250 preguntas propias (10 por letra) y un rosco aleatorio en cada partida.
 - Pantalla del concursante: una segunda ventana con el rosco y la letra en grande, sin preguntas ni respuestas.
 - Respuesta oculta: el presentador la ve mientras mantiene pulsada la `R`.

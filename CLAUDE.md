@@ -30,11 +30,11 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 5 (IA) terminada. Siguiente: Fase 6 (menú inicial e interfaz nueva). De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Fase 6 (menú inicial e interfaz nueva) en marcha: hechos la entrada, los menús y Ajustes. Faltan las mejoras de la partida (ver la hoja de ruta). De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
-Niveles: fácil (dificultad 1), mezclado (todas) y difícil (2 y 3). Los tests exigen al menos 2 preguntas por letra en cada temática y nivel. Los ajustes del inicio se pierden al cerrar la app; el silencio se recuerda (`localStorage`).
+Niveles: fácil (dificultad 1), mezclado (todas) y difícil (2 y 3). Los tests exigen al menos 2 preguntas por letra en cada temática y nivel. Los ajustes de la partida se pierden al cerrar la app; el silencio y la animación de entrada se recuerdan (`localStorage`).
 
 ### Comandos
 
@@ -60,7 +60,7 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 - `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
 - `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `generacion.ts` (revisa lo que escribe la IA y repite las letras que fallan) y `preguntas/*.json`.
 - `src/index.html` y `src/concursante.html`: las dos páginas. La del concursante no debe importar el banco ni la sesión.
-- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
+- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
 - `compilado/` (Vite) y `dist/` (electron-builder): generadas, fuera de Git.
 
 El rosco escala con la variable CSS `--size`. Colores de las letras: azul (pendiente), verde (acierto), rojo (fallo) y borde dorado (letra actual).
@@ -111,6 +111,15 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Los errores viajan como códigos (`ErrorIA`) y los textos están en `CrearConIA.svelte`. Las clases de error con código propio no están en el `require` del SDK: usar `error.errorCode`.
 - Para probar sin gastar: `ANTHROPIC_BASE_URL` apuntando a un servidor local. Instalada, la app ignora esa variable.
 
+### Entrada y menús
+
+- `Aplicacion.svelte` guarda en `seccion` qué pantalla se ve: entrada → menú → modos → preparar la partida (`Inicio.svelte`), Preguntas, Crear con IA o Ajustes.
+- Menú principal: primer plano del rosco y lista. Elección de modo: el rosco entero. Es el mismo `Menu.svelte` con la cámara en otro sitio.
+- Para añadir un juego: una opción en `menus.ts` con una letra libre. No poner opciones que todavía no hagan nada.
+- Con un clic basta: si la opción no era la elegida, primero gira y después entra. También flechas, rueda, inicial e Intro.
+- Esc vuelve atrás y solo lo atiende `Aplicacion.svelte`. En pantalla completa, el proceso principal lo usa para salir de ella y no llega a la página.
+- La entrada se salta con cualquier tecla o clic y no sale con `prefers-reduced-motion`. Los sonidos de los menús son los `Efecto` de `sonidos.ts`. Abrir el audio para la página cerca de un segundo: se hace con el telón en negro (`preparar`).
+
 ### Sonidos y animaciones
 
 - Salen de `detectarSucesos(antes, ahora)`, sin tocar el motor. Deshacer, pausar y continuar no producen sucesos.
@@ -120,7 +129,7 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 
 ## Modos de juego
 
-La pantalla de inicio deja elegir entre dos:
+El rosco tiene dos, que se eligen en el menú:
 
 - **Familiar:** hay presentador y el concursante responde en voz alta. **El concursante no debe ver la definición**: la gracia es que el presentador la lea. Su pantalla solo enseña el rosco, la letra, el tipo de pista, el tiempo y los aciertos.
 - **Individual:** juega una persona sola, sin presentador. Lee la definición en pantalla, escribe la respuesta y el juego la corrige.
@@ -163,7 +172,7 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
 - **Cambio de letra:** transición fluida. Respetar `prefers-reduced-motion`.
 - **Últimos 10 s:** el marcador cambia de color y late.
 - **Al llegar a 0:** se bloquean los controles y aparece la pantalla final.
-- **Pantalla de inicio:** nombre, tiempo, temática y dificultad. Al principio filtran el banco local; después servirán para la IA.
+- **Preparar la partida:** nombre, tiempo, temática y dificultad. Al principio filtran el banco local; después servirán para la IA.
 - **Pantalla final:** aciertos, fallos, letras sin contestar, lista de respuestas falladas o pendientes, "Jugar otra vez" y "Volver al inicio".
 
 ## Hoja de ruta
@@ -181,8 +190,8 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
   - Validar el JSON: la respuesta empieza por o contiene la letra, la definición no incluye la respuesta y no hay duplicados. Regenerar solo las letras inválidas.
   - Guardar los roscos generados y recurrir al banco local si no hay conexión.
 - **Fase 6 – Menú inicial e interfaz nueva** (pedido por David). Va después de la IA, que es la prioridad, y antes de los modos nuevos, que necesitan un sitio desde el que elegirse.
-  - **Menú inicial** antes de la pantalla actual: Jugar, 1 contra 1, Fútbol, Preguntas, Puntuaciones y Ajustes. La pantalla de ahora pasa a ser la de preparar la partida.
-  - **Interfaz:** la actual gusta; se busca algo aún mejor. Antes de cambiarla, hacer 2 o 3 prototipos para que David elija. Ideas: el propio rosco como menú (cada opción es una letra que se ilumina al girar), plató con profundidad que se mueve con el ratón, transición continua en la que el menú se convierte en el rosco de la partida, cámara que se acerca a la letra actual, luces y color que cambian según la temática y la tensión del tiempo.
+  - **Menú inicial** (hecho): El rosco (Familiar o Individual), Preguntas, Crear con IA y Ajustes. 1 contra 1, Puntuaciones y Fútbol se añaden al menú cuando existan. David eligió mezclar dos prototipos, con una animación de entrada.
+  - **Partida** (pendiente, preguntar a David): transición continua del menú al rosco de la partida, cámara que se acerca a la letra actual, y luces y color que cambian según la temática y la tensión del tiempo. La interfaz actual gusta: enseñar un prototipo antes de cambiarla.
   - Debe seguir funcionando con teclado, con `prefers-reduced-motion` y sin dependencias nuevas sin preguntar.
 - **Fase 7 – Puntuaciones y 1 contra 1** (pedido por David):
   - **Puntuaciones:** guardar cada partida en un archivo local (jugador, fecha, modo, temática, nivel, aciertos, fallos y tiempo restante). Récord de cada jugador y clasificación, separados por modo y nivel para que sean comparables. Aviso de "¡Nuevo récord!" al terminar.

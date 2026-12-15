@@ -1,6 +1,9 @@
 /* Sonidos propios creados con Web Audio: no hay archivos ni licencias. */
 import type { Suceso } from "../compartido/sucesos";
 
+/** Sonidos de los menús, que no vienen de una jugada. */
+export type Efecto = { tipo: "ficha"; indice: number } | { tipo: "ola" } | { tipo: "mover" } | { tipo: "entrar" };
+
 interface Nota {
   /** Frecuencia en hercios; con dos valores, se desliza de uno a otro. */
   hz: number | [number, number];
@@ -29,8 +32,22 @@ const SOL_AGUDO = 1568;
 /** La melodía final espera a que acabe el sonido de la última letra. */
 const ESPERA = 0.4;
 
-function notasDe(suceso: Suceso): Nota[] {
+/** Escala de cinco notas: en cualquier orden suena bien. */
+const ESCALA = [392, 440, DO, 587.33, MI, SOL, DO_AGUDO];
+
+function notasDe(suceso: Suceso | Efecto): Nota[] {
   switch (suceso.tipo) {
+    case "ficha":
+      return [
+        ...campana(ESCALA[suceso.indice % ESCALA.length]!, 0, 0.45, 0.2),
+        { hz: [150, 70], dura: 0.12, volumen: 0.2 }
+      ];
+    case "ola":
+      return [DO, MI, SOL, DO_AGUDO].flatMap((hz, i) => campana(hz, i * 0.07, 0.9, 0.13));
+    case "mover":
+      return [{ hz: MI, dura: 0.06, volumen: 0.1 }];
+    case "entrar":
+      return [{ hz: [330, 880], dura: 0.28, volumen: 0.14 }];
     case "empezar":
       return [...campana(392, 0, 0.25), ...campana(587.33, 0.14, 0.45)];
     case "acierto":
@@ -67,7 +84,7 @@ function notasDe(suceso: Suceso): Nota[] {
 }
 
 /** Programa un sonido en el contexto y devuelve cuándo termina. */
-export function tocar(contexto: BaseAudioContext, salida: AudioNode, suceso: Suceso): number {
+export function tocar(contexto: BaseAudioContext, salida: AudioNode, suceso: Suceso | Efecto): number {
   let fin = contexto.currentTime;
 
   for (const { hz, en = 0, dura, volumen, onda = "sine" } of notasDe(suceso)) {
@@ -93,7 +110,12 @@ export function tocar(contexto: BaseAudioContext, salida: AudioNode, suceso: Suc
 }
 
 export interface Sonidos {
-  tocar(suceso: Suceso): void;
+  /**
+   * Abre la salida de audio. Deja la página parada alrededor de un segundo:
+   * conviene hacerlo cuando no se mueva nada, y no con el primer sonido.
+   */
+  preparar(): void;
+  tocar(suceso: Suceso | Efecto): void;
   silenciar(silencio: boolean): void;
 }
 
@@ -102,15 +124,23 @@ export function crearSonidos(): Sonidos {
   let salida: GainNode | undefined;
   let callado = false;
 
+  function abrir(): { contexto: AudioContext; salida: GainNode } {
+    if (!contexto || !salida) {
+      contexto = new AudioContext();
+      salida = contexto.createGain();
+      salida.connect(contexto.destination);
+    }
+    return { contexto, salida };
+  }
+
   return {
+    preparar() {
+      if (!callado) abrir();
+    },
+
     tocar(suceso) {
       if (callado) return;
-      // Se crea con el primer sonido: antes el navegador no deja sonar nada
-      if (!contexto || !salida) {
-        contexto = new AudioContext();
-        salida = contexto.createGain();
-        salida.connect(contexto.destination);
-      }
+      const { contexto, salida } = abrir();
       if (contexto.state === "suspended") void contexto.resume();
       tocar(contexto, salida, suceso);
     },

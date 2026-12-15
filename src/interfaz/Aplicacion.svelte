@@ -1,24 +1,29 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { readable } from "svelte/store";
   import type { EstadoPantalla } from "../compartido/puente";
   import { detectarSucesos } from "../compartido/sucesos";
   import { crearVista, type VistaPublica } from "../compartido/vista";
+  import AjustesJuego from "./Ajustes.svelte";
   import BotonSonido from "./BotonSonido.svelte";
   import Confeti from "./Confeti.svelte";
   import CrearConIA from "./CrearConIA.svelte";
   import Controles from "./Controles.svelte";
+  import Entrada from "./Entrada.svelte";
   import Inicio from "./Inicio.svelte";
   import ControlesIndividual from "./ControlesIndividual.svelte";
   import Escenario from "./Escenario.svelte";
-  import { guardarSilencio, leerSilencio } from "./preferencias";
+  import Menu from "./Menu.svelte";
+  import type { Destino } from "./menus";
+  import { movimientoReducido } from "./movimiento";
+  import { guardarEntrada, guardarSilencio, leerEntrada, leerSilencio } from "./preferencias";
   import Preguntas from "./Preguntas.svelte";
   import Repaso from "./Repaso.svelte";
   import Rosco from "./Rosco.svelte";
   import type { Biblioteca } from "./biblioteca";
   import { confetiPara } from "./celebracion";
   import { crearSonidos } from "./sonidos";
-  import type { Ajustes, Sesion } from "./sesion";
+  import type { Ajustes, Modo, Sesion } from "./sesion";
 
   const { sesion, biblioteca }: { sesion: Sesion; biblioteca: Biblioteca } = $props();
 
@@ -28,9 +33,44 @@
   // svelte-ignore state_referenced_locally
   const { banco } = biblioteca;
 
-  // Qué se ve cuando no hay partida, y con qué temática se abre
-  let seccion = $state.raw<{ nombre: "inicio" | "preguntas" | "ia"; tematica?: string }>({ nombre: "inicio" });
   const partida = readable(motor.obtenerEstado(), (avisar) => motor.suscribir(avisar));
+
+  // Animación al abrir el juego
+  let conEntrada = $state(leerEntrada());
+  let viendoEntrada = $state(leerEntrada() && !movimientoReducido());
+  $effect(() => guardarEntrada(conEntrada));
+
+  type Nombre = "entrada" | "menu" | "modos" | "inicio" | "preguntas" | "ia" | "ajustes";
+
+  // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
+  let seccion = $state.raw<{ nombre: Nombre; tematica?: string; desde?: Nombre }>({
+    nombre: untrack(() => viendoEntrada) ? "entrada" : "menu"
+  });
+  let modo = $state<Modo>("familiar");
+
+  const estadoMenu = $derived(
+    seccion.nombre === "entrada" || seccion.nombre === "menu" || seccion.nombre === "modos" ? seccion.nombre : "oculto"
+  );
+  const ir = (nombre: Nombre) => (seccion = { nombre });
+
+  function elegir(destino: Destino) {
+    if (typeof destino === "string") return ir(destino);
+    modo = destino.modo;
+    ir("inicio");
+  }
+
+  function verEntrada() {
+    viendoEntrada = !movimientoReducido();
+    ir(viendoEntrada ? "entrada" : "menu");
+  }
+
+  // Pantallas con botón de volver arriba. Las demás tienen el suyo.
+  const ANTERIOR: Partial<Record<Nombre, Nombre>> = { modos: "menu", inicio: "modos", ajustes: "menu" };
+  const anterior = $derived($partida.fase === "configuracion" ? ANTERIOR[seccion.nombre] : undefined);
+
+  function alPulsarTecla(evento: KeyboardEvent) {
+    if (evento.key === "Escape" && anterior) ir(anterior);
+  }
 
   const pregunta = $derived($partida.actual === null ? null : ($preguntas[$partida.actual] ?? null));
 
@@ -48,6 +88,10 @@
   $effect(() => {
     sonidos.silenciar(silencio);
     guardarSilencio(silencio);
+  });
+  // Con animación de entrada, es ella quien elige el momento
+  onMount(() => {
+    if (!viendoEntrada) setTimeout(sonidos.preparar, 100);
   });
   const alternarSilencio = () => (silencio = !silencio);
 
@@ -84,36 +128,40 @@
   }
 </script>
 
+<svelte:window onkeydown={alPulsarTecla} />
+
 <Escenario />
 
 <main class="game" class:game--individual={individual}>
   {#if $partida.fase === "configuracion"}
+    <Menu estado={estadoMenu} {elegir} sonar={sonidos.tocar} />
     {#if seccion.nombre === "preguntas"}
-      <Preguntas {biblioteca} inicial={seccion.tematica} volver={() => (seccion = { nombre: "inicio" })} />
+      <Preguntas {biblioteca} inicial={seccion.tematica} volver={() => ir("menu")} />
     {:else if seccion.nombre === "ia"}
       <CrearConIA
         {biblioteca}
-        volver={() => (seccion = { nombre: "inicio" })}
+        volver={() => ir(seccion.desde ?? "menu")}
         jugar={(tematica) => (seccion = { nombre: "inicio", tematica })}
         revisar={(tematica) => (seccion = { nombre: "preguntas", tematica })}
       />
-    {:else}
+    {:else if seccion.nombre === "ajustes"}
+      <AjustesJuego
+        {silencio}
+        {alternarSilencio}
+        entrada={conEntrada}
+        alternarEntrada={() => (conEntrada = !conEntrada)}
+        {verEntrada}
+      />
+    {:else if seccion.nombre === "inicio"}
       <Inicio
-        ajustes={{ ...$ajustes, tematica: seccion.tematica ?? $ajustes.tematica }}
+        ajustes={{ ...$ajustes, modo, tematica: seccion.tematica ?? $ajustes.tematica }}
         tematicas={$tematicas}
         banco={$banco}
         {jugar}
         {pantalla}
         {alternarPantalla}
-        crearConIA={() => (seccion = { nombre: "ia" })}
+        crearConIA={() => (seccion = { nombre: "ia", desde: "inicio" })}
       />
-      <button
-        class="btn btn--menor abrir-preguntas"
-        type="button"
-        onclick={() => (seccion = { nombre: "preguntas" })}
-      >
-        Preguntas
-      </button>
     {/if}
   {:else}
     <div class="tablero" data-final={$partida.fase === "fin"}>
@@ -148,6 +196,14 @@
     {/if}
   {/if}
 </main>
+
+{#if anterior}
+  <button class="btn btn--menor volver" type="button" onclick={() => ir(anterior)}>Volver</button>
+{/if}
+
+{#if viendoEntrada}
+  <Entrada preparar={sonidos.preparar} sonar={sonidos.tocar} abrirMenu={() => ir("menu")} terminar={() => (viendoEntrada = false)} />
+{/if}
 
 <BotonSonido
   {silencio}

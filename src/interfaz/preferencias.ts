@@ -1,23 +1,31 @@
 const CLAVE_SILENCIO = "rosco.silencio";
+const CLAVE_ENTRADA = "rosco.entrada";
 const CLAVE_VISTAS = "rosco.vistas";
 const MAX_VISTAS = 5000;
 
-/** Si no se puede leer o guardar, el juego sigue con sonido. */
-export function leerSilencio(): boolean {
+function leerSiNo(clave: string, porDefecto: boolean): boolean {
   try {
-    return localStorage.getItem(CLAVE_SILENCIO) === "si";
+    const valor = localStorage.getItem(clave);
+    return valor === null ? porDefecto : valor === "si";
   } catch {
-    return false;
+    return porDefecto;
   }
 }
 
-export function guardarSilencio(silencio: boolean): void {
+function guardarSiNo(clave: string, valor: boolean): void {
   try {
-    localStorage.setItem(CLAVE_SILENCIO, silencio ? "si" : "no");
+    localStorage.setItem(clave, valor ? "si" : "no");
   } catch {
     // Solo se pierde el recuerdo para la próxima vez
   }
 }
+
+export const leerSilencio = () => leerSiNo(CLAVE_SILENCIO, false);
+export const guardarSilencio = (silencio: boolean) => guardarSiNo(CLAVE_SILENCIO, silencio);
+
+/** Si se ve la animación al abrir el juego. */
+export const leerEntrada = () => leerSiNo(CLAVE_ENTRADA, true);
+export const guardarEntrada = (entrada: boolean) => guardarSiNo(CLAVE_ENTRADA, entrada);
 
 /** Ids de las preguntas que ya han salido, de la más antigua a la más reciente. */
 export function leerVistas(): string[] {

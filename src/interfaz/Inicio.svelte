@@ -4,7 +4,7 @@
   import { letrasCubiertas, TEMATICA_GENERAL, type Nivel } from "../datos/banco";
   import { LETRAS } from "../datos/letras";
   import type { Pregunta } from "../datos/pregunta";
-  import type { Ajustes, Modo } from "./sesion";
+  import type { Ajustes } from "./sesion";
   import { conMayuscula } from "./texto";
 
   interface Props {
@@ -17,11 +17,6 @@
     crearConIA: () => void;
   }
   const { ajustes, tematicas, banco, jugar, pantalla, alternarPantalla, crearConIA }: Props = $props();
-
-  const MODOS: { valor: Modo; texto: string; detalle: string }[] = [
-    { valor: "familiar", texto: "Familiar", detalle: "Alguien lee y controla" },
-    { valor: "individual", texto: "Individual", detalle: "Lees y escribes tú" }
-  ];
 
   const NIVELES: { valor: Nivel; texto: string }[] = [
     { valor: "facil", texto: "Fácil" },
@@ -53,20 +48,12 @@
 </script>
 
 <form class="inicio" autocomplete="off" onsubmit={alEnviar}>
-  <h1 class="inicio__titulo">El Rosco</h1>
-
-  <fieldset class="campo">
-    <legend class="visually-hidden">Modo de juego</legend>
-    <div class="opciones">
-      {#each MODOS as modo (modo.valor)}
-        <label class="opcion">
-          <input class="visually-hidden" type="radio" value={modo.valor} bind:group={elegidos.modo} />
-          {modo.texto}
-          <span class="opcion__detalle">{modo.detalle}</span>
-        </label>
-      {/each}
-    </div>
-  </fieldset>
+  <header>
+    <h1 class="inicio__titulo">El rosco</h1>
+    <p class="inicio__modo">
+      {elegidos.modo === "familiar" ? "Familiar: alguien lee y controla" : "Individual: lees y escribes tú"}
+    </p>
+  </header>
 
   <div class="inicio__fila">
     <div class="campo">

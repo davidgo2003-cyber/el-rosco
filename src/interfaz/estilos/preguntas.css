@@ -2,13 +2,6 @@
    Editor de preguntas
    ========================================================== */
 
-.abrir-preguntas {
-  position: fixed;
-  top: 0.9rem;
-  left: 0.9rem;
-  z-index: 3;
-}
-
 .editor {
   width: min(76rem, 100%);
   height: calc(100vh - 2 * clamp(1rem, 3vw, 2rem));

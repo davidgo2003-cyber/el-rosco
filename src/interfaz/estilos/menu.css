@@ -1,0 +1,475 @@
+/* ==========================================================
+   Menú, modos de juego, animación de entrada y ajustes
+   Las fichas con letras son lo común a todos los juegos.
+   ========================================================== */
+
+@property --menu-giro {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --menu-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffc53a;
+}
+
+@property --menu-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --menu-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.menu {
+  --size: min(86vw, 68vh);
+  --disc: calc(var(--size) * 0.094);
+  --radio: calc(var(--size) * 0.441);
+  --zoom: 3;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  transition:
+    --menu-color 0.8s ease,
+    --menu-giro 1.1s cubic-bezier(0.4, 0, 0.2, 1),
+    --menu-x 0.5s ease-out,
+    --menu-y 0.5s ease-out,
+    opacity 0.45s ease;
+}
+
+.menu[data-estado="oculto"] {
+  opacity: 0;
+  visibility: hidden;
+  /* Al volver se ve enseguida: un elemento oculto no puede recibir el foco */
+  transition:
+    opacity 0.45s ease,
+    visibility 0s 0.45s;
+}
+
+.menu p {
+  margin: 0;
+}
+
+.menu__luz {
+  position: absolute;
+  inset: 0;
+  /* Un foco detrás de la letra elegida: más extendido, el dorado sobre azul se ve marrón */
+  background: radial-gradient(circle at 25% 50%, color-mix(in srgb, var(--menu-color) 55%, transparent), transparent 38vh);
+  transition: opacity 0.8s ease;
+}
+
+.menu[data-nivel="modos"] .menu__luz,
+.menu[data-estado="entrada"] .menu__luz {
+  opacity: 0;
+}
+
+/* El menú es un primer plano del rosco: la letra elegida queda a un cuarto del ancho.
+   En los modos, la cámara se aleja y se ve entero. */
+.menu__camara {
+  position: absolute;
+  inset: 0;
+  transition:
+    translate 1.2s cubic-bezier(0.65, 0, 0.2, 1),
+    scale 1.2s cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+.menu[data-nivel="menu"] .menu__camara {
+  scale: var(--zoom);
+  translate: calc(-25vw - var(--radio) * var(--zoom) - var(--menu-x) * 12px) calc(var(--menu-y) * -12px);
+}
+
+.menu[data-estado="entrada"] .menu__camara {
+  translate: calc(-75vw - var(--radio) * var(--zoom)) 0;
+}
+
+.menu__rosco {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size);
+  height: var(--size);
+  translate: -50% -50%;
+}
+
+.menu__casilla {
+  --g: calc(var(--a) + var(--menu-giro));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--disc);
+  height: var(--disc);
+  translate: -50% -50%;
+  transform: translate(calc(sin(var(--g)) * var(--radio)), calc(cos(var(--g)) * var(--radio) * -1));
+}
+
+.menu__casilla[data-actual="true"] {
+  z-index: 1;
+}
+
+.menu__disco {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: max(2px, calc(var(--disc) * 0.06)) solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--blue-400), var(--blue-600) 60%, #0d2c9a);
+  color: var(--ink);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--disc) * 0.5);
+  line-height: 1;
+  text-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
+  transition:
+    scale 0.5s ease,
+    opacity 0.5s ease,
+    filter 0.5s ease,
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
+}
+
+.menu__disco:enabled {
+  cursor: pointer;
+}
+
+.menu__casilla[data-actual="true"] .menu__disco {
+  border-color: #fff;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--suyo) 55%);
+  color: var(--navy-950);
+  text-shadow: none;
+}
+
+.menu[data-nivel="menu"] .menu__disco {
+  opacity: 0.4;
+  filter: blur(0.7px);
+}
+
+.menu[data-nivel="menu"] [data-opcion="true"] .menu__disco {
+  opacity: 0.85;
+  filter: none;
+}
+
+.menu[data-nivel="menu"] [data-actual="true"] .menu__disco {
+  opacity: 1;
+  scale: 1.28;
+  box-shadow: 0 0 22px var(--suyo);
+}
+
+.menu[data-nivel="modos"] .menu__disco {
+  opacity: 0.22;
+  scale: 0.72;
+}
+
+.menu[data-nivel="modos"] [data-opcion="true"] .menu__disco {
+  opacity: 1;
+  scale: 1.15;
+  border-color: var(--suyo);
+}
+
+.menu[data-nivel="modos"] [data-opcion="true"] .menu__disco:hover {
+  scale: 1.3;
+}
+
+.menu[data-nivel="modos"] [data-actual="true"] .menu__disco {
+  scale: 1.6;
+  box-shadow: 0 0 50px var(--suyo);
+}
+
+/* La elegida siempre tiene el foco, y ya se distingue por tamaño y color */
+.menu__disco:focus-visible,
+.menu__entrada:focus-visible {
+  outline: none;
+}
+
+/* Nombre por fuera del rosco, pegado a su letra en cualquier ángulo */
+.menu__rotulo {
+  --r: calc(var(--disc) * 0.95);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: calc(-50% + sin(var(--g)) * 50%) calc(-50% - cos(var(--g)) * 30%);
+  transform: translate(calc(sin(var(--g)) * var(--r)), calc(cos(var(--g)) * var(--r) * -1));
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: max(1.05rem, calc(var(--size) * 0.04));
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.menu[data-nivel="modos"] [data-actual="false"] .menu__rotulo {
+  opacity: 1;
+  transition-delay: 0.7s;
+}
+
+.menu__centro {
+  position: absolute;
+  inset: calc(var(--disc) + var(--size) * 0.06);
+  display: grid;
+  place-content: center;
+  padding: 12%;
+  border: 1px solid color-mix(in srgb, var(--menu-color) 60%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(8 32 110 / 0.75), rgb(3 10 42 / 0.88));
+  box-shadow: inset 0 0 60px color-mix(in srgb, var(--menu-color) 22%, transparent);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.menu[data-nivel="modos"] .menu__centro {
+  opacity: 1;
+  transition-delay: 0.5s;
+}
+
+.menu__titulo {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--size) * 0.09);
+  line-height: 1.1;
+  color: var(--menu-color);
+}
+
+.menu .menu__detalle {
+  margin-top: 0.6em;
+  font-size: max(1rem, calc(var(--size) * 0.036));
+}
+
+.menu__lista {
+  position: absolute;
+  left: 43vw;
+  right: 2vw;
+  top: 50%;
+  translate: 0 -50%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu__lista li {
+  transition:
+    opacity 0.4s ease,
+    translate 0.7s cubic-bezier(0.2, 1.1, 0.4, 1);
+  transition-delay: calc(var(--n) * 60ms);
+}
+
+.menu[data-nivel="modos"] .menu__lista li,
+.menu[data-estado="entrada"] .menu__lista li {
+  opacity: 0;
+  translate: 14vw 0;
+  transition-delay: 0s;
+}
+
+.menu__entrada {
+  display: block;
+  padding: 0.12em 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: min(3.2vw, 4.8vh);
+  line-height: 1.15;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    font-size 0.5s cubic-bezier(0.3, 1.2, 0.5, 1),
+    color 0.4s ease;
+}
+
+.menu__entrada:hover {
+  color: var(--ink);
+}
+
+.menu__entrada[data-actual="true"] {
+  font-size: min(7vw, 11vh);
+  font-weight: 700;
+  color: var(--menu-color);
+}
+
+.menu__explica {
+  display: grid;
+  grid-template-rows: 0fr;
+  color: var(--ink);
+  font-family: "Barlow", "Segoe UI", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: max(1.05rem, min(1.7vw, 2.8vh));
+  line-height: 1.3;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.5s ease,
+    opacity 0.4s ease;
+}
+
+.menu__explica span {
+  overflow: hidden;
+}
+
+.menu__entrada[data-actual="true"] .menu__explica {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.menu__ayuda {
+  position: absolute;
+  inset: auto 0 0.9rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  text-align: center;
+  transition: opacity 0.4s ease;
+}
+
+.menu[data-estado="entrada"] .menu__ayuda {
+  opacity: 0;
+}
+
+.btn.volver {
+  position: fixed;
+  left: 0.9rem;
+  top: 0.9rem;
+  z-index: 3;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.35rem 1.2rem;
+}
+
+/* ----------------------------------------------------------
+   Animación de entrada
+   ---------------------------------------------------------- */
+
+.entrada {
+  --lado: min(11vw, 18vh);
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--lado) * 0.1);
+  overflow: hidden;
+}
+
+.entrada__telon {
+  position: absolute;
+  inset: 0;
+  background: #02061c;
+}
+
+.entrada__ficha {
+  position: relative;
+  flex: none;
+  width: var(--lado);
+  height: var(--lado);
+  opacity: 0;
+}
+
+/* Hueco entre EL y ROSCO: la primera posición es el telón */
+.entrada__ficha:nth-child(4) {
+  margin-left: calc(var(--lado) * 0.45);
+}
+
+.entrada__disco {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: calc(var(--lado) * 0.055) solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff, var(--suyo) 50%);
+  box-shadow: 0 0 calc(var(--lado) * 0.35) var(--suyo);
+  color: var(--navy-950);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--lado) * 0.56);
+  line-height: 1;
+}
+
+.entrada__onda {
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--suyo);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+/* ----------------------------------------------------------
+   Ajustes
+   ---------------------------------------------------------- */
+
+.inicio--ajustes .campo__ayuda {
+  text-align: left;
+}
+
+.inicio__modo {
+  margin: 0.4rem 0 0;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.interruptor input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 3.4rem;
+  height: 1.9rem;
+  margin: 0;
+  border: 2px solid rgb(98 224 255 / 0.5);
+  border-radius: 999px;
+  background: rgb(3 10 42 / 0.8);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.interruptor input::before {
+  content: "";
+  position: absolute;
+  left: 0.2rem;
+  top: 50%;
+  width: 1.2rem;
+  height: 1.2rem;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: translate 0.2s ease;
+}
+
+.interruptor input:checked {
+  background: var(--green);
+}
+
+.interruptor input:checked::before {
+  translate: 1.45rem -50%;
+}
+
+.interruptor input:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu *,
+  .interruptor input,
+  .interruptor input::before {
+    transition: none;
+  }
+}
