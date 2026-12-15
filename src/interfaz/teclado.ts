@@ -31,7 +31,14 @@ export function accionDeTecla(tecla: Tecla, fase: Fase): Accion | null {
   return null;
 }
 
+const sinModificadores = (tecla: Tecla) => !tecla.ctrlKey && !tecla.metaKey && !tecla.altKey;
+
+/** Solo en el modo familiar: en el individual, la M hace falta para escribir. */
+export function esTeclaSilencio(tecla: Tecla): boolean {
+  return tecla.key.toLowerCase() === "m" && sinModificadores(tecla);
+}
+
 /** La respuesta se ve mientras se mantiene pulsada la R. */
 export function esTeclaRespuesta(tecla: Tecla): boolean {
-  return tecla.key.toLowerCase() === "r" && !tecla.ctrlKey && !tecla.metaKey && !tecla.altKey;
+  return tecla.key.toLowerCase() === "r" && sinModificadores(tecla);
 }

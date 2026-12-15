@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Accion, EstadoPartida } from "../motor/tipos";
-  import { accionDeTecla, esTeclaRespuesta } from "./teclado";
+  import { accionDeTecla, esTeclaRespuesta, esTeclaSilencio } from "./teclado";
 
   interface Props {
     partida: EstadoPartida;
@@ -8,8 +8,23 @@
     jugarOtraVez: () => void;
     respuestaVisible: boolean;
     verRespuesta: (ver: boolean) => void;
+    /** Con la pantalla del concursante en otro monitor, la respuesta está siempre a la vista. */
+    respuestaFija: boolean;
+    pantallaAbierta: boolean;
+    alternarPantalla: () => void;
+    alternarSilencio: () => void;
   }
-  const { partida, enviar, jugarOtraVez, respuestaVisible, verRespuesta }: Props = $props();
+  const {
+    partida,
+    enviar,
+    jugarOtraVez,
+    respuestaVisible,
+    verRespuesta,
+    respuestaFija,
+    pantallaAbierta,
+    alternarPantalla,
+    alternarSilencio
+  }: Props = $props();
 
   const sePuedeDeshacer = $derived(partida.historial.length > 0 && partida.motivoFin !== "tiempo");
 
@@ -19,6 +34,11 @@
 
     if (esTeclaRespuesta(evento)) {
       if (!evento.repeat) verRespuesta(true);
+      return;
+    }
+
+    if (esTeclaSilencio(evento)) {
+      if (!evento.repeat) alternarSilencio();
       return;
     }
 
@@ -77,7 +97,7 @@
     {#if partida.fase !== "listo"}
       {@render boton("Deshacer", "Ctrl+Z", "btn--menor", () => enviar({ tipo: "deshacer" }), sePuedeDeshacer)}
     {/if}
-    {#if partida.fase === "jugando"}
+    {#if partida.fase === "jugando" && !respuestaFija}
       <button
         class="btn btn--menor btn--respuesta"
         type="button"
@@ -89,8 +109,16 @@
         Ver respuesta
         <kbd class="btn__tecla">mantener R</kbd>
       </button>
+    {/if}
+    {#if partida.fase === "jugando"}
       {@render boton("Pausa", "P", "btn--menor", () => enviar({ tipo: "pausar" }))}
     {:else}
+      {@render boton(
+        pantallaAbierta ? "Cerrar pantalla del concursante" : "Abrir pantalla del concursante",
+        "",
+        "btn--menor",
+        alternarPantalla
+      )}
       {@render boton("Volver al inicio", "", "btn--menor", () => enviar({ tipo: "volver" }))}
     {/if}
   </div>

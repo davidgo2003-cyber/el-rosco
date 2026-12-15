@@ -30,7 +30,7 @@
       "output": "dist"
     },
     "files": [
-      "electron/**/*",
+      "electron/**/*.js",
       "compilado/**/*",
       "src/interfaz/fuentes/LICENSE-*.txt",
       "build/icon.png"

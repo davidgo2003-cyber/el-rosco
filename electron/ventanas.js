@@ -1,0 +1,159 @@
+// Las dos ventanas del juego y la comunicación entre ellas.
+// La partida vive en la del presentador; la del concursante solo recibe la vista pública.
+const { app, BrowserWindow, ipcMain, screen } = require("electron");
+const path = require("node:path");
+const { URL_CONCURSANTE, URL_PRESENTADOR } = require("./protocolo");
+const { limpiarVista } = require("./vista");
+
+let presentador = null;
+let concursante = null;
+let ultimaVista = null;
+
+function crearVentana({ url, preload, ...opciones }) {
+  const ventana = new BrowserWindow({
+    backgroundColor: "#030a2a",
+    show: false,
+    icon: path.join(__dirname, "..", "build", "icon.png"),
+    ...opciones,
+    webPreferences: {
+      preload: path.join(__dirname, preload),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      // El tiempo y las animaciones siguen aunque otra ventana la tape
+      backgroundThrottling: false
+    }
+  });
+
+  // El juego nunca sale de sus propias páginas
+  ventana.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  ventana.webContents.on("will-navigate", (evento) => evento.preventDefault());
+  ventana.webContents.on("before-input-event", (evento, tecla) => atenderAtajo(ventana, evento, tecla));
+  ventana.loadURL(url);
+  return ventana;
+}
+
+// F11 pantalla completa, Esc para salir de ella, F12 herramientas de desarrollo
+function atenderAtajo(ventana, evento, tecla) {
+  if (tecla.type !== "keyDown") return;
+
+  if (tecla.key === "F11") {
+    ventana.setFullScreen(!ventana.isFullScreen());
+    evento.preventDefault();
+  } else if (tecla.key === "Escape" && ventana.isFullScreen()) {
+    ventana.setFullScreen(false);
+  } else if (tecla.key === "F12" && !app.isPackaged) {
+    ventana.webContents.toggleDevTools();
+    evento.preventDefault();
+  }
+}
+
+function abrirPresentador() {
+  const ventana = crearVentana({
+    url: URL_PRESENTADOR,
+    preload: "preload-presentador.js",
+    title: "El Rosco",
+    width: 1280,
+    height: 860,
+    minWidth: 800,
+    minHeight: 640
+  });
+  presentador = ventana;
+
+  // Se muestra cuando ya está pintada, para evitar el parpadeo en blanco
+  ventana.once("ready-to-show", () => ventana.show());
+  ventana.on("moved", avisarEstado);
+  ventana.on("closed", () => {
+    presentador = null;
+    ultimaVista = null;
+    concursante?.close();
+  });
+}
+
+const monitorDe = (ventana) => screen.getDisplayMatching(ventana.getBounds());
+
+function buscarSegundoMonitor() {
+  if (!presentador) return undefined;
+  const propio = monitorDe(presentador).id;
+  return screen.getAllDisplays().find((monitor) => monitor.id !== propio);
+}
+
+function abrirConcursante() {
+  if (!presentador) return;
+  if (concursante) {
+    concursante.show();
+    return;
+  }
+
+  const monitor = buscarSegundoMonitor();
+  const ventana = crearVentana({
+    url: URL_CONCURSANTE,
+    preload: "preload-concursante.js",
+    title: "El Rosco - Concursante",
+    width: 1000,
+    height: 720,
+    minWidth: 480,
+    minHeight: 400,
+    ...(monitor && { x: monitor.bounds.x + 40, y: monitor.bounds.y + 40 })
+  });
+  concursante = ventana;
+
+  ventana.once("ready-to-show", () => {
+    ventana.showInactive();
+    if (monitor) ventana.setFullScreen(true);
+    // El teclado se queda con quien presenta
+    presentador?.focus();
+    avisarEstado();
+  });
+  ventana.on("moved", avisarEstado);
+  ventana.on("closed", () => {
+    concursante = null;
+    avisarEstado();
+  });
+}
+
+function avisarEstado() {
+  if (!presentador) return;
+  presentador.webContents.send("pantalla:estado", {
+    abierta: concursante !== null,
+    aparte: concursante !== null && monitorDe(concursante).id !== monitorDe(presentador).id,
+    haySegundoMonitor: buscarSegundoMonitor() !== undefined
+  });
+}
+
+function atenderMensajes() {
+  // Cada canal solo acepta mensajes de la ventana que le corresponde
+  const alPresentador = (canal, atender) =>
+    ipcMain.on(canal, (evento, dato) => {
+      if (presentador && evento.sender === presentador.webContents) atender(dato);
+    });
+
+  alPresentador("pantalla:abrir", abrirConcursante);
+  alPresentador("pantalla:cerrar", () => concursante?.close());
+  alPresentador("pantalla:consultar", avisarEstado);
+  alPresentador("vista:publicar", (dato) => {
+    const vista = limpiarVista(dato);
+    if (!vista) return;
+    ultimaVista = vista;
+    concursante?.webContents.send("vista:recibir", vista);
+  });
+
+  ipcMain.on("vista:pedir", (evento) => {
+    if (concursante && evento.sender === concursante.webContents && ultimaVista) {
+      evento.sender.send("vista:recibir", ultimaVista);
+    }
+  });
+}
+
+function vigilarMonitores() {
+  screen.on("display-added", avisarEstado);
+  screen.on("display-removed", () => {
+    // Sin su monitor, la pantalla completa del concursante taparía la del presentador
+    const tapa =
+      presentador && concursante?.isFullScreen() && monitorDe(concursante).id === monitorDe(presentador).id;
+    if (tapa) concursante.close();
+    avisarEstado();
+  });
+}
+
+module.exports = { abrirPresentador, atenderMensajes, vigilarMonitores };

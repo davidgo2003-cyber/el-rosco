@@ -12,6 +12,10 @@ export default defineConfig({
   build: {
     outDir: ruta("./compilado"),
     emptyOutDir: true,
+    // Dos páginas separadas: la del concursante no carga el banco de preguntas
+    rolldownOptions: {
+      input: [ruta("./src/index.html"), ruta("./src/concursante.html")]
+    },
     // La CSP no admite fuentes incrustadas como data:
     assetsInlineLimit: 0
   },

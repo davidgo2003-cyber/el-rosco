@@ -6,7 +6,8 @@ const { pathToFileURL } = require("node:url");
 
 const RAIZ = path.join(__dirname, "..", "compilado");
 const ANFITRION = "rosco";
-const URL_INICIO = `app://${ANFITRION}/index.html`;
+const URL_PRESENTADOR = `app://${ANFITRION}/index.html`;
+const URL_CONCURSANTE = `app://${ANFITRION}/concursante.html`;
 
 // Hay que llamarlo antes de que la app esté lista
 function declararProtocolo() {
@@ -42,4 +43,4 @@ function atenderProtocolo() {
   });
 }
 
-module.exports = { URL_INICIO, atenderProtocolo, declararProtocolo };
+module.exports = { URL_CONCURSANTE, URL_PRESENTADOR, atenderProtocolo, declararProtocolo };

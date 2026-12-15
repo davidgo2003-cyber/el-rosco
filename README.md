@@ -22,7 +22,12 @@ npm run tipos   # comprobación de tipos
 
 Atajos: `F11` pantalla completa, `Esc` para salir de ella, `F12` herramientas de desarrollo (solo en modo desarrollo).
 
-## Controles
+## Modos de juego
+
+- **Familiar:** una persona lee las definiciones y controla el rosco; el concursante responde en voz alta.
+- **Individual:** lees la definición, escribes la respuesta y el juego la corrige. No importan las tildes, las mayúsculas ni el artículo. `Intro` responde y, con la caja vacía, pasa palabra.
+
+## Controles del modo familiar
 
 | Acción | Teclas |
 | --- | --- |
@@ -33,6 +38,14 @@ Atajos: `F11` pantalla completa, `Esc` para salir de ella, `F12` herramientas de
 | Deshacer | `Ctrl+Z` |
 | Pausa / continuar | `P` |
 | Ver la respuesta | Mantener `R` |
+| Silenciar | `M` o el botón del altavoz |
+
+## Jugar con dos pantallas
+
+1. Conecta la tele o el segundo monitor y, en Windows, elige **Extender** (Win+P). Con "Duplicar" se verían las preguntas.
+2. En la pantalla de inicio, pulsa **Abrir pantalla del concursante en el otro monitor**.
+
+Sin segundo monitor se abre como una ventana normal.
 
 ## Generar el ejecutable para Windows
 
@@ -50,10 +63,15 @@ Crea en la carpeta `dist/`:
 ```
 .
 ├── electron/
-│   ├── main.js          # Proceso principal: crea la ventana de la app
+│   ├── main.js          # Arranque de la app
+│   ├── ventanas.js      # Ventanas del presentador y del concursante
+│   ├── vista.js         # Filtra lo que recibe el concursante
+│   ├── preload-*.js     # Comunicación de cada ventana
 │   └── protocolo.js     # Sirve el juego compilado con app://
 ├── src/
-│   ├── index.html
+│   ├── index.html       # Página del presentador
+│   ├── concursante.html # Página del concursante
+│   ├── compartido/      # Lo que puede ver el concursante
 │   ├── motor/           # Reglas de la partida, sin interfaz, y sus tests
 │   ├── datos/           # Letras y formato de las preguntas
 │   └── interfaz/        # Componentes Svelte, estilos y fuentes (licencia SIL OFL 1.1)
@@ -72,7 +90,10 @@ Crea en la carpeta `dist/`:
 - Motor de juego con turnos, vueltas, tiempo, pausa y deshacer, con tests.
 - El rosco y los marcadores se dibujan a partir del motor.
 - Controles con botones y teclado, tiempo en marcha, letra actual animada y aviso en los últimos 10 segundos.
+- Modos familiar e individual.
+- Sonidos propios, animaciones en cada jugada y confeti al completar el rosco. El silencio se recuerda.
 - Pantalla de inicio: concursante, tiempo, temática y dificultad.
 - 125 preguntas propias (5 por letra) y un rosco aleatorio en cada partida.
+- Pantalla del concursante: una segunda ventana con el rosco y la letra en grande, sin preguntas ni respuestas.
 - Respuesta oculta: el presentador la ve mientras mantiene pulsada la `R`.
 - Pantalla final con los resultados y las respuestas falladas o pendientes para repasar.

@@ -169,8 +169,8 @@ export function segundosRestantes(estado: EstadoPartida): number {
   return Math.ceil(estado.restanteMs / 1000);
 }
 
-export function contarLetras(estado: EstadoPartida) {
+export function contarLetras(rosco: readonly CasillaRosco[]) {
   const total = { pendiente: 0, acierto: 0, fallo: 0 };
-  for (const casilla of estado.rosco) total[casilla.estado]++;
+  for (const casilla of rosco) total[casilla.estado]++;
   return total;
 }

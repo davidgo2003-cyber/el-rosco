@@ -31,7 +31,7 @@ describe("preparación", () => {
     motor.enviar({ tipo: "configurar", letras: LETRAS });
     expect(estado().fase).toBe("listo");
     expect(segundosRestantes(estado())).toBe(150);
-    expect(contarLetras(estado())).toEqual({ pendiente: 25, acierto: 0, fallo: 0 });
+    expect(contarLetras(estado().rosco)).toEqual({ pendiente: 25, acierto: 0, fallo: 0 });
     expect(letraActual()).toBe("A");
   });
 
@@ -84,7 +84,7 @@ describe("jugadas y vueltas", () => {
     empezar();
     enviar("acierto", "fallo", "acierto");
     expect(estado()).toMatchObject({ fase: "fin", motivoFin: "completado", actual: null });
-    expect(contarLetras(estado())).toEqual({ pendiente: 0, acierto: 2, fallo: 1 });
+    expect(contarLetras(estado().rosco)).toEqual({ pendiente: 0, acierto: 2, fallo: 1 });
   });
 });
 
@@ -102,14 +102,14 @@ describe("tiempo", () => {
     hora += 10_000;
     enviar("acierto");
     expect(estado()).toMatchObject({ fase: "fin", motivoFin: "tiempo", restanteMs: 0 });
-    expect(contarLetras(estado()).acierto).toBe(0);
+    expect(contarLetras(estado().rosco).acierto).toBe(0);
   });
 
   it("acepta una jugada en el último milisegundo", () => {
     empezar({ duracionMs: 10_000 });
     hora += 9_999;
     enviar("acierto");
-    expect(contarLetras(estado()).acierto).toBe(1);
+    expect(contarLetras(estado().rosco).acierto).toBe(1);
     expect(segundosRestantes(estado())).toBe(1);
   });
 
@@ -163,7 +163,7 @@ describe("deshacer", () => {
     hora += 2_000;
     enviar("deshacer");
     expect(letraActual()).toBe("A");
-    expect(contarLetras(estado()).pendiente).toBe(3);
+    expect(contarLetras(estado().rosco).pendiente).toBe(3);
     expect(estado()).toMatchObject({ fase: "jugando", restanteMs: 148_000, historial: [] });
   });
 
@@ -173,7 +173,7 @@ describe("deshacer", () => {
     expect(letraActual()).toBe("B");
     enviar("deshacer");
     expect(letraActual()).toBe("A");
-    expect(contarLetras(estado()).pendiente).toBe(3);
+    expect(contarLetras(estado().rosco).pendiente).toBe(3);
   });
 
   it("funciona en pausa sin reanudar la partida", () => {

@@ -1,16 +1,17 @@
 <script lang="ts">
-  import type { Pregunta } from "../datos/pregunta";
+  import type { VistaPublica } from "../compartido/vista";
   import { contarLetras } from "../motor/partida";
-  import type { EstadoPartida } from "../motor/tipos";
 
-  const { partida, preguntas }: { partida: EstadoPartida; preguntas: readonly Pregunta[] } = $props();
+  interface Props {
+    vista: VistaPublica;
+    /** Solo letra y respuesta, para que quepa todo sin desplazar la lista. */
+    compacto?: boolean;
+    titulo?: string;
+  }
+  const { vista, compacto = false, titulo = "Para repasar juntos" }: Props = $props();
 
-  const total = $derived(contarLetras(partida));
-  const porRepasar = $derived(
-    preguntas
-      .map((pregunta, i) => ({ pregunta, estado: partida.rosco[i]?.estado }))
-      .filter(({ estado }) => estado !== "acierto")
-  );
+  const total = $derived(contarLetras(vista.rosco));
+  const porRepasar = $derived(vista.repaso ?? []);
 </script>
 
 <section class="repaso" aria-label="Resultado de la partida">
@@ -21,17 +22,17 @@
   </dl>
 
   {#if porRepasar.length > 0}
-    <h2 class="repaso__titulo">Para repasar juntos</h2>
-    <ul class="repaso__lista">
-      {#each porRepasar as { pregunta, estado } (pregunta.id)}
+    <h2 class="repaso__titulo">{titulo}</h2>
+    <ul class="repaso__lista" class:repaso__lista--compacta={compacto}>
+      {#each porRepasar as { letra, estado, respuesta, definicion } (letra)}
         <li class="repaso__item" data-tono={estado}>
-          <span class="repaso__letra" aria-hidden="true">{pregunta.letra}</span>
+          <span class="repaso__letra" aria-hidden="true">{letra}</span>
           <div>
             <p class="repaso__respuesta">
-              {pregunta.respuesta}<span class="visually-hidden">
+              {respuesta}<span class="visually-hidden">
                 ({estado === "fallo" ? "fallada" : "sin contestar"})</span>
             </p>
-            <p class="repaso__definicion">{pregunta.definicion}</p>
+            {#if !compacto}<p class="repaso__definicion">{definicion}</p>{/if}
           </div>
         </li>
       {/each}

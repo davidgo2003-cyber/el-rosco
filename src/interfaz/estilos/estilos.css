@@ -29,9 +29,23 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* El modo individual añade una línea con el resultado de cada respuesta */
+.game--individual .tablero {
+  --size: min(86vw, 60vh, 620px);
+}
+
 /* En el final, el rosco deja sitio a la lista de repaso */
 .tablero[data-final="true"] {
   --size: min(42vw, 62vh, 560px);
+}
+
+/* La pantalla del concursante no tiene controles: el rosco aprovecha ese sitio */
+.game--concursante .tablero {
+  --size: min(84vw, 88vh);
+}
+
+.game--concursante .tablero[data-final="true"] {
+  --size: min(42vw, 84vh);
 }
 
 .rosco {
@@ -274,6 +288,14 @@ body {
   color: var(--gold);
 }
 
+.clue__letter {
+  margin: 0;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--size) * 0.3);
+  line-height: 1.1;
+}
+
 .clue__text {
   margin: 0.6em auto 0;
   max-width: 28ch;
@@ -390,6 +412,12 @@ body {
   color: var(--gold);
 }
 
+.inicio__fila {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 0.8rem;
+}
+
 .campo {
   margin: 0;
   padding: 0;
@@ -405,6 +433,13 @@ body {
   justify-content: space-between;
   align-items: baseline;
   font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.campo__ayuda {
+  margin: 0;
+  font-size: 0.9rem;
+  text-align: center;
   color: var(--ink-soft);
 }
 
@@ -460,6 +495,13 @@ legend.campo__nombre {
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
+.opcion__detalle {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
 .opcion:has(:checked) {
   border-color: var(--gold);
   background: rgb(255 197 58 / 0.2);
@@ -472,8 +514,53 @@ legend.campo__nombre {
   outline-offset: 2px;
 }
 
-.inicio .btn {
+.inicio .btn--acierto {
   min-height: 3.75rem;
+}
+
+.inicio .btn--menor {
+  min-height: 2.6rem;
+}
+
+/* Ventanas bajas: todo más junto para que quepa sin desplazar */
+@media (max-height: 760px) {
+  .inicio {
+    gap: 0.6rem;
+    padding: 1rem 1.5rem;
+  }
+
+  .inicio__titulo {
+    font-size: 2.2rem;
+  }
+
+  .inicio .campo__entrada,
+  .opcion {
+    padding-block: 0.4rem;
+  }
+
+  .inicio .btn--acierto {
+    min-height: 3rem;
+  }
+}
+
+@media (max-height: 640px) {
+  .opcion__detalle {
+    display: none;
+  }
+}
+
+.espera {
+  text-align: center;
+}
+
+.espera .inicio__titulo {
+  font-size: min(18vw, 24vh);
+}
+
+.espera__texto {
+  margin: 1rem 0 0;
+  font-size: clamp(1.1rem, 4vh, 2.25rem);
+  color: var(--ink-soft);
 }
 
 /* ----------------------------------------------------------
@@ -487,6 +574,10 @@ legend.campo__nombre {
   align-items: center;
   gap: clamp(1.5rem, 5vw, 4rem);
   padding-left: calc(var(--size) * 0.06);
+}
+
+.game--concursante .tablero[data-final="true"] {
+  width: 100%;
 }
 
 .repaso {
@@ -550,6 +641,37 @@ legend.campo__nombre {
   list-style: none;
   overflow-y: auto;
   scrollbar-color: rgb(98 224 255 / 0.5) transparent;
+}
+
+/* En la tele caben las 25 respuestas, en dos columnas */
+.repaso__lista--compacta {
+  --alto: calc((var(--size) - 11rem) / 13);
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(13, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 1.2rem;
+  overflow: hidden;
+}
+
+.repaso__lista--compacta .repaso__item {
+  padding: 0;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.repaso__lista--compacta .repaso__letra {
+  width: calc(var(--alto) * 0.8);
+  height: calc(var(--alto) * 0.8);
+  font-size: calc(var(--alto) * 0.42);
+}
+
+.repaso__lista--compacta .repaso__respuesta {
+  font-size: calc(var(--alto) * 0.52);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .repaso__lista:focus-visible {
@@ -627,6 +749,43 @@ legend.campo__nombre {
 .controles__fila--principal .btn {
   flex: 1 1 0;
   max-width: 18rem;
+}
+
+/* Modo individual: caja de respuesta y resultado de la anterior */
+.resultado {
+  margin: 0;
+  min-height: 2rem;
+  text-align: center;
+  font-size: 1.25rem;
+  line-height: 2rem;
+}
+
+.resultado[data-tono="acierto"] {
+  color: #7df0a8;
+}
+
+.resultado[data-tono="fallo"] {
+  color: #ff9aa6;
+}
+
+.resultado strong {
+  color: var(--ink);
+}
+
+.respuesta {
+  flex: 1;
+  display: flex;
+  gap: 0.7rem;
+}
+
+.respuesta .respuesta__entrada {
+  flex: 2 1 0;
+  min-width: 0;
+  font-size: 1.35rem;
+}
+
+.controles .respuesta .btn {
+  flex: 1 1 0;
 }
 
 .btn {
@@ -707,6 +866,58 @@ legend.campo__nombre {
 
 .btn--menor .btn__tecla {
   color: var(--ink-soft);
+}
+
+/* ----------------------------------------------------------
+   Sonido y confeti
+   ---------------------------------------------------------- */
+
+.sonido {
+  position: fixed;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 3;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0.5rem;
+  border: 1px solid rgb(98 224 255 / 0.4);
+  border-radius: 50%;
+  background: rgb(3 10 42 / 0.7);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.sonido:hover {
+  background: rgb(98 224 255 / 0.2);
+}
+
+.sonido:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+.sonido svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sonido .sonido__relleno {
+  fill: currentColor;
+}
+
+.confeti {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* ----------------------------------------------------------

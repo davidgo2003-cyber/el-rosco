@@ -1,14 +1,22 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import type { EstadoPantalla } from "../compartido/puente";
   import type { Nivel } from "../datos/banco";
-  import type { Ajustes } from "./sesion";
+  import type { Ajustes, Modo } from "./sesion";
 
   interface Props {
     ajustes: Ajustes;
     tematicas: readonly string[];
     jugar: (ajustes: Ajustes) => void;
+    pantalla: EstadoPantalla;
+    alternarPantalla: () => void;
   }
-  const { ajustes, tematicas, jugar }: Props = $props();
+  const { ajustes, tematicas, jugar, pantalla, alternarPantalla }: Props = $props();
+
+  const MODOS: { valor: Modo; texto: string; detalle: string }[] = [
+    { valor: "familiar", texto: "Familiar", detalle: "Alguien lee y controla" },
+    { valor: "individual", texto: "Individual", detalle: "Lees y escribes tú" }
+  ];
 
   const NIVELES: { valor: Nivel; texto: string }[] = [
     { valor: "facil", texto: "Fácil" },
@@ -36,18 +44,42 @@
 <form class="inicio" autocomplete="off" onsubmit={alEnviar}>
   <h1 class="inicio__titulo">El Rosco</h1>
 
-  <div class="campo">
-    <label class="campo__nombre" for="nombre">Concursante</label>
-    <input
-      class="campo__entrada"
-      id="nombre"
-      type="text"
-      maxlength="16"
-      placeholder="Nombre (opcional)"
-      spellcheck="false"
-      bind:value={elegidos.nombre}
-      {@attach (entrada) => entrada.focus()}
-    />
+  <fieldset class="campo">
+    <legend class="visually-hidden">Modo de juego</legend>
+    <div class="opciones">
+      {#each MODOS as modo (modo.valor)}
+        <label class="opcion">
+          <input class="visually-hidden" type="radio" value={modo.valor} bind:group={elegidos.modo} />
+          {modo.texto}
+          <span class="opcion__detalle">{modo.detalle}</span>
+        </label>
+      {/each}
+    </div>
+  </fieldset>
+
+  <div class="inicio__fila">
+    <div class="campo">
+      <label class="campo__nombre" for="nombre">{elegidos.modo === "familiar" ? "Concursante" : "Jugador"}</label>
+      <input
+        class="campo__entrada"
+        id="nombre"
+        type="text"
+        maxlength="16"
+        placeholder="Nombre (opcional)"
+        spellcheck="false"
+        bind:value={elegidos.nombre}
+        {@attach (entrada) => entrada.focus()}
+      />
+    </div>
+
+    <div class="campo">
+      <label class="campo__nombre" for="tematica">Temática</label>
+      <select class="campo__entrada" id="tematica" bind:value={elegidos.tematica}>
+        {#each tematicas as tematica (tematica)}
+          <option value={tematica}>{conMayuscula(tematica)}</option>
+        {/each}
+      </select>
+    </div>
   </div>
 
   <div class="campo">
@@ -66,15 +98,6 @@
     />
   </div>
 
-  <div class="campo">
-    <label class="campo__nombre" for="tematica">Temática</label>
-    <select class="campo__entrada" id="tematica" bind:value={elegidos.tematica}>
-      {#each tematicas as tematica (tematica)}
-        <option value={tematica}>{conMayuscula(tematica)}</option>
-      {/each}
-    </select>
-  </div>
-
   <fieldset class="campo">
     <legend class="campo__nombre">Dificultad</legend>
     <div class="opciones">
@@ -86,6 +109,29 @@
       {/each}
     </div>
   </fieldset>
+
+  {#if elegidos.modo === "familiar"}
+    <div class="campo">
+      <button class="btn btn--menor" type="button" onclick={alternarPantalla}>
+        {#if pantalla.abierta}
+          Cerrar pantalla del concursante
+        {:else if pantalla.haySegundoMonitor}
+          Abrir pantalla del concursante en el otro monitor
+        {:else}
+          Abrir pantalla del concursante
+        {/if}
+      </button>
+      <p class="campo__ayuda">
+        {#if pantalla.aparte}
+          El concursante no ve las preguntas. Tú verás siempre la respuesta.
+        {:else if pantalla.abierta}
+          Llévala a otro monitor para que el concursante no vea las preguntas.
+        {:else}
+          Enseña el rosco sin las preguntas, para la tele o un segundo monitor.
+        {/if}
+      </p>
+    </div>
+  {/if}
 
   <button class="btn btn--acierto" type="submit">Jugar</button>
 </form>

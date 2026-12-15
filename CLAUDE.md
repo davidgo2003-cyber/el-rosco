@@ -30,9 +30,11 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 1 terminada. Siguiente: Fase 2.** El modo familiar en una pantalla está completo: inicio, partida y final con repaso. El banco local tiene 125 preguntas de temática "general" (5 por letra). Cada rosco es aleatorio y no repite las preguntas de la partida anterior.
+**Fase 3 terminada. Siguiente: Fase 4.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
-Niveles: fácil (dificultad 1), mezclado (todas) y difícil (2 y 3). Los tests exigen al menos 2 preguntas por letra en cada temática y nivel. Los ajustes del inicio se pierden al cerrar la app. No hay preload ni IPC.
+El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 125 preguntas de temática "general" (5 por letra). Cada rosco es aleatorio y no repite las preguntas de la partida anterior.
+
+Niveles: fácil (dificultad 1), mezclado (todas) y difícil (2 y 3). Los tests exigen al menos 2 preguntas por letra en cada temática y nivel. Los ajustes del inicio se pierden al cerrar la app; el silencio se recuerda (`localStorage`).
 
 ### Comandos
 
@@ -47,11 +49,16 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 
 ### Estructura
 
-- `electron/main.js`: ventana de 1280x860 sin menú. F11 pantalla completa, Esc para salir de ella, F12 devtools solo sin empaquetar.
+- `electron/main.js`: arranque de la app.
+- `electron/ventanas.js`: las dos ventanas (presentador y concursante), sus atajos (F11, Esc, F12 solo sin empaquetar), el IPC y los cambios de monitor.
+- `electron/vista.js`: revisa lo que se manda al concursante y copia solo los campos conocidos.
+- `electron/preload-*.js`: API mínima de cada ventana (`window.presentador` y `window.concursante`).
 - `electron/protocolo.js`: sirve `compilado/` en `app://rosco/` y rechaza rutas de fuera de esa carpeta.
+- `src/compartido/`: `vista.ts` (lo que puede ver el concursante), `sucesos.ts` (compara dos vistas y dice qué ha pasado) y `puente.ts` (tipos de la API de los preload).
 - `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
-- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `banco.ts` (carga y sorteo) y `preguntas/*.json`.
-- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
+- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo) y `preguntas/*.json`.
+- `src/index.html` y `src/concursante.html`: las dos páginas. La del concursante no debe importar el banco ni la sesión.
+- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
 - `compilado/` (Vite) y `dist/` (electron-builder): generadas, fuera de Git.
 
 El rosco escala con la variable CSS `--size`. Colores de las letras: azul (pendiente), verde (acierto), rojo (fallo) y borde dorado (letra actual).
@@ -77,12 +84,29 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 { id, letra, tipo: "empieza" | "contiene", definicion, respuesta, alternativas: [], dificultad: 1-3, tematica }
 ```
 
+### Dos ventanas
+
+- La partida vive en la ventana del presentador. El proceso principal solo reenvía la `VistaPublica` a la del concursante.
+- La definición y la respuesta no salen de la ventana del presentador hasta la fase `fin`. Al añadir un campo a la vista hay que añadirlo en `src/compartido/vista.ts` y en `electron/vista.js`.
+- El presentador ve siempre la respuesta solo si la del concursante está en otro monitor. En el mismo monitor sigue haciendo falta la R.
+
+### Sonidos y animaciones
+
+- Salen de `detectarSucesos(antes, ahora)`, sin tocar el motor. Deshacer, pausar y continuar no producen sucesos.
+- Los sonidos se crean por código, sin archivos. Solo suena la ventana del presentador; las animaciones y el confeti van en las dos.
+- Silenciar: botón de altavoz siempre y tecla M solo en el modo familiar, porque en el individual hace falta para escribir.
+- Con `prefers-reduced-motion` no hay confeti ni animaciones de jugada; los sonidos siguen.
+
 ## Modos de juego
 
-La pantalla de inicio dejará elegir entre dos:
+La pantalla de inicio deja elegir entre dos:
 
 - **Familiar:** hay presentador y el concursante responde en voz alta. **El concursante no debe ver la definición**: la gracia es que el presentador la lea. Su pantalla solo enseña el rosco, la letra, el tipo de pista, el tiempo y los aciertos.
-- **Individual:** juega una persona sola, sin presentador. Lee la definición en pantalla, escribe la respuesta y el juego la corrige (sin tener en cuenta tildes ni mayúsculas, y aceptando las `alternativas`).
+- **Individual:** juega una persona sola, sin presentador. Lee la definición en pantalla, escribe la respuesta y el juego la corrige.
+  - No cuentan tildes, mayúsculas, signos ni un artículo delante, y valen las `alternativas`. La ñ sí cuenta. Una falta es un fallo.
+  - Un intento por letra. Intro responde; con la caja vacía, pasa palabra.
+  - Sin deshacer ni ver la respuesta. Las letras no son atajos.
+  - Usa `ControlesIndividual.svelte`, `Sesion.responder` y `src/datos/correccion.ts`.
 
 Para que solo el presentador vea las preguntas hay dos vías: una segunda pantalla (Fase 2) o el móvil o tablet del presentador en la red de casa (Fase 7). Con una sola pantalla (Fase 1) no se puede evitar que se vea la definición, solo la respuesta.
 
@@ -99,6 +123,7 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
 | Deshacer | Ctrl+Z |
 | Pausa / reanudar | P |
 | Ver la respuesta | Mantener R |
+| Silenciar | M |
 
 ### Reglas con un solo concursante
 
