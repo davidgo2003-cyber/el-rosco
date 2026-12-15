@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld("presentador", {
   guardarPreguntas: (coleccion) => ipcRenderer.invoke("preguntas:guardar", coleccion),
   importarPreguntas: () => ipcRenderer.invoke("preguntas:importar"),
   exportarPreguntas: (nombre, preguntas) => ipcRenderer.invoke("preguntas:exportar", { nombre, preguntas }),
+  leerPuntuaciones: () => ipcRenderer.invoke("puntuaciones:leer"),
+  guardarPuntuaciones: (datos) => ipcRenderer.invoke("puntuaciones:guardar", datos),
   estadoIA: () => ipcRenderer.invoke("ia:estado"),
   guardarClaveIA: (clave) => ipcRenderer.invoke("ia:guardar-clave", clave),
   borrarClaveIA: () => ipcRenderer.invoke("ia:borrar-clave"),

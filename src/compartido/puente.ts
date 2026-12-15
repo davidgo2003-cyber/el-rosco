@@ -1,12 +1,14 @@
 import type { Coleccion } from "../datos/coleccion";
 import type { ErrorIA, PeticionIA, RespuestaIA } from "../datos/generacion";
 import type { Pregunta } from "../datos/pregunta";
+import type { Puntuacion } from "../datos/puntuaciones";
 import type { VistaPublica } from "./vista";
 
-export interface LecturaColeccion {
+/** Contenido de un archivo de datos del usuario. */
+export interface Lectura<T> {
   estado: "bien" | "recuperado" | "danado" | "ilegible";
   /** null si todavía no hay nada guardado o no se ha podido leer. */
-  coleccion: Coleccion | null;
+  datos: T | null;
 }
 
 export interface EstadoPantalla {
@@ -22,11 +24,13 @@ export interface PuentePresentador {
   abrirPantalla(): void;
   cerrarPantalla(): void;
   alCambiarPantalla(avisar: (estado: EstadoPantalla) => void): void;
-  leerPreguntas(): Promise<LecturaColeccion>;
+  leerPreguntas(): Promise<Lectura<Coleccion>>;
   guardarPreguntas(coleccion: Coleccion): Promise<boolean>;
   /** null si se cancela. Los datos llegan sin revisar; son null si el archivo no se puede leer. */
   importarPreguntas(): Promise<{ archivo: string; datos: unknown } | null>;
   exportarPreguntas(nombre: string, preguntas: Pregunta[]): Promise<"guardado" | "cancelado" | "error">;
+  leerPuntuaciones(): Promise<Lectura<{ partidas: Puntuacion[] }>>;
+  guardarPuntuaciones(datos: { partidas: Puntuacion[] }): Promise<boolean>;
   /** La clave se puede guardar y borrar, pero no leer. */
   estadoIA(): Promise<{ hayClave: boolean; sePuedeGuardar: boolean }>;
   /** Comprueba la clave y la guarda cifrada. Devuelve null si todo va bien. */

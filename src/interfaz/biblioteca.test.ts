@@ -6,7 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { get } from "svelte/store";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { crearAlmacen } from "../../electron/preguntas";
+import { crearAlmacen } from "../../electron/almacen";
+import { limpiarColeccion } from "../../electron/preguntas";
 import { BANCO_LOCAL } from "../datos/banco";
 import { guardarPregunta, ocultar, type Coleccion } from "../datos/coleccion";
 import { crearBiblioteca } from "./biblioteca";
@@ -23,7 +24,7 @@ afterEach(() => rm(carpeta, { recursive: true }));
 
 // Con el almacén de verdad: es lo mismo que hace la app, sin el paso por IPC
 async function abrir() {
-  const almacen = crearAlmacen(ruta);
+  const almacen = crearAlmacen(ruta, limpiarColeccion);
   const b = crearBiblioteca(BANCO_LOCAL, { leerPreguntas: almacen.leer, guardarPreguntas: almacen.guardar });
   await b.cargar();
   return b;
@@ -54,7 +55,7 @@ it("si el archivo se daña, recupera la copia anterior y aparta el dañado", asy
 
 it("si no se puede guardar, no cambia nada", async () => {
   const b = crearBiblioteca(BANCO_LOCAL, {
-    leerPreguntas: async () => ({ estado: "bien", coleccion: null }),
+    leerPreguntas: async () => ({ estado: "bien", datos: null }),
     guardarPreguntas: async () => false
   });
   expect(await b.cambiar(anadir("a"))).toBe(false);
@@ -64,7 +65,7 @@ it("si no se puede guardar, no cambia nada", async () => {
 it("si no se puede leer, no sobrescribe el archivo", async () => {
   let guardados = 0;
   const b = crearBiblioteca(BANCO_LOCAL, {
-    leerPreguntas: async () => ({ estado: "ilegible", coleccion: null }),
+    leerPreguntas: async () => ({ estado: "ilegible", datos: null }),
     guardarPreguntas: async () => (guardados++, true)
   });
   await b.cargar();
@@ -73,7 +74,7 @@ it("si no se puede leer, no sobrescribe el archivo", async () => {
 });
 
 it("el proceso principal rechaza datos que no son una colección", async () => {
-  const almacen = crearAlmacen(ruta);
+  const almacen = crearAlmacen(ruta, limpiarColeccion);
   const vacia = { propias: [], corregidas: [], ocultas: [] };
   for (const dato of [null, {}, { ...vacia, propias: [{ ...MIA, letra: "AB" }] }, { ...vacia, ocultas: [1] }]) {
     expect(await almacen.guardar(dato)).toBe(false);

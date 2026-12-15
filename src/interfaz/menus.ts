@@ -3,7 +3,7 @@ import { caminoCorto } from "./movimiento";
 import type { Modo } from "./sesion";
 
 export type Nivel = "menu" | "modos";
-export type Destino = "modos" | "preguntas" | "ia" | "ajustes" | { modo: Modo };
+export type Destino = "modos" | "puntuaciones" | "preguntas" | "ia" | "ajustes" | { modo: Modo };
 
 export interface Opcion {
   /** Ficha que la representa. No se puede repetir dentro del mismo nivel. */
@@ -18,6 +18,7 @@ export interface Opcion {
 export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
   menu: [
     { letra: "R", nombre: "El rosco", detalle: "25 letras contra el reloj", color: "#ffc53a", va: "modos" },
+    { letra: "U", nombre: "Puntuaciones", detalle: "Récords y clasificación", color: "#7be495", va: "puntuaciones" },
     { letra: "P", nombre: "Preguntas", detalle: "Crea, corrige y comparte las tuyas", color: "#62e0ff", va: "preguntas" },
     { letra: "C", nombre: "Crear con IA", detalle: "Un rosco sobre el tema que quieras", color: "#b79bff", va: "ia" },
     { letra: "A", nombre: "Ajustes", detalle: "Sonido, animación y clave de la IA", color: "#ff9f5a", va: "ajustes" }

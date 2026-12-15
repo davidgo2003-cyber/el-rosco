@@ -25,7 +25,7 @@ const esJugada = (j, letras) =>
 function limpiarVista(dato) {
   if (dato === null || typeof dato !== "object") return null;
   const { fase, motivoFin, nombre, tematica, camara, segundos, rosco, actual } = dato;
-  const { tipoPista, jugadas, ultimaJugada, repaso } = dato;
+  const { tipoPista, jugadas, ultimaJugada, repaso, record } = dato;
 
   const valida =
     esUnoDe(fase, FASES) &&
@@ -40,7 +40,8 @@ function limpiarVista(dato) {
     (tipoPista === null || esUnoDe(tipoPista, TIPOS)) &&
     esEntero(jugadas, 100000) &&
     (ultimaJugada === null || esJugada(ultimaJugada, rosco.length)) &&
-    (repaso === null || (esLista(repaso) && repaso.every(esRepaso)));
+    (repaso === null || (esLista(repaso) && repaso.every(esRepaso))) &&
+    typeof record === "boolean";
   if (!valida) return null;
 
   return {
@@ -58,7 +59,8 @@ function limpiarVista(dato) {
     repaso:
       fase === "fin" && repaso
         ? repaso.map(({ letra, estado, respuesta, definicion }) => ({ letra, estado, respuesta, definicion }))
-        : null
+        : null,
+    record: fase === "fin" && record
   };
 }
 

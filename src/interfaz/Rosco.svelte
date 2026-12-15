@@ -32,6 +32,7 @@
   const titulo = $derived.by(() => {
     if (vista.fase === "listo") return vista.nombre ? `¿Todo listo, ${vista.nombre}?` : "¿Todo listo?";
     if (vista.fase === "pausa") return "En pausa";
+    if (vista.record) return "¡Nuevo récord!";
     if (vista.fase === "fin") return vista.motivoFin === "tiempo" ? "¡Tiempo!" : "¡Rosco completado!";
 
     const pista = vista.tipoPista === "contiene" ? "Contiene la" : "Empieza por";

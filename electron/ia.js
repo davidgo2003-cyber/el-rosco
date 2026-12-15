@@ -4,7 +4,7 @@ const Anthropic = require("@anthropic-ai/sdk");
 const { app, safeStorage, shell } = require("electron");
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const { conReintentos } = require("./preguntas");
+const { conReintentos } = require("./almacen");
 
 const MODELO = "claude-opus-5-5";
 const CONSOLA = "https://platform.claude.com/settings/keys";

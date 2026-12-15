@@ -30,7 +30,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 6 (menú inicial e interfaz nueva) terminada. Siguiente: Fase 7 (puntuaciones y 1 contra 1). De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Fase 7 en marcha: bloque 1 (puntuaciones) hecho. Siguiente: bloque 2 (reglas del 1 contra 1) y bloque 3 (sus pantallas). De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -51,16 +51,16 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 
 - `electron/main.js`: arranque de la app.
 - `electron/ventanas.js`: las dos ventanas (presentador y concursante), sus atajos (F11, Esc, F12 solo sin empaquetar), el IPC y los cambios de monitor.
-- `electron/preguntas.js`: lee, revisa y guarda las preguntas propias. `electron/dialogos.js`: importar y exportar.
+- `electron/almacen.js`: lee y guarda cualquier archivo de datos del usuario, con copia y reintentos. `electron/preguntas.js` y `electron/puntuaciones.js`: revisan lo que entra y sale de cada uno. `electron/dialogos.js`: importar y exportar.
 - `electron/ia.js`: clave cifrada y petición a la API de Claude.
 - `electron/vista.js`: revisa lo que se manda al concursante y copia solo los campos conocidos.
 - `electron/preload-*.js`: API mínima de cada ventana (`window.presentador` y `window.concursante`).
 - `electron/protocolo.js`: sirve `compilado/` en `app://rosco/` y rechaza rutas de fuera de esa carpeta.
 - `src/compartido/`: `vista.ts` (lo que puede ver el concursante), `sucesos.ts` (compara dos vistas y dice qué ha pasado) y `puente.ts` (tipos de la API de los preload).
 - `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
-- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `generacion.ts` (revisa lo que escribe la IA y repite las letras que fallan) y `preguntas/*.json`.
+- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `puntuaciones.ts` (récords y clasificación), `generacion.ts` (revisa lo que escribe la IA y repite las letras que fallan) y `preguntas/*.json`.
 - `src/index.html` y `src/concursante.html`: las dos páginas. La del concursante no debe importar el banco ni la sesión.
-- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
+- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `archivo.ts` (datos guardados en un archivo: carga, cola y avisos), `marcador.ts` (apunta las partidas), `Puntuaciones.svelte`, `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
 - `compilado/` (Vite) y `dist/` (electron-builder): generadas, fuera de Git.
 
 El rosco escala con la variable CSS `--size`. Colores de las letras: azul (pendiente), verde (acierto), rojo (fallo) y borde dorado (letra actual).
@@ -101,6 +101,14 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - El proceso principal comprueba tipos y tamaños; `validacion.ts`, las reglas del juego.
 - Para probar sin tocar los datos reales, arrancar con otra carpeta (`app.setPath("userData", ...)`).
 
+### Puntuaciones
+
+- Se guardan en `puntuaciones.json` (`userData`), las 5000 últimas. Solo partidas terminadas y con nombre.
+- Solo compiten partidas del mismo modo, nivel y tiempo (`Categoria`), sea cual sea la temática. Decidido con David.
+- El jugador se reconoce por su nombre sin tildes ni mayúsculas (`claveDe`).
+- `marcador.ts` escucha al motor. Si se deshace el final, borra la partida y la vuelve a apuntar al terminar, con el mismo `id`.
+- La primera partida de un jugador en una categoría no es récord, es su primera marca. El récord viaja en la `VistaPublica` (`record`) para que lo vea también el concursante.
+
 ### Preguntas con IA
 
 - La clave se guarda cifrada con `safeStorage` en `clave-ia.bin` (`userData`). La interfaz puede guardarla y borrarla, pero no leerla. No escribirla nunca en un log.
@@ -116,7 +124,7 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - `Aplicacion.svelte` guarda en `seccion` qué pantalla se ve: entrada → menú → modos → preparar la partida (`Inicio.svelte`), Preguntas, Crear con IA o Ajustes.
 - Menú principal: primer plano del rosco y lista. Elección de modo: el rosco entero. Es el mismo `Menu.svelte` con la cámara en otro sitio.
 - Para añadir un juego: una opción en `menus.ts` con una letra libre. No poner opciones que todavía no hagan nada.
-- Con un clic basta: si la opción no era la elegida, primero gira y después entra. También flechas, rueda, inicial e Intro.
+- Con un clic basta: si la opción no era la elegida, primero gira y después entra. También flechas, rueda, la letra de la opción e Intro. Puntuaciones usa la U, porque la P es de Preguntas.
 - Esc vuelve atrás y solo lo atiende `Aplicacion.svelte`. En pantalla completa, el proceso principal lo usa para salir de ella y no llega a la página.
 - La entrada se salta con cualquier tecla o clic y no sale con `prefers-reduced-motion`. Los sonidos de los menús son los `Efecto` de `sonidos.ts`. Abrir el audio para la página cerca de un segundo: se hace con el telón en negro (`preparar`).
 
@@ -198,12 +206,14 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
   - Validar el JSON: la respuesta empieza por o contiene la letra, la definición no incluye la respuesta y no hay duplicados. Regenerar solo las letras inválidas.
   - Guardar los roscos generados y recurrir al banco local si no hay conexión.
 - **Fase 6 – Menú inicial e interfaz nueva** (pedido por David). Va después de la IA, que es la prioridad, y antes de los modos nuevos, que necesitan un sitio desde el que elegirse.
-  - **Menú inicial** (hecho): El rosco (Familiar o Individual), Preguntas, Crear con IA y Ajustes. 1 contra 1, Puntuaciones y Fútbol se añaden al menú cuando existan. David eligió mezclar dos prototipos, con una animación de entrada.
+  - **Menú inicial** (hecho): El rosco (Familiar o Individual), Preguntas, Crear con IA y Ajustes. Puntuaciones se añadió en la Fase 7; 1 contra 1 y Fútbol se añaden al menú cuando existan. David eligió mezclar dos prototipos, con una animación de entrada.
   - **Partida** (hecho): tres cámaras a elegir en Ajustes, y luz que cambia con la temática y con el tiempo. David pidió conservar las tres.
   - Debe seguir funcionando con teclado, con `prefers-reduced-motion` y sin dependencias nuevas sin preguntar.
 - **Fase 7 – Puntuaciones y 1 contra 1** (pedido por David):
-  - **Puntuaciones:** guardar cada partida en un archivo local (jugador, fecha, modo, temática, nivel, aciertos, fallos y tiempo restante). Récord de cada jugador y clasificación, separados por modo y nivel para que sean comparables. Aviso de "¡Nuevo récord!" al terminar.
+  - **Puntuaciones** (hecho): guardar cada partida en un archivo local (jugador, fecha, modo, temática, nivel, aciertos, fallos y tiempo restante). Récord de cada jugador y clasificación, separados por modo y nivel para que sean comparables. Aviso de "¡Nuevo récord!" al terminar.
   - **1 contra 1:** 2 jugadores o equipos con un rosco y un reloj cada uno. Pasar palabra o fallar detiene tu reloj y cede el turno (confirmado por David); con un acierto sigues tú. Gana quien tenga más aciertos; con empate, menos fallos y después más tiempo restante.
+    - Bloque 2: reglas y tests. Si uno acaba, el otro sigue solo. Deshacer devuelve también el turno.
+    - Bloque 3: pantallas. Las mismas letras para los dos, con preguntas distintas. El otro reloj arranca al pulsar "Continuar". Primero solo con presentador (aprobado por David).
 - **Fase 8 – Modo fútbol** (pedido por David): como el rosco, pero con un once. En lugar de 25 letras en círculo, 11 posiciones sobre un campo propio, cada una con su pregunta y sus colores de acierto, fallo y pendiente.
   - Decidir con David antes de empezar: si cada posición pide adivinar al futbolista que juega ahí o una pregunta cualquiera de fútbol, si se elige la formación (4-3-3, 4-4-2...) y si hay 1 contra 1 por equipos.
   - El motor identifica cada casilla por su letra: habrá que generalizarlo a "casillas" con un nombre.

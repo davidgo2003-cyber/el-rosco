@@ -107,7 +107,8 @@ describe("revisión en el proceso principal", () => {
       { ultimaJugada: { tipo: "Ancla", indice: 0 } },
       { ultimaJugada: { tipo: "acierto", indice: 25 } },
       { ultimaJugada: undefined },
-      { repaso: "todo" }
+      { repaso: "todo" },
+      { record: "sí" }
     ];
     for (const error of errores) expect(limpiarVista({ ...jugando(), ...error }), JSON.stringify(error)).toBeNull();
     for (const nada of [null, undefined, "hola", []]) expect(limpiarVista(nada)).toBeNull();

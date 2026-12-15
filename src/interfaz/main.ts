@@ -3,6 +3,7 @@ import { BANCO_LOCAL } from "../datos/banco";
 import { crearMotor } from "../motor/motor";
 import Aplicacion from "./Aplicacion.svelte";
 import { crearBiblioteca } from "./biblioteca";
+import { crearMarcador } from "./marcador";
 import { guardarVistas, leerVistas } from "./preferencias";
 import { conectarReloj } from "./reloj";
 import { crearSesion } from "./sesion";
@@ -18,6 +19,8 @@ const motor = crearMotor(() => performance.now());
 const biblioteca = crearBiblioteca(BANCO_LOCAL, window.presentador);
 void biblioteca.cargar();
 const sesion = crearSesion(motor, biblioteca.banco, BANCO_LOCAL, { leer: leerVistas, guardar: guardarVistas });
+const marcador = crearMarcador(motor, sesion.ajustes, window.presentador);
+void marcador.cargar();
 conectarReloj(motor);
 
-mount(Aplicacion, { target: destino, props: { sesion, biblioteca } });
+mount(Aplicacion, { target: destino, props: { sesion, biblioteca, marcador } });

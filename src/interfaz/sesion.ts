@@ -2,11 +2,11 @@ import { derived, get, readonly, writable, type Readable } from "svelte/store";
 import { gruposPara, listarTematicas, sortearRosco, TEMATICA_GENERAL, type Filtro } from "../datos/banco";
 import { esCorrecta } from "../datos/correccion";
 import type { Pregunta } from "../datos/pregunta";
+import type { Modo } from "../datos/puntuaciones";
 import type { Motor } from "../motor/motor";
 import type { TipoJugada } from "../motor/tipos";
 
-/** Familiar: alguien presenta. Individual: se lee y se escribe en la misma pantalla. */
-export type Modo = "familiar" | "individual";
+export type { Modo };
 
 /** Lo que se elige en la pantalla de inicio. */
 export interface Ajustes extends Filtro {

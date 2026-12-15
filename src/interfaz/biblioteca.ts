@@ -1,8 +1,9 @@
-import { derived, get, readonly, writable, type Readable } from "svelte/store";
+import { derived, type Readable } from "svelte/store";
 import type { PuentePresentador } from "../compartido/puente";
 import { COLECCION_VACIA, combinar, listarFichas, type Coleccion, type Ficha } from "../datos/coleccion";
 import type { Pregunta } from "../datos/pregunta";
 import { problemasDe } from "../datos/validacion";
+import { crearArchivo } from "./archivo";
 
 /** Las preguntas del juego más los cambios del usuario, que se guardan en su ordenador. */
 export interface Biblioteca {
@@ -28,51 +29,28 @@ const AVISOS = {
   ilegible: "No se puede leer el archivo de tus preguntas. Para no perderlas, ahora no se guardarán cambios."
 };
 
-export function crearBiblioteca(base: readonly Pregunta[], puente: Puente | undefined): Biblioteca {
-  const coleccion = writable<Coleccion>(COLECCION_VACIA);
-  const aviso = writable("");
-  let bloqueada = false;
-  // Los cambios esperan a que termine la carga y van de uno en uno
-  let cola: Promise<unknown> = Promise.resolve();
+function soloValidas(leida: Coleccion) {
+  const validas = (lista: Pregunta[]) => lista.filter((p) => problemasDe(p).length === 0);
+  const datos = { ...leida, propias: validas(leida.propias), corregidas: validas(leida.corregidas) };
+  const perdidas = leida.propias.length + leida.corregidas.length - datos.propias.length - datos.corregidas.length;
+  const aviso = perdidas > 0 ? `Preguntas no válidas en tu archivo, que no se usarán: ${perdidas}.` : "";
+  return { datos, aviso };
+}
 
-  async function leer() {
-    if (!puente) return;
-    const { estado, coleccion: leida } = await puente.leerPreguntas();
-    bloqueada = estado === "ilegible";
-    let texto = AVISOS[estado];
-    if (leida) {
-      const validas = (lista: Pregunta[]) => lista.filter((p) => problemasDe(p).length === 0);
-      const limpia = { ...leida, propias: validas(leida.propias), corregidas: validas(leida.corregidas) };
-      const perdidas =
-        leida.propias.length + leida.corregidas.length - limpia.propias.length - limpia.corregidas.length;
-      if (perdidas > 0) texto = `${texto} Preguntas no válidas en tu archivo, que no se usarán: ${perdidas}.`.trim();
-      coleccion.set(limpia);
-    }
-    aviso.set(texto);
-  }
+export function crearBiblioteca(base: readonly Pregunta[], puente: Puente | undefined): Biblioteca {
+  const { datos, aviso, cargar, cambiar } = crearArchivo<Coleccion>({
+    inicial: COLECCION_VACIA,
+    puente: puente && { leer: puente.leerPreguntas, guardar: puente.guardarPreguntas },
+    avisos: AVISOS,
+    revisar: soloValidas
+  });
 
   return {
     base,
-    banco: derived(coleccion, (c) => combinar(base, c)),
-    fichas: derived(coleccion, (c) => listarFichas(base, c)),
-    aviso: readonly(aviso),
-
-    cargar() {
-      const resultado = cola.then(leer);
-      cola = resultado.catch(() => undefined);
-      return resultado;
-    },
-
-    cambiar(cambio) {
-      const resultado = cola.then(async () => {
-        if (bloqueada) return false;
-        const nueva = cambio(get(coleccion));
-        if (puente && !(await puente.guardarPreguntas(nueva))) return false;
-        coleccion.set(nueva);
-        return true;
-      });
-      cola = resultado.catch(() => undefined);
-      return resultado;
-    }
+    banco: derived(datos, (c) => combinar(base, c)),
+    fichas: derived(datos, (c) => listarFichas(base, c)),
+    aviso,
+    cargar,
+    cambiar
   };
 }

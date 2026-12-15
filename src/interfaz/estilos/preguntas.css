@@ -201,6 +201,46 @@
   text-decoration: line-through;
 }
 
+/* Puntuaciones */
+.fila__puesto,
+.fila__aciertos {
+  flex: none;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.fila__puesto {
+  width: 2.1rem;
+  height: 2.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blue-600);
+}
+
+.fila--puesto[data-puesto="1"] .fila__puesto {
+  background: var(--gold);
+  color: var(--navy-950);
+}
+
+.fila--puesto[aria-pressed="true"] {
+  background: rgb(255 197 58 / 0.18);
+}
+
+.fila__aciertos {
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--green);
+}
+
+.fila--partida {
+  cursor: default;
+}
+
+.fila--partida:hover {
+  background: transparent;
+}
+
 .editor__vacio {
   padding: 1rem;
   text-align: center;

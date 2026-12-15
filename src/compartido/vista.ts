@@ -40,13 +40,16 @@ export interface VistaPublica extends Ambiente {
   ultimaJugada: { tipo: TipoJugada; indice: number } | null;
   /** Letras falladas o sin contestar. Solo al final. */
   repaso: ItemRepaso[] | null;
+  /** La partida terminada es la mejor del jugador. */
+  record: boolean;
 }
 
 export function crearVista(
   partida: EstadoPartida,
   preguntas: readonly Pregunta[],
   nombre: string,
-  { tematica, camara }: Ambiente = { tematica: TEMATICA_GENERAL, camara: "fija" }
+  { tematica, camara }: Ambiente = { tematica: TEMATICA_GENERAL, camara: "fija" },
+  record = false
 ): VistaPublica {
   const { fase, actual, historial } = partida;
   const ultima = historial.at(-1);
@@ -63,7 +66,8 @@ export function crearVista(
     tipoPista: fase === "jugando" && actual !== null ? (preguntas[actual]?.tipo ?? null) : null,
     jugadas: historial.length,
     ultimaJugada: ultima ? { tipo: ultima.tipo, indice: ultima.indice } : null,
-    repaso: fase === "fin" ? crearRepaso(partida, preguntas) : null
+    repaso: fase === "fin" ? crearRepaso(partida, preguntas) : null,
+    record: record && fase === "fin"
   };
 }
 

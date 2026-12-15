@@ -18,20 +18,25 @@
   import { movimientoReducido } from "./movimiento";
   import { guardarCamara, guardarEntrada, guardarSilencio, leerCamara, leerEntrada, leerSilencio } from "./preferencias";
   import Preguntas from "./Preguntas.svelte";
+  import Puntuaciones from "./Puntuaciones.svelte";
   import Repaso from "./Repaso.svelte";
   import Rosco from "./Rosco.svelte";
   import type { Biblioteca } from "./biblioteca";
+  import { listarJugadores } from "../datos/puntuaciones";
   import { confetiPara } from "./celebracion";
+  import type { Marcador } from "./marcador";
   import { crearSonidos } from "./sonidos";
   import type { Ajustes, Modo, Sesion } from "./sesion";
 
-  const { sesion, biblioteca }: { sesion: Sesion; biblioteca: Biblioteca } = $props();
+  const { sesion, biblioteca, marcador }: { sesion: Sesion; biblioteca: Biblioteca; marcador: Marcador } = $props();
 
   // La sesión no cambia mientras la app está abierta
   // svelte-ignore state_referenced_locally
   const { motor, preguntas, ajustes, tematicas } = sesion;
   // svelte-ignore state_referenced_locally
   const { banco } = biblioteca;
+  // svelte-ignore state_referenced_locally
+  const { partidas: puntuaciones, anotacion } = marcador;
 
   const partida = readable(motor.obtenerEstado(), (avisar) => motor.suscribir(avisar));
 
@@ -40,7 +45,7 @@
   let viendoEntrada = $state(leerEntrada() && !movimientoReducido());
   $effect(() => guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | "menu" | "modos" | "inicio" | "preguntas" | "ia" | "ajustes";
+  type Nombre = "entrada" | "menu" | "modos" | "inicio" | "puntuaciones" | "preguntas" | "ia" | "ajustes";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
   let seccion = $state.raw<{ nombre: Nombre; tematica?: string; desde?: Nombre }>({
@@ -69,7 +74,9 @@
   const anterior = $derived($partida.fase === "configuracion" ? ANTERIOR[seccion.nombre] : undefined);
 
   function alPulsarTecla(evento: KeyboardEvent) {
-    if (evento.key === "Escape" && anterior) ir(anterior);
+    if (evento.key !== "Escape") return;
+    if (anterior) ir(anterior);
+    else if ($partida.fase === "configuracion" && seccion.nombre === "puntuaciones") ir("menu");
   }
 
   const pregunta = $derived($partida.actual === null ? null : ($preguntas[$partida.actual] ?? null));
@@ -81,7 +88,15 @@
   let camara = $state(leerCamara());
   $effect(() => guardarCamara(camara));
 
-  const vista = $derived(crearVista($partida, $preguntas, $ajustes.nombre, { tematica: $ajustes.tematica, camara }));
+  const vista = $derived(
+    crearVista(
+      $partida,
+      $preguntas,
+      $ajustes.nombre,
+      { tematica: $ajustes.tematica, camara },
+      $anotacion?.tipo === "record"
+    )
+  );
   const enTexto = $derived(JSON.stringify(vista));
   $effect(() => window.presentador?.publicar(JSON.parse(enTexto)));
 
@@ -138,7 +153,9 @@
 <main class="game" class:game--individual={individual}>
   {#if $partida.fase === "configuracion"}
     <Menu estado={estadoMenu} {elegir} sonar={sonidos.tocar} />
-    {#if seccion.nombre === "preguntas"}
+    {#if seccion.nombre === "puntuaciones"}
+      <Puntuaciones {marcador} volver={() => ir("menu")} />
+    {:else if seccion.nombre === "preguntas"}
       <Preguntas {biblioteca} inicial={seccion.tematica} volver={() => ir("menu")} />
     {:else if seccion.nombre === "ia"}
       <CrearConIA
@@ -161,6 +178,7 @@
         ajustes={{ ...$ajustes, modo, tematica: seccion.tematica ?? $ajustes.tematica }}
         tematicas={$tematicas}
         banco={$banco}
+        jugadores={listarJugadores($puntuaciones)}
         {jugar}
         {pantalla}
         {alternarPantalla}
@@ -175,7 +193,7 @@
         respuesta={pregunta && !individual ? { texto: pregunta.respuesta, visible: respuestaVisible } : null}
       />
       {#if vista.repaso}
-        <Repaso {vista} titulo={individual ? "Para repasar" : undefined} />
+        <Repaso {vista} anotacion={$anotacion} titulo={individual ? "Para repasar" : undefined} />
       {/if}
     </div>
     {#if individual}

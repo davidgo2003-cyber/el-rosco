@@ -2,10 +2,12 @@
 // La partida vive en la del presentador; la del concursante solo recibe la vista pública.
 const { app, BrowserWindow, ipcMain, screen } = require("electron");
 const path = require("node:path");
+const { crearAlmacen } = require("./almacen");
 const { exportarPreguntas, importarPreguntas } = require("./dialogos");
 const { crearIA } = require("./ia");
-const { crearAlmacen } = require("./preguntas");
+const { limpiarColeccion } = require("./preguntas");
 const { URL_CONCURSANTE, URL_PRESENTADOR } = require("./protocolo");
+const { limpiarPuntuaciones } = require("./puntuaciones");
 const { limpiarVista } = require("./vista");
 
 let presentador = null;
@@ -152,11 +154,16 @@ function atenderMensajes() {
       return atender(dato);
     });
 
-  const almacen = crearAlmacen(path.join(app.getPath("userData"), "preguntas.json"));
+  const enDatos = (archivo) => path.join(app.getPath("userData"), archivo);
+  const almacen = crearAlmacen(enDatos("preguntas.json"), limpiarColeccion);
   responderPresentador("preguntas:leer", () => almacen.leer());
   responderPresentador("preguntas:guardar", (dato) => almacen.guardar(dato));
   responderPresentador("preguntas:importar", () => importarPreguntas(presentador));
   responderPresentador("preguntas:exportar", (dato) => exportarPreguntas(presentador, dato));
+
+  const puntuaciones = crearAlmacen(enDatos("puntuaciones.json"), limpiarPuntuaciones);
+  responderPresentador("puntuaciones:leer", () => puntuaciones.leer());
+  responderPresentador("puntuaciones:guardar", (dato) => puntuaciones.guardar(dato));
 
   ia = crearIA((letras) => presentador?.webContents.send("ia:avance", letras));
   responderPresentador("ia:estado", () => ia.estado());

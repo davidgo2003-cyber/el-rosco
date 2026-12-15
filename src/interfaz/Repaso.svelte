@@ -1,17 +1,38 @@
 <script lang="ts">
   import type { VistaPublica } from "../compartido/vista";
   import { contarLetras } from "../motor/partida";
+  import type { Anotacion } from "./marcador";
+  import { contar } from "./texto";
 
   interface Props {
     vista: VistaPublica;
     /** Solo letra y respuesta, para que quepa todo sin desplazar la lista. */
     compacto?: boolean;
     titulo?: string;
+    /** Qué ha pasado con la puntuación. */
+    anotacion?: Anotacion | null;
   }
-  const { vista, compacto = false, titulo = "Para repasar juntos" }: Props = $props();
+  const { vista, compacto = false, titulo = "Para repasar juntos", anotacion = null }: Props = $props();
 
   const total = $derived(contarLetras(vista.rosco));
   const porRepasar = $derived(vista.repaso ?? []);
+
+  const nota = $derived.by(() => {
+    switch (anotacion?.tipo) {
+      case "record":
+        return "Es tu mejor partida con estas condiciones.";
+      case "primera":
+        return "Puntuación guardada: es tu primera marca.";
+      case "guardada":
+        return `Puntuación guardada. Tu récord: ${contar(anotacion.mejor, "acierto")}.`;
+      case "sin-nombre":
+        return "Sin nombre, la puntuación no se guarda.";
+      case "error":
+        return "No se ha podido guardar la puntuación.";
+      default:
+        return "";
+    }
+  });
 </script>
 
 <section class="repaso" aria-label="Resultado de la partida">
@@ -20,6 +41,9 @@
     <div class="repaso__total" data-tono="fallo"><dt>Fallos</dt><dd>{total.fallo}</dd></div>
     <div class="repaso__total" data-tono="pendiente"><dt>Sin contestar</dt><dd>{total.pendiente}</dd></div>
   </dl>
+  {#if nota}
+    <p class="repaso__nota" data-tipo={anotacion?.tipo} role="status">{nota}</p>
+  {/if}
 
   {#if porRepasar.length > 0}
     <h2 class="repaso__titulo">{titulo}</h2>

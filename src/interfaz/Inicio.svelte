@@ -11,12 +11,14 @@
     ajustes: Ajustes;
     tematicas: readonly string[];
     banco: readonly Pregunta[];
+    /** Quienes ya tienen puntuaciones, para no escribir el nombre otra vez. */
+    jugadores: readonly string[];
     jugar: (ajustes: Ajustes) => void;
     pantalla: EstadoPantalla;
     alternarPantalla: () => void;
     crearConIA: () => void;
   }
-  const { ajustes, tematicas, banco, jugar, pantalla, alternarPantalla, crearConIA }: Props = $props();
+  const { ajustes, tematicas, banco, jugadores, jugar, pantalla, alternarPantalla, crearConIA }: Props = $props();
 
   const NIVELES: { valor: Nivel; texto: string }[] = [
     { valor: "facil", texto: "Fácil" },
@@ -63,11 +65,18 @@
         id="nombre"
         type="text"
         maxlength="16"
+        list="jugadores"
+        aria-describedby="ayuda-nombre"
         placeholder="Nombre (opcional)"
         spellcheck="false"
         bind:value={elegidos.nombre}
         {@attach (entrada) => entrada.focus()}
       />
+      <datalist id="jugadores">
+        {#each jugadores as jugador (jugador)}
+          <option value={jugador}></option>
+        {/each}
+      </datalist>
     </div>
 
     <div class="campo">
@@ -82,6 +91,10 @@
       </select>
     </div>
   </div>
+  <!-- Siempre ocupa su línea, para que nada se mueva al escribir -->
+  <p class="campo__ayuda" id="ayuda-nombre">
+    {elegidos.nombre.trim() ? "La partida se guardará en Puntuaciones." : "Sin nombre, la partida no se guarda en Puntuaciones."}
+  </p>
   {#if elegidos.tematica !== TEMATICA_GENERAL && cubiertas < LETRAS.length}
     <p class="campo__ayuda">
       Esta temática tiene {cubiertas} de {LETRAS.length} letras. Las demás saldrán de General.

@@ -827,8 +827,8 @@ legend.campo__nombre {
 
 .repaso {
   height: var(--size);
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: clamp(0.5rem, 1.5vh, 1rem);
   animation: aparecer 0.5s ease backwards;
 }
@@ -878,9 +878,21 @@ legend.campo__nombre {
   color: var(--gold);
 }
 
+.repaso__nota {
+  margin: 0;
+  text-align: center;
+}
+
+.repaso__nota[data-tipo="record"] {
+  font-weight: 700;
+  color: var(--gold);
+}
+
 .repaso__lista {
   /* Retiene dentro del desplazamiento los textos para lectores de pantalla */
   position: relative;
+  flex: 1;
+  min-height: 0;
   margin: 0;
   padding: 0 0.5rem 0 0;
   list-style: none;

@@ -2,7 +2,8 @@
 const { app, dialog } = require("electron");
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const { copiarPreguntas, leerJson } = require("./preguntas");
+const { leerJson } = require("./almacen");
+const { copiarPreguntas } = require("./preguntas");
 
 const FILTROS = [{ name: "Preguntas de El Rosco", extensions: ["json"] }];
 

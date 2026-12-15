@@ -20,7 +20,7 @@ npm test        # tests
 npm run tipos   # comprobación de tipos
 ```
 
-En el menú: flechas o rueda para moverte, `Intro` para entrar, la inicial de cada opción para ir directamente y `Esc` para volver.
+En el menú: flechas o rueda para moverte, `Intro` para entrar, la letra de cada opción para ir directamente y `Esc` para volver.
 
 Atajos: `F11` pantalla completa, `Esc` para salir de ella, `F12` herramientas de desarrollo (solo en modo desarrollo).
 
@@ -32,6 +32,10 @@ Atajos: `F11` pantalla completa, `Esc` para salir de ella, `F12` herramientas de
 ## Tus preguntas
 
 La opción **Preguntas** del menú abre el editor. Puedes crear temáticas con pocas letras: las que falten se completan con General. Las preguntas se guardan en tu ordenador, aparte del juego, y se pueden exportar a un archivo para compartirlas.
+
+## Puntuaciones
+
+Si escribes un nombre antes de jugar, la partida se guarda al terminar. En **Puntuaciones** están la clasificación y las partidas de cada jugador. Solo se comparan partidas del mismo modo, dificultad y tiempo. Ganan más aciertos; con empate, menos fallos, y después más tiempo restante.
 
 ## Controles del modo familiar
 
