@@ -30,9 +30,9 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 4 en marcha: hechos los bloques 1 y 2 (preguntas propias y editor), sin confirmar por David. Siguiente: bloque 3 (125 preguntas más) y Fase 5.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Fase 4 terminada. Siguiente: Fase 5 (IA).** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
-El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 125 preguntas de temática "general" (5 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
+El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
 Niveles: fácil (dificultad 1), mezclado (todas) y difícil (2 y 3). Los tests exigen al menos 2 preguntas por letra en cada temática y nivel. Los ajustes del inicio se pierden al cerrar la app; el silencio se recuerda (`localStorage`).
 
@@ -161,7 +161,7 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
 - **Fase 1 – Modo familiar en una pantalla:** todo lo anterior, más un banco local de preguntas originales (al menos 2 por letra, temática "general") y rosco aleatorio en cada partida.
 - **Fase 2 – Dos ventanas y dos modos:** pantalla del público (completa, detecta el segundo monitor) y panel del presentador, sincronizados con el motor. La definición y la respuesta solo llegan al panel del presentador. Se añade el modo individual y el selector de modo.
 - **Fase 3 – Sonidos y animaciones:** acierto, fallo, pasar, cuenta atrás y rosco completado con confeti. Silenciar con M. Sonidos propios o de licencia libre, en local.
-- **Fase 4 – Gestión de preguntas:** editor, paquetes por temática, importar/exportar JSON y evitar repetir preguntas recientes. Plan aprobado.
+- **Fase 4 – Gestión de preguntas:** editor, paquetes por temática, importar/exportar JSON y evitar repetir preguntas recientes.
   - Bloque 1: preguntas propias en un archivo local (con copia de la versión anterior), temáticas incompletas rellenadas con General y memoria de las preguntas que ya han salido.
   - Bloque 2: editor con lista, filtros y formulario; corregir u ocultar las del juego; importar y exportar.
   - Bloque 3: 125 preguntas más en General, hasta 10 por letra, con sinónimos.

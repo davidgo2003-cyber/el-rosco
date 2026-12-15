@@ -98,7 +98,7 @@ Crea en la carpeta `dist/`:
 - Editor de preguntas: crear, corregir, ocultar, importar y exportar, con temáticas propias.
 - Sonidos propios, animaciones en cada jugada y confeti al completar el rosco. El silencio se recuerda.
 - Pantalla de inicio: concursante, tiempo, temática y dificultad.
-- 125 preguntas propias (5 por letra) y un rosco aleatorio en cada partida.
+- 250 preguntas propias (10 por letra) y un rosco aleatorio en cada partida.
 - Pantalla del concursante: una segunda ventana con el rosco y la letra en grande, sin preguntas ni respuestas.
 - Respuesta oculta: el presentador la ve mientras mantiene pulsada la `R`.
 - Pantalla final con los resultados y las respuestas falladas o pendientes para repasar.

@@ -32,11 +32,11 @@ const anadir = (id: string) => (c: Coleccion) => guardarPregunta(BANCO_LOCAL, c,
 
 it("conserva los cambios al volver a abrir", async () => {
   const b = await abrir();
-  expect(get(b.banco)).toHaveLength(125);
+  expect(get(b.banco)).toHaveLength(BANCO_LOCAL.length);
   expect(await Promise.all([b.cambiar(anadir("a")), b.cambiar(anadir("b"))])).toEqual([true, true]);
   await b.cambiar((c) => ocultar(c, BANCO_LOCAL[0]!.id));
   const otra = await abrir();
-  expect(get(otra.banco)).toHaveLength(126);
+  expect(get(otra.banco)).toHaveLength(BANCO_LOCAL.length + 1);
   expect(get(otra.banco)).toEqual(get(b.banco));
   expect(get(otra.aviso)).toBe("");
 });
@@ -47,7 +47,7 @@ it("si el archivo se daña, recupera la copia anterior y aparta el dañado", asy
   await b.cambiar(anadir("b"));
   await writeFile(ruta, "{ roto");
   const otra = await abrir();
-  expect(get(otra.banco)).toHaveLength(126);
+  expect(get(otra.banco)).toHaveLength(BANCO_LOCAL.length + 1);
   expect(get(otra.aviso)).toContain("recuperado");
   expect(await readFile(`${ruta}.danado`, "utf8")).toBe("{ roto");
 });
@@ -58,7 +58,7 @@ it("si no se puede guardar, no cambia nada", async () => {
     guardarPreguntas: async () => false
   });
   expect(await b.cambiar(anadir("a"))).toBe(false);
-  expect(get(b.banco)).toHaveLength(125);
+  expect(get(b.banco)).toHaveLength(BANCO_LOCAL.length);
 });
 
 it("si no se puede leer, no sobrescribe el archivo", async () => {

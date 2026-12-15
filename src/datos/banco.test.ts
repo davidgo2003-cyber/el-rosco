@@ -78,6 +78,12 @@ describe("banco local", () => {
     }
   });
 
+  it("General tiene 10 preguntas por letra", () => {
+    for (const letra of LETRAS) {
+      expect(BANCO_LOCAL.filter((p) => p.tematica === "general" && p.letra === letra), letra).toHaveLength(10);
+    }
+  });
+
   it("filtra por nivel y por temática", () => {
     const faciles = filtrarPreguntas(BANCO_LOCAL, { tematica: "general", nivel: "facil" });
     expect(faciles.every((p) => p.dificultad === 1)).toBe(true);
@@ -100,15 +106,15 @@ describe("sorteo", () => {
 
   it("no repite las de la partida anterior si hay otras", () => {
     const vistas: string[] = [];
-    for (let i = 0; i < 5; i++) vistas.push(...sortearRosco([BANCO_LOCAL], vistas).map((p) => p.id));
-    expect(new Set(vistas).size).toBe(125);
+    for (let i = 0; i < 10; i++) vistas.push(...sortearRosco([BANCO_LOCAL], vistas).map((p) => p.id));
+    expect(new Set(vistas).size).toBe(BANCO_LOCAL.length);
   });
 
   it("si ya han salido todas, elige entre las más antiguas", () => {
     const deLaA = BANCO_LOCAL.filter((p) => p.letra === "A").map((p) => p.id);
     const vistas = [...deLaA, ...BANCO_LOCAL.filter((p) => p.letra !== "A").map((p) => p.id)];
     for (let i = 0; i < 40; i++) {
-      expect(deLaA.slice(0, 3)).toContain(sortearRosco([BANCO_LOCAL], vistas)[0]!.id);
+      expect(deLaA.slice(0, 5)).toContain(sortearRosco([BANCO_LOCAL], vistas)[0]!.id);
     }
   });
 
