@@ -10,9 +10,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
-  border: 1px solid rgb(98 224 255 / 0.3);
+  border: 1px solid rgb(from var(--cyan) r g b / 0.3);
   border-radius: 1.75rem;
-  background: rgb(3 10 42 / 0.86);
+  background: rgb(from var(--panel) r g b / 0.86);
 }
 
 .editor__cabecera {
@@ -100,21 +100,21 @@
   border: 2px solid transparent;
   border-radius: 50%;
   background: var(--blue-600);
-  color: var(--ink);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  color: var(--sobre-ficha);
 }
 
 .letras__letra[data-vacia="true"] {
-  border: 2px dashed rgb(185 200 242 / 0.6);
+  border: 2px dashed rgb(from var(--ink-soft) r g b / 0.6);
   background: transparent;
   color: var(--ink-soft);
 }
 
 .letras__letra[aria-pressed="true"] {
   border: 2px solid var(--gold);
-  box-shadow: 0 0 10px rgb(255 197 58 / 0.7);
+  box-shadow: 0 0 10px rgb(from var(--gold) r g b / 0.7);
 }
 
 .letras__letra:focus-visible,
@@ -150,7 +150,7 @@
   align-items: center;
   gap: 0.7rem;
   border: 0;
-  border-bottom: 1px solid rgb(98 224 255 / 0.15);
+  border-bottom: 1px solid rgb(from var(--cyan) r g b / 0.15);
   background: transparent;
   color: var(--ink);
   font: inherit;
@@ -159,11 +159,11 @@
 }
 
 .fila:hover {
-  background: rgb(98 224 255 / 0.1);
+  background: rgb(from var(--cyan) r g b / 0.1);
 }
 
 .fila[aria-current="true"] {
-  background: rgb(255 197 58 / 0.18);
+  background: rgb(from var(--gold) r g b / 0.18);
 }
 
 .fila__letra {
@@ -191,7 +191,7 @@
 .fila__etiqueta {
   flex: none;
   padding: 0.1rem 0.6rem;
-  border: 1px solid rgb(98 224 255 / 0.5);
+  border: 1px solid rgb(from var(--cyan) r g b / 0.5);
   border-radius: 1rem;
   font-size: 0.82rem;
 }
@@ -216,21 +216,22 @@
   place-items: center;
   border-radius: 50%;
   background: var(--blue-600);
+  color: var(--sobre-ficha);
 }
 
 .fila--puesto[data-puesto="1"] .fila__puesto {
   background: var(--gold);
-  color: var(--navy-950);
+  color: var(--sobre-oro);
 }
 
 .fila--puesto[aria-pressed="true"] {
-  background: rgb(255 197 58 / 0.18);
+  background: rgb(from var(--gold) r g b / 0.18);
 }
 
 .fila__aciertos {
   font-size: 1.7rem;
   line-height: 1;
-  color: var(--green);
+  color: var(--texto-verde);
 }
 
 .fila--partida {
@@ -275,12 +276,12 @@
 
 .btn--peligro {
   border-color: var(--red);
-  background: rgb(238 48 72 / 0.35);
+  background: rgb(from var(--red) r g b / 0.35);
 }
 
 .btn--destacado {
   border-color: var(--green);
-  background: rgb(34 195 95 / 0.35);
+  background: rgb(from var(--green) r g b / 0.35);
 }
 
 .importacion {
@@ -325,7 +326,7 @@
 .ficha__problemas {
   margin: 0;
   min-height: 1.4em;
-  color: #ff9aa6;
+  color: var(--texto-mal);
 }
 
 .ficha__guardar {
@@ -388,7 +389,7 @@
 .ia__error {
   margin: 0;
   text-align: center;
-  color: #ff9aa6;
+  color: var(--texto-mal);
 }
 
 .ia__error:empty {
@@ -452,7 +453,7 @@
 
 .revisar__guardar:not(:disabled) {
   border-color: var(--green);
-  background: rgb(34 195 95 / 0.3);
+  background: rgb(from var(--green) r g b / 0.3);
 }
 
 .revisar__fila .fila__texto {

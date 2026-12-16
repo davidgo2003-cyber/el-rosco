@@ -31,11 +31,11 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 9 en curso: hechas las estadísticas y el fútbol con IA. Faltan los temas visuales.** La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Fase 9 terminada: estadísticas, fútbol con IA y temas visuales. No hay más fases decididas: preguntar a David por dónde seguir.** La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
-Niveles: fácil (dificultad 1), mezclado (todas) y difícil (2 y 3). Los tests exigen al menos 2 preguntas por letra en cada temática y nivel. Los ajustes de la partida se pierden al cerrar la app; el silencio y la animación de entrada se recuerdan (`localStorage`).
+Niveles: fácil (dificultad 1), mezclado (todas) y difícil (2 y 3). Los tests exigen al menos 2 preguntas por letra en cada temática y nivel. Los ajustes de la partida se pierden al cerrar la app; el silencio, la cámara, el tema visual y la animación de entrada se recuerdan (`localStorage`).
 
 ### Comandos
 
@@ -61,7 +61,7 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 - `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
 - `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `puntuaciones.ts` (récords y clasificación), `estadisticas.ts` (estadísticas de un jugador), `formaciones.ts` (puestos, formaciones y sitio en el campo; sin respuestas), `futbol.ts` (futbolistas y sorteo del once), `futbolistas.json`, `plantilla.ts` (futbolistas propios por tema), `generacion.ts` y `generacionFutbol.ts` (revisan lo que escribe la IA y repiten lo que falla) y `preguntas/*.json`.
 - `src/index.html` y `src/concursante.html`: las dos páginas. La del concursante no debe importar el banco ni la sesión.
-- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `archivo.ts` (datos guardados en un archivo: carga, cola y avisos), `marcador.ts` (apunta las partidas), `Puntuaciones.svelte`, `Estadisticas.svelte` y `MapaAciertos.svelte`, `Campo.svelte` y `perspectiva.ts` (campo de fútbol), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `RevisarFutbolistas.svelte`, `vestuario.ts` (futbolistas propios guardados), `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
+- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `archivo.ts` (datos guardados en un archivo: carga, cola y avisos), `marcador.ts` (apunta las partidas), `Puntuaciones.svelte`, `Estadisticas.svelte` y `MapaAciertos.svelte`, `Campo.svelte` y `perspectiva.ts` (campo de fútbol), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `RevisarFutbolistas.svelte`, `vestuario.ts` (futbolistas propios guardados), `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` (`decorados.css` lleva todos los colores) y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
 - `compilado/` (Vite) y `dist/` (electron-builder): generadas, fuera de Git.
 
 El rosco escala con la variable CSS `--size`. Colores de las letras: azul (pendiente), verde (acierto), rojo (fallo) y borde dorado (letra actual).
@@ -172,6 +172,16 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - `Rosco.svelte`: lo que mueve la cámara va dentro de `.rosco__plano`; los textos y marcadores, fuera. `--giro` gira el rosco y `--atencion` mueve el foco.
 - Luz: `ambiente.ts` da el color de cada temática (fijo, calculado con su nombre y nunca rojo) y la tensión de los últimos 40 s. Con la cámara clásica no cambia.
 
+### Temas visuales
+
+- En el código son **decorados**, porque `tema` es el de los futbolistas: `plato` (el de siempre), `teatro`, `espacio`, `retro` y `dia` (el único claro). Elegidos por David.
+- Van como atributo `data-decorado` en `<html>`. Se eligen en Ajustes, se recuerdan en `localStorage` y viajan en la `VistaPublica` hasta el concursante.
+- Todos los colores salen de las variables de `decorados.css`. **No escribir colores sueltos en los demás estilos:** usar la variable, o `rgb(from var(--x) r g b / 0.4)` para darle transparencia.
+- Verde, rojo y borde dorado significan lo mismo en todos, y en los últimos segundos el fondo va siempre al rojo.
+- Fuera del plató, la temática solo tiñe un poco la luz; en `dia`, nada.
+- Texto sobre una ficha de color: `--sobre-ficha`, no `--ink`, que en `dia` es oscuro.
+- Para añadir uno: `DECORADOS` en `vista.ts` y en `electron/vista.js`, sus variables en `decorados.css` y el nombre en `Ajustes.svelte`.
+
 ### Sonidos y animaciones
 
 - Salen de `detectarSucesos(antes, ahora)`, sin tocar el motor. Deshacer, pausar y continuar no producen sucesos.
@@ -255,8 +265,7 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
   - Aprobado por David: adivinar al futbolista, elegir formación, clubes y competiciones solo como texto, sobre todo desde los años 90 y 90 s por partida.
   - Bloque 4 (hecho): 1 contra 1, con la misma formación y futbolistas distintos, aprovechando los turnos del rosco.
 - **Fase 9 – Extras:** estadísticas y temas visuales.
-  - Hecho: en el fútbol, solo futbolistas masculinos, estadísticas por jugador y fútbol con IA (probado con un servidor simulado).
-  - Siguiente (aprobado por David): temas visuales.
+  - Hecho: en el fútbol, solo futbolistas masculinos, estadísticas por jugador y fútbol con IA (probado con un servidor simulado) y cuatro temas visuales además del plató.
   - Aparcado por David, no proponerlo de nuevo salvo que lo pida: móvil o tablet como panel del presentador (la doble pantalla ya le funciona bien), modo infantil y lectura con voz.
 
 ### Ideas por decidir

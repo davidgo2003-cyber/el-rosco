@@ -1,6 +1,7 @@
-import { CAMARAS, type Camara } from "../compartido/vista";
+import { CAMARAS, DECORADOS, type Camara, type Decorado } from "../compartido/vista";
 
 const CLAVE_CAMARA = "rosco.camara";
+const CLAVE_DECORADO = "rosco.decorado";
 const CLAVE_SILENCIO = "rosco.silencio";
 const CLAVE_ENTRADA = "rosco.entrada";
 const CLAVE_VISTAS = "rosco.vistas";
@@ -30,22 +31,28 @@ export const guardarSilencio = (silencio: boolean) => guardarSiNo(CLAVE_SILENCIO
 export const leerEntrada = () => leerSiNo(CLAVE_ENTRADA, true);
 export const guardarEntrada = (entrada: boolean) => guardarSiNo(CLAVE_ENTRADA, entrada);
 
-export function leerCamara(): Camara {
+function leerOpcion<T extends string>(clave: string, opciones: readonly T[], porDefecto: T): T {
   try {
-    const valor = localStorage.getItem(CLAVE_CAMARA);
-    return CAMARAS.find((camara) => camara === valor) ?? "cerca";
+    const valor = localStorage.getItem(clave);
+    return opciones.find((opcion) => opcion === valor) ?? porDefecto;
   } catch {
-    return "cerca";
+    return porDefecto;
   }
 }
 
-export function guardarCamara(camara: Camara): void {
+function guardarOpcion(clave: string, valor: string): void {
   try {
-    localStorage.setItem(CLAVE_CAMARA, camara);
+    localStorage.setItem(clave, valor);
   } catch {
     // Solo se pierde el recuerdo para la próxima vez
   }
 }
+
+export const leerCamara = () => leerOpcion(CLAVE_CAMARA, CAMARAS, "cerca");
+export const guardarCamara = (camara: Camara) => guardarOpcion(CLAVE_CAMARA, camara);
+
+export const leerDecorado = () => leerOpcion(CLAVE_DECORADO, DECORADOS, "plato");
+export const guardarDecorado = (decorado: Decorado) => guardarOpcion(CLAVE_DECORADO, decorado);
 
 /** Ids de las preguntas que ya han salido, de la más antigua a la más reciente. */
 export function leerVistas(): string[] {

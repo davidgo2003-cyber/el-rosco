@@ -17,9 +17,9 @@
   height: var(--alto);
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border: 2px solid rgb(98 224 255 / 0.3);
+  border: 2px solid rgb(from var(--cyan) r g b / 0.3);
   border-radius: calc(var(--alto) * 0.05);
-  background: linear-gradient(#0a1c4e, #04103a 30%, #030a2a);
+  background: linear-gradient(var(--campo-cielo), var(--campo-suelo));
   box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.4);
 }
 
@@ -43,11 +43,11 @@
 }
 
 .cancha__cesped {
-  fill: #0a4a50;
+  fill: var(--cesped);
 }
 
 .cancha__franja {
-  fill: #0d5759;
+  fill: var(--franja);
 }
 
 .cancha__linea {
@@ -106,7 +106,7 @@
 }
 
 .camiseta[data-actual="true"] .camiseta__suelo {
-  fill: var(--gold);
+  fill: var(--oro-luz);
   transform-box: fill-box;
   transform-origin: center;
   animation: foco-suelo 0.9s ease-in-out infinite alternate;
@@ -261,7 +261,7 @@
   aspect-ratio: 1;
   border: 1px solid rgb(190 245 255 / 0.4);
   border-radius: 0.4rem;
-  background: #0a4a50;
+  background: var(--cesped);
 }
 
 .placa__once .placa__punto {

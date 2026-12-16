@@ -164,7 +164,7 @@
 .estadisticas__fichas > div {
   padding: 0.6rem 0.7rem;
   border-radius: 0.9rem;
-  background: rgb(98 224 255 / 0.08);
+  background: rgb(from var(--cyan) r g b / 0.08);
 }
 
 .estadisticas__fichas dt {
@@ -213,8 +213,8 @@
   padding: 0;
   display: flex;
   list-style: none;
-  border-top: 1px dashed rgb(185 200 242 / 0.3);
-  border-bottom: 1px solid rgb(185 200 242 / 0.5);
+  border-top: 1px dashed rgb(from var(--ink-soft) r g b / 0.3);
+  border-bottom: 1px solid rgb(from var(--ink-soft) r g b / 0.5);
 }
 
 .evolucion__hueco {

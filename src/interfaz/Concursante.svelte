@@ -10,6 +10,10 @@
 
   let vista = $state.raw<VistaPublica | null>(null);
   window.concursante?.alRecibirVista((nueva) => (vista = nueva));
+
+  $effect(() => {
+    if (vista) document.documentElement.dataset.decorado = vista.decorado;
+  });
 </script>
 
 <Escenario {vista} />

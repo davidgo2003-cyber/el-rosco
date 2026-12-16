@@ -18,10 +18,15 @@ import type {
 export const CAMARAS = ["fija", "inclina", "cerca"] as const;
 export type Camara = (typeof CAMARAS)[number];
 
+/** Temas visuales. */
+export const DECORADOS = ["plato", "teatro", "espacio", "retro", "dia"] as const;
+export type Decorado = (typeof DECORADOS)[number];
+
 /** Lo que no cambia las reglas, solo el aspecto. */
 export interface Ambiente {
   tematica: string;
   camara: Camara;
+  decorado?: Decorado;
   /** Solo en el fútbol: dónde va cada posición. null en el rosco. */
   formacion?: Formacion | null;
 }
@@ -76,7 +81,7 @@ export function crearVista(
   partida: EstadoPartida,
   preguntas: readonly Ficha[],
   nombre: string,
-  { tematica, camara, formacion = null }: Ambiente = { tematica: TEMATICA_GENERAL, camara: "fija" },
+  { tematica, camara, decorado = "plato", formacion = null }: Ambiente = { tematica: TEMATICA_GENERAL, camara: "fija" },
   record = false,
   /** El jugador de un duelo que no tiene el turno. */
   rival: { nombre: string; preguntas: readonly Ficha[] } | null = null
@@ -101,6 +106,7 @@ export function crearVista(
     motivoFin: partida.motivoFin,
     tematica,
     camara,
+    decorado,
     formacion,
     tipoPista: fase === "jugando" && actual !== null ? (preguntas[actual]?.tipo ?? null) : null,
     jugadas: historial.length,

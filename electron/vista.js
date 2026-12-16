@@ -7,6 +7,7 @@ const TIPOS = ["empieza", "contiene"];
 const JUGADAS = ["acierto", "fallo", "pasar"];
 const MOTIVOS = ["completado", "tiempo"];
 const CAMARAS = ["fija", "inclina", "cerca"];
+const DECORADOS = ["plato", "teatro", "espacio", "retro", "dia"];
 const FORMACIONES = ["4-3-3", "4-4-2", "3-5-2"];
 const MAX_LETRAS = 25;
 
@@ -57,13 +58,15 @@ const copiarLado = ({ nombre, segundos, rosco, actual, repaso }, fase) => ({
 /** Devuelve una copia limpia de la vista, o null si no es válida. */
 function limpiarVista(dato) {
   if (!esLado(dato)) return null;
-  const { fase, motivoFin, tematica, camara, formacion, tipoPista, jugadas, ultimaJugada, record, duelo } = dato;
+  const { fase, motivoFin, tematica, camara, decorado, formacion } = dato;
+  const { tipoPista, jugadas, ultimaJugada, record, duelo } = dato;
 
   const valida =
     esUnoDe(fase, FASES) &&
     (motivoFin === null || esUnoDe(motivoFin, MOTIVOS)) &&
     esTexto(tematica, 100) &&
     esUnoDe(camara, CAMARAS) &&
+    esUnoDe(decorado, DECORADOS) &&
     (formacion === null || esUnoDe(formacion, FORMACIONES)) &&
     (tipoPista === null || esUnoDe(tipoPista, TIPOS)) &&
     esEntero(jugadas, 100000) &&
@@ -78,6 +81,7 @@ function limpiarVista(dato) {
     motivoFin,
     tematica,
     camara,
+    decorado,
     formacion,
     tipoPista: fase === "jugando" ? tipoPista : null,
     jugadas,

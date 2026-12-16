@@ -2,6 +2,7 @@
 import { mount } from "svelte";
 import Concursante from "./Concursante.svelte";
 import "./estilos/fuentes.css";
+import "./estilos/decorados.css";
 import "./estilos/estilos.css";
 import "./estilos/futbol.css";
 

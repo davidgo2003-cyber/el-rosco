@@ -9,22 +9,9 @@
 }
 
 :root {
-  /* Paleta de plató */
-  --navy-950: #030a2a;
-  --navy-800: #08206e;
-  --blue-600: #1747d6;
-  --blue-400: #4a86ff;
-  --cyan: #62e0ff;
-  --gold: #ffc53a;
-  --green: #22c35f;
-  --red: #ee3048;
-  --ink: #f3f7ff;
-  --ink-soft: #b9c8f2;
-
   /* Medidas del rosco: todo escala a partir de --size */
   --size: min(86vw, 66vh, 620px);
 
-  color-scheme: dark;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -111,6 +98,10 @@ body {
   inset: 0;
   z-index: 0;
   overflow: hidden;
+  --cielo: var(--decorado-cielo);
+  --cielo-medio: var(--decorado-medio);
+  --halo: var(--decorado-halo);
+  --rayo: var(--decorado-rayo);
   background: radial-gradient(120% 85% at 50% 40%, var(--cielo) 0%, var(--cielo-medio) 42%, var(--navy-950) 78%);
   transition:
     --cielo 1.2s linear,
@@ -121,7 +112,7 @@ body {
 
 /* En la partida, la luz sale de la temática y se vuelve roja al acabarse el tiempo */
 .stage[data-viva="true"] {
-  --luz: color-mix(in oklab, var(--tema), #c4122f calc(var(--tension) * 100%));
+  --luz: color-mix(in oklab, var(--tema), var(--alarma) calc(var(--tension) * 100%));
   --cielo: color-mix(in oklab, var(--luz) 75%, var(--navy-950));
   --cielo-medio: color-mix(in oklab, var(--luz) 42%, var(--navy-950));
   --halo: color-mix(in oklab, var(--luz) 85%, #fff);
@@ -190,7 +181,7 @@ body {
   position: absolute;
   inset: 9%;
   border-radius: 50%;
-  border: 1px solid rgb(98 224 255 / 0.2);
+  border: 1px solid rgb(from var(--cyan) r g b / 0.2);
 }
 
 @keyframes spin {
@@ -254,7 +245,7 @@ body {
   position: absolute;
   inset: 25%;
   transform: translate(calc(sin(var(--g)) * var(--radius)), calc(cos(var(--g)) * var(--radius) * -1));
-  background: radial-gradient(circle, rgb(255 197 58 / 0.5), transparent 62%);
+  background: radial-gradient(circle, rgb(from var(--oro-luz) r g b / 0.5), transparent 62%);
   opacity: 0;
   transition: opacity 0.6s ease;
 }
@@ -280,9 +271,9 @@ body {
 }
 
 .rosco__fondo {
-  background: radial-gradient(circle, rgb(8 32 110 / 0.75), rgb(3 10 42 / 0.88));
-  border: 1px solid rgb(98 224 255 / 0.25);
-  box-shadow: inset 0 0 40px rgb(98 224 255 / 0.12);
+  background: radial-gradient(circle, rgb(from var(--panel-claro) r g b / 0.75), rgb(from var(--panel) r g b / 0.88));
+  border: 1px solid rgb(from var(--cyan) r g b / 0.25);
+  box-shadow: inset 0 0 40px rgb(from var(--cyan) r g b / 0.12);
   transition: opacity 0.6s ease;
 }
 
@@ -358,7 +349,7 @@ body {
 }
 
 .letter__disc {
-  --brillo: rgb(74 134 255 / 0.55);
+  --brillo: rgb(from var(--blue-400) r g b / 0.55);
   width: 100%;
   height: 100%;
   padding: 0;
@@ -366,8 +357,8 @@ body {
   place-items: center;
   border-radius: 50%;
   border: max(2px, calc(var(--disc) * 0.06)) solid rgb(255 255 255 / 0.85);
-  background: radial-gradient(circle at 35% 30%, var(--blue-400), var(--blue-600) 60%, #0d2c9a);
-  color: var(--ink);
+  background: radial-gradient(circle at 35% 30%, var(--blue-400), var(--blue-600) 60%, var(--blue-900));
+  color: var(--sobre-ficha);
   font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
   font-weight: 600;
   font-size: calc(var(--disc) * 0.5);
@@ -375,9 +366,9 @@ body {
   text-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
   scale: calc(1 + var(--foco) * (var(--crece, 0.12) + 0.1 * var(--latido)));
   box-shadow:
-    0 0 0 calc(var(--disc) * var(--foco) * (0.04 + 0.06 * var(--latido))) rgb(255 197 58 / 0.4),
+    0 0 0 calc(var(--disc) * var(--foco) * (0.04 + 0.06 * var(--latido))) rgb(from var(--oro-luz) r g b / 0.4),
     0 0 calc(var(--disc) * (0.28 + var(--foco) * (0.2 + 0.5 * var(--latido))))
-      color-mix(in srgb, var(--gold) calc(var(--foco) * 100%), var(--brillo)),
+      color-mix(in srgb, var(--oro-luz) calc(var(--foco) * 100%), var(--brillo)),
     inset 0 -3px 6px rgb(0 0 0 / 0.25);
   transition: --foco 0.4s ease, border-color 0.4s ease;
   /* Entrada: las letras aparecen una tras otra */
@@ -387,12 +378,12 @@ body {
 
 .letter__disc[data-estado="acierto"] {
   background: radial-gradient(circle at 35% 30%, #63e894, var(--green) 60%, #12863d);
-  --brillo: rgb(34 195 95 / 0.6);
+  --brillo: rgb(from var(--green) r g b / 0.6);
 }
 
 .letter__disc[data-estado="fallo"] {
   background: radial-gradient(circle at 35% 30%, #ff6f80, var(--red) 60%, #a5162a);
-  --brillo: rgb(238 48 72 / 0.6);
+  --brillo: rgb(from var(--red) r g b / 0.6);
 }
 
 /* Letra en juego */
@@ -453,7 +444,7 @@ body {
   min-width: 11em;
   border: 2px solid var(--cyan);
   border-radius: 999px;
-  background: rgb(98 224 255 / 0.15);
+  background: rgb(from var(--cyan) r g b / 0.15);
   font-size: max(1rem, calc(var(--size) * 0.038));
   font-weight: 700;
 }
@@ -468,7 +459,7 @@ body {
   place-content: center;
   border-radius: 50%;
   text-align: center;
-  background: radial-gradient(circle at 40% 30%, #12308f, var(--navy-950));
+  background: radial-gradient(circle at 40% 30%, var(--marcador), var(--panel));
   border: max(2px, calc(var(--size) * 0.008)) solid var(--ring);
   box-shadow: 0 0 24px color-mix(in srgb, var(--ring) 45%, transparent);
 }
@@ -483,6 +474,8 @@ body {
 .counter--time[data-aviso="true"] {
   --ring: var(--red);
   background: radial-gradient(circle at 40% 30%, #8f1226, #2a0310);
+  color: #fff;
+  --ink-soft: #ffd5da;
   animation: aviso 1s ease-out infinite;
 }
 
@@ -602,6 +595,7 @@ body {
   place-items: center;
   border-radius: 50%;
   background: var(--blue-600);
+  color: var(--sobre-ficha);
   font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
   font-weight: 600;
   font-size: 1vw;
@@ -635,10 +629,10 @@ body {
   display: grid;
   gap: clamp(0.8rem, 2.6vh, 1.5rem);
   padding: clamp(1.1rem, 4vh, 2.25rem);
-  border: 1px solid rgb(98 224 255 / 0.3);
+  border: 1px solid rgb(from var(--cyan) r g b / 0.3);
   border-radius: 1.75rem;
-  background: rgb(3 10 42 / 0.78);
-  box-shadow: 0 0 60px rgb(74 134 255 / 0.35);
+  background: rgb(from var(--panel) r g b / 0.78);
+  box-shadow: 0 0 60px rgb(from var(--blue-400) r g b / 0.35);
 }
 
 .inicio__titulo {
@@ -695,7 +689,7 @@ legend.campo__nombre {
 .campo__entrada {
   width: 100%;
   padding: 0.65rem 1rem;
-  border: 2px solid rgb(98 224 255 / 0.4);
+  border: 2px solid rgb(from var(--cyan) r g b / 0.4);
   border-radius: 0.9rem;
   background: var(--navy-950);
   color: var(--ink);
@@ -726,7 +720,7 @@ legend.campo__nombre {
 .opcion {
   position: relative;
   padding: 0.6rem;
-  border: 2px solid rgb(98 224 255 / 0.4);
+  border: 2px solid rgb(from var(--cyan) r g b / 0.4);
   border-radius: 0.9rem;
   text-align: center;
   font-weight: 600;
@@ -743,7 +737,7 @@ legend.campo__nombre {
 
 .opcion:has(:checked) {
   border-color: var(--gold);
-  background: rgb(255 197 58 / 0.2);
+  background: rgb(from var(--gold) r g b / 0.2);
 }
 
 .campo__entrada:focus-visible,
@@ -847,7 +841,7 @@ legend.campo__nombre {
   flex-direction: column-reverse;
   border: 2px solid var(--tono);
   border-radius: 1rem;
-  background: rgb(3 10 42 / 0.7);
+  background: rgb(from var(--panel) r g b / 0.7);
   text-align: center;
 }
 
@@ -881,7 +875,7 @@ legend.campo__nombre {
 }
 
 [data-jugador="1"] {
-  --jugador: #ff9f5a;
+  --jugador: var(--naranja);
 }
 
 .game--duelo {
@@ -907,7 +901,7 @@ legend.campo__nombre {
   gap: 0.4rem;
   border: 2px solid transparent;
   border-radius: 1.2rem;
-  background: rgb(3 10 42 / 0.6);
+  background: rgb(from var(--panel) r g b / 0.6);
   opacity: 0.75;
   transition: opacity 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 }
@@ -1065,12 +1059,12 @@ legend.campo__nombre {
   gap: 0.6rem;
   border: 2px solid rgb(from var(--jugador) r g b / 0.35);
   border-radius: 1.4rem;
-  background: rgb(3 10 42 / 0.6);
+  background: rgb(from var(--panel) r g b / 0.6);
 }
 
 .final__jugador[data-gana="true"] {
   border-color: var(--gold);
-  box-shadow: 0 0 34px rgb(255 197 58 / 0.4);
+  box-shadow: 0 0 34px rgb(from var(--gold) r g b / 0.4);
 }
 
 .final__nombre {
@@ -1118,7 +1112,7 @@ legend.campo__nombre {
   padding: 0 0.5rem 0 0;
   list-style: none;
   overflow-y: auto;
-  scrollbar-color: rgb(98 224 255 / 0.5) transparent;
+  scrollbar-color: rgb(from var(--cyan) r g b / 0.5) transparent;
 }
 
 /* En la tele caben las 25 respuestas, en dos columnas */
@@ -1162,7 +1156,7 @@ legend.campo__nombre {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.8rem;
   padding: 0.6rem 0;
-  border-bottom: 1px solid rgb(98 224 255 / 0.18);
+  border-bottom: 1px solid rgb(from var(--cyan) r g b / 0.18);
 }
 
 .repaso__letra {
@@ -1173,6 +1167,7 @@ legend.campo__nombre {
   border: 2px solid rgb(255 255 255 / 0.85);
   border-radius: 50%;
   background: var(--tono);
+  color: var(--sobre-ficha);
   font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
   font-weight: 600;
   line-height: 1;
@@ -1239,11 +1234,11 @@ legend.campo__nombre {
 }
 
 .resultado[data-tono="acierto"] {
-  color: #7df0a8;
+  color: var(--texto-bien);
 }
 
 .resultado[data-tono="fallo"] {
-  color: #ff9aa6;
+  color: var(--texto-mal);
 }
 
 .resultado strong {
@@ -1320,15 +1315,15 @@ legend.campo__nombre {
 
 .btn--pasar {
   background: var(--gold);
-  color: #3a2600;
+  color: var(--sobre-oro);
 }
 
 .btn--menor {
   grid-auto-flow: column;
   align-items: center;
   gap: 0.6rem;
-  border: 1px solid rgb(98 224 255 / 0.4);
-  background: rgb(3 10 42 / 0.7);
+  border: 1px solid rgb(from var(--cyan) r g b / 0.4);
+  background: rgb(from var(--panel) r g b / 0.7);
   color: var(--ink);
   font-size: 1rem;
 }
@@ -1349,15 +1344,15 @@ legend.campo__nombre {
   width: 2.6rem;
   height: 2.6rem;
   padding: 0.5rem;
-  border: 1px solid rgb(98 224 255 / 0.4);
+  border: 1px solid rgb(from var(--cyan) r g b / 0.4);
   border-radius: 50%;
-  background: rgb(3 10 42 / 0.7);
+  background: rgb(from var(--panel) r g b / 0.7);
   color: var(--ink);
   cursor: pointer;
 }
 
 .sonido:hover {
-  background: rgb(98 224 255 / 0.2);
+  background: rgb(from var(--cyan) r g b / 0.2);
 }
 
 .sonido:focus-visible {

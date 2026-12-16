@@ -18,7 +18,7 @@
   import Menu from "./Menu.svelte";
   import type { Destino } from "./menus";
   import { movimientoReducido } from "./movimiento";
-  import { guardarCamara, guardarEntrada, guardarSilencio, leerCamara, leerEntrada, leerSilencio } from "./preferencias";
+  import * as preferencias from "./preferencias";
   import Preguntas from "./Preguntas.svelte";
   import Puntuaciones from "./Puntuaciones.svelte";
   import Repaso from "./Repaso.svelte";
@@ -53,9 +53,9 @@
   const partida = readable(motor.obtenerEstado(), (avisar) => motor.suscribir(avisar));
 
   // Animación al abrir el juego
-  let conEntrada = $state(leerEntrada());
-  let viendoEntrada = $state(leerEntrada() && !movimientoReducido());
-  $effect(() => guardarEntrada(conEntrada));
+  let conEntrada = $state(preferencias.leerEntrada());
+  let viendoEntrada = $state(preferencias.leerEntrada() && !movimientoReducido());
+  $effect(() => preferencias.guardarEntrada(conEntrada));
 
   type Nombre = "entrada" | "menu" | "modos" | "futbol" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes";
 
@@ -106,12 +106,18 @@
   let pantalla = $state.raw<EstadoPantalla>({ abierta: false, aparte: false, haySegundoMonitor: false });
   window.presentador?.alCambiarPantalla((estado) => (pantalla = estado));
 
-  let camara = $state(leerCamara());
-  $effect(() => guardarCamara(camara));
+  let camara = $state(preferencias.leerCamara());
+  $effect(() => preferencias.guardarCamara(camara));
+
+  let decorado = $state(preferencias.leerDecorado());
+  $effect(() => {
+    document.documentElement.dataset.decorado = decorado;
+    preferencias.guardarDecorado(decorado);
+  });
 
   const vista = $derived.by(() => {
     const formacion = $ajustes.juego === "futbol" ? $ajustes.formacion : null;
-    const ambiente = { tematica: formacion ?? $ajustes.tematica, camara, formacion };
+    const ambiente = { tematica: formacion ?? $ajustes.tematica, camara, decorado, formacion };
     if (!$partida.duelo) {
       return crearVista($partida, $preguntas, $ajustes.nombre, ambiente, $anotaciones[0]?.tipo === "record");
     }
@@ -125,10 +131,10 @@
 
   // Solo suena esta ventana: con dos pantallas se oiría doble
   const sonidos = crearSonidos();
-  let silencio = $state(leerSilencio());
+  let silencio = $state(preferencias.leerSilencio());
   $effect(() => {
     sonidos.silenciar(silencio);
-    guardarSilencio(silencio);
+    preferencias.guardarSilencio(silencio);
   });
   // Con animación de entrada, es ella quien elige el momento
   onMount(() => {
@@ -196,6 +202,7 @@
         alternarEntrada={() => (conEntrada = !conEntrada)}
         {verEntrada}
         bind:camara
+        bind:decorado
       />
     {:else if seccion.nombre === "inicio"}
       <Inicio

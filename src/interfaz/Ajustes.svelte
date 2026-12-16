@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Camara } from "../compartido/vista";
+  import type { Camara, Decorado } from "../compartido/vista";
 
   interface Props {
     silencio: boolean;
@@ -8,8 +8,25 @@
     alternarEntrada: () => void;
     verEntrada: () => void;
     camara: Camara;
+    decorado: Decorado;
   }
-  let { silencio, alternarSilencio, entrada, alternarEntrada, verEntrada, camara = $bindable() }: Props = $props();
+  let {
+    silencio,
+    alternarSilencio,
+    entrada,
+    alternarEntrada,
+    verEntrada,
+    camara = $bindable(),
+    decorado = $bindable()
+  }: Props = $props();
+
+  const DECORADOS: { valor: Decorado; texto: string }[] = [
+    { valor: "plato", texto: "Plató" },
+    { valor: "teatro", texto: "Teatro" },
+    { valor: "espacio", texto: "Espacio" },
+    { valor: "retro", texto: "Retro" },
+    { valor: "dia", texto: "Día" }
+  ];
 
   const CAMARAS: { valor: Camara; texto: string; detalle: string }[] = [
     { valor: "fija", texto: "Clásica", detalle: "El tablero quieto, como siempre" },
@@ -40,6 +57,19 @@
     <input type="checkbox" role="switch" checked={entrada} onchange={alternarEntrada} />
   </label>
   <button class="btn btn--menor" type="button" onclick={verEntrada}>Ver la animación</button>
+
+  <fieldset class="campo">
+    <legend class="interruptor">Tema visual</legend>
+    <div class="opciones">
+      {#each DECORADOS as opcion (opcion.valor)}
+        <label class="opcion opcion--muestra">
+          <input class="visually-hidden" type="radio" value={opcion.valor} bind:group={decorado} />
+          <span class="muestra" data-decorado={opcion.valor} aria-hidden="true"><i></i><i></i><i></i></span>
+          {opcion.texto}
+        </label>
+      {/each}
+    </div>
+  </fieldset>
 
   <fieldset class="campo">
     <legend class="interruptor">Cámara de la partida</legend>
