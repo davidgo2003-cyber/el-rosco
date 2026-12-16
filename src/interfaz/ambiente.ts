@@ -15,6 +15,14 @@ export function colorDeTematica(tematica: string): string {
   return COLORES[suma % COLORES.length]!;
 }
 
+/** Qué se está viendo: decide si hay suelo. Va en <html> como data-escena. */
+export type Escena = "menu" | "rosco" | "futbol";
+
+export function escenaDe(vista: Pick<VistaPublica, "fase" | "formacion"> | null): Escena {
+  if (!vista || vista.fase === "configuracion") return "menu";
+  return vista.formacion ? "futbol" : "rosco";
+}
+
 /** La luz empieza a cambiar aquí y llega al rojo con el aviso del final. */
 const DESDE = 40;
 const HASTA = 8;

@@ -14,12 +14,14 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 - Diseño propio. Nada de logotipos, nombres ni marcas del programa de TV.
 - En las pistas de fútbol pueden salir nombres de clubes y competiciones, solo como texto (aprobado por David). Sin escudos, fotos ni colores de equipos.
+- Todo lo nuevo es de diseño propio: minijuegos con nombre y reglas propias, sin personajes, canciones, logotipos ni marcas conocidas.
+- Verde, rojo y borde dorado significan acierto, fallo y letra actual en todos los decorados.
 - 25 letras, sin K ni W. Cada pregunta es "empieza por" o "contiene" (lo normal en Ñ, Q, X e Y).
 - Todo en español: interfaz, comentarios, commits y comunicación.
 - Funciona sin internet, salvo las funciones de IA. No se carga nada externo.
 - Electron 45.4.1 y electron-builder 26.18.0, con versiones exactas.
 - No ejecutar `npm audit fix --force`: los avisos vienen de herramientas de desarrollo.
-- Preguntar antes de añadir cualquier dependencia.
+- Preguntar antes de añadir cualquier dependencia (por ejemplo, `node-llama-cpp`).
 
 ## Forma de trabajar
 
@@ -31,7 +33,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 9 terminada: estadísticas, fútbol con IA y temas visuales. No hay más fases decididas: preguntar a David por dónde seguir.** La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hecho: bloque 1 (suelo). La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -172,6 +174,14 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - `Rosco.svelte`: lo que mueve la cámara va dentro de `.rosco__plano`; los textos y marcadores, fuera. `--giro` gira el rosco y `--atencion` mueve el foco.
 - Luz: `ambiente.ts` da el color de cada temática (fijo, calculado con su nombre y nunca rojo) y la tensión de los últimos 40 s. Con la cámara clásica no cambia.
 
+### Suelo del escenario
+
+- `escenaDe` (`ambiente.ts`) dice qué se ve: `menu`, `rosco` o `futbol`. `Escenario.svelte` lo pone en `<html>` como `data-escena`, en las dos ventanas, sin datos nuevos en la vista.
+- `.stage__floor` solo se ve con `rosco`. Dentro van `.stage__suelo` (el dibujo de cada decorado), `.stage__horizonte` y `.stage__halo`. Solo se animan opacidad, posición y escala.
+- `--alto-suelo` marca el horizonte: al pie del rosco, y más abajo en la pantalla del concursante.
+- El halo late con `--tension`; con la cámara clásica no, como el resto de la luz.
+- En los menús, `.stage__vineta` (color `--vineta` de cada decorado). En Retro tapa además el ocaso, también en el fútbol.
+
 ### Temas visuales
 
 - En el código son **decorados**, porque `tema` es el de los futbolistas: `plato` (el de siempre), `teatro`, `espacio`, `retro` y `dia` (el único claro). Elegidos por David.
@@ -268,18 +278,52 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
   - Hecho: en el fútbol, solo futbolistas masculinos, estadísticas por jugador y fútbol con IA (probado con un servidor simulado) y cuatro temas visuales además del plató.
   - Aparcado por David, no proponerlo de nuevo salvo que lo pida: móvil o tablet como panel del presentador (la doble pantalla ya le funciona bien), modo infantil y lectura con voz.
 
+### Camino de la V1.0
+
+Pedido por David. Cada fase se planifica por bloques y no se programa hasta que apruebe el plan.
+
+- **Fase 10 – Navidad y suelo** (prioridad: estrenarla en Nochebuena):
+  1. **Suelo del escenario** (`.stage__floor`) (hecho):
+     - Solo se ve durante la partida (listo, jugando, pausa y fin), también en la pantalla del concursante. Fuera de ella, opacidad 0 y desplazado hacia abajo; al empezar sube y se enciende en unos 600 ms.
+     - Sin los dos bordes de elipse: degradado radial suave bajo el rosco y una sola línea de horizonte que se desvanece hacia los lados con `mask-image`.
+     - Halo estrecho bajo el rosco, del color de la temática, que late con la tensión de los últimos segundos.
+     - En el fútbol no se muestra. En los menús, una viñeta oscura suave en lugar del suelo.
+     - Respetar los cinco decorados y `prefers-reduced-motion`.
+  2. **Decorado `navidad`:** nieve suave (más al completar el rosco), guirnalda de luces cálidas alrededor del rosco que se acelera en los últimos 10 s, y paleta azul noche, dorado, blanco y burdeos. Nada de rojo ni verde vivos en la decoración. Cascabeles y campanas por código. Opcional: proponer activarlo al abrir la app entre el 1 de diciembre y el 6 de enero.
+  3. **Temática «Navidad»** en el banco local: preguntas originales sobre tradiciones, comida, invierno y cultura navideña, con al menos 2 por letra y nivel. Un tema navideño de fútbol, solo si cada dato se contrasta con una fuente.
+  4. **Doce campanadas:** 12 preguntas rápidas, una por campanada, con cuenta atrás que suena a reloj; cada acierto es una uva. Funciona con presentador.
+  5. **Amigo invisible:** sorteo con exclusiones; cada persona ve su asignación en la pantalla del presentador y la oculta antes de pasar al siguiente. Nada sale en la pantalla del concursante.
+- **Fase 11 – Equipos y minijuegos:**
+  - Perfiles y equipos con color y avatar.
+  - Pulsadores con teclas y mandos (Gamepad API).
+  - **Pulsador:** el primero que pulsa responde y el fallo rebota.
+  - **Sin palabras:** mímica, con la palabra solo en el panel del presentador.
+  - **Tanda de penaltis:** 5 preguntas de fútbol por equipo.
+  - **Letra a letra:** la respuesta se destapa poco a poco.
+  - **Rosco por relevos** y comodines en el rosco.
+- **Fase 12 – Noche de concurso e interfaz viva:**
+  - Rondas encadenadas, con marcador de la noche y un rosco final.
+  - View Transitions entre pantallas y micro-animaciones de acierto, fallo y pasar.
+  - Vista de sofá con textos grandes, música ambiente por código y repetición final del rosco con el historial.
+- **Fase 13 – Vestuario:**
+  - Editor manual de futbolistas como el de preguntas: lista con filtros, formulario, contador de plantilla por tema, corregir u ocultar los del juego, importar y exportar, y revisión de lo que trae la IA.
+  - Temas con amigos o familia en lugar de futbolistas. Sus nombres no se envían a la API de Claude.
+- **Fase 14 – IA gratis en local:**
+  - Primero, prueba de calidad con Ollama y Gemma 4 E4B (API en `localhost:11434`).
+  - Si convence: proveedores en `electron/ia.js` (Claude y Local) con los mismos `ENCARGO`, esquemas y revisión, y modelo integrado con `node-llama-cpp` en un proceso aparte, descargado desde la app a `userData`.
+  - Gemini gratis queda descartado por sus condiciones en Europa y con menores.
+- **Puerta de la V1.0:** tests y tipos en verde, instalador generado, y probada con dos monitores reales y en una partida en familia.
+- **Después:** fase de pulido 1.0.x y V2.0: móviles como pulsadores (no como panel del presentador, que sigue aparcado), Letra en juego, Prohibido decirlo, Verdad o bulo, Trayectoria, y Antes o después.
+
 ### Ideas por decidir
 
-Propuestas de Claude, sin aprobar ni asignar a una fase. Preguntar a David antes de hacer ninguna.
+Propuestas de Claude, sin aprobar ni asignar a una fase. Los perfiles, los comodines, los textos grandes y la noche con varios jugadores ya están en las Fases 11 y 12. Preguntar a David antes de hacer ninguna.
 
-- **Perfiles:** jugadores guardados con su color o avatar, para no escribir el nombre cada vez y unir sus puntuaciones.
 - **Recordar los ajustes** del inicio al cerrar la app.
 - **Ventaja entre edades:** en el 1 contra 1, tiempo y nivel distintos para cada jugador, para que un niño juegue contra un adulto.
-- **Torneo familiar:** varios jugadores por turnos y clasificación de la noche.
 - **Repasar los fallos:** un rosco hecho con las preguntas que has fallado.
 - **Rosco del día:** el mismo para toda la familia cada día, con racha de días jugados.
-- **Pistas y comodines:** ver la segunda letra o el número de letras a cambio de segundos.
 - **Marcar una pregunta como mala** desde el repaso, para corregirla después en el editor.
 - **Casi acertado:** en el modo individual, avisar de una errata de una sola letra en vez de contarla como fallo.
-- **Accesibilidad:** tamaño de letra ajustable y símbolos además de colores para personas daltónicas.
+- **Accesibilidad:** símbolos además de colores para personas daltónicas.
 - **Logros** y resumen de la partida como imagen para compartir.
