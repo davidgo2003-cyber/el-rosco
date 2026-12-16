@@ -13,18 +13,21 @@
   const { preparar, sonar, abrirMenu, terminar }: Props = $props();
 
   const FICHAS = [
-    ["E", "#ffc53a"],
-    ["L", "#ffc53a"],
-    ["R", "#ff6b7f"],
-    ["O", "#3ddc84"],
-    ["S", "#62e0ff"],
-    ["C", "#b79bff"],
-    ["O", "#ff9f5a"]
+    ["S", "#ffc53a"],
+    ["A", "#ff6b7f"],
+    ["B", "#3ddc84"],
+    ["E", "#62e0ff"],
+    ["L", "#b79bff"],
+    ["O", "#ff9f5a"],
+    ["T", "#ffc53a"],
+    ["O", "#ff6b7f"],
+    ["D", "#3ddc84"],
+    ["O", "#62e0ff"]
   ] as const;
 
   // Milisegundos
   const ESPERA = 200;
-  const ENTRE_FICHAS = 130;
+  const ENTRE_FICHAS = 100;
   const CAIDA = 450;
   const OLA = 2050;
   const FIN = 3050;
@@ -101,7 +104,7 @@
       const { transform, opacity } = getComputedStyle(ficha);
       ficha.animate(
         {
-          transform: [transform, `translate(-${35 + i * 11}vw, ${(i - 3) * 22}vh) scale(1.7)`],
+          transform: [transform, `translate(-${35 + i * 8}vw, ${(i - 4.5) * 15}vh) scale(1.7)`],
           opacity: [opacity, opacity, "0"]
         },
         { duration: 750, delay: i * 25, easing: "cubic-bezier(0.6, 0, 0.8, 0.4)", fill: "both" }

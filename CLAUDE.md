@@ -1,4 +1,8 @@
-# El Rosco
+# Sabelotodo
+
+Antes se llamaba «El Rosco»; el nombre nuevo lo eligió David. «El rosco» queda como nombre de uno de los juegos.
+
+**El nombre interno sigue siendo `el-rosco`** (`name` de `package.json`, `appId`, formato de los archivos exportados y repositorio). De él depende la carpeta `userData`: si cambia, se pierden preguntas, puntuaciones, jugadores y clave. Un test lo comprueba. No añadir `productName` fuera de `build`.
 
 Juego de escritorio inspirado en la prueba final del "rosco" de los concursos de TV: 25 letras en círculo y una definición por letra que hay que acertar antes de que se acabe el tiempo. Proyecto personal.
 
@@ -35,7 +39,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 **En marcha: «Mecha corta», el juego de la bomba (ver su apartado). Bloques 1 (reglas), 2 (conexión de los móviles) y 3 (partida y sonidos) hechos; falta el 4: una partida con varios móviles reales, que hasta ahora solo se ha simulado. David la hará el fin de semana del 19 de diciembre de 2026.**
 
-**Camino de la V1.0: hechos los equipos y perfiles, con las transiciones entre pantallas, y el juego del árbol (ver sus apartados). Siguiente: «Cinco alturas» o el pulsador, y el nombre nuevo.**
+**Camino de la V1.0: hechos los equipos y perfiles, con las transiciones entre pantallas, y el juego del árbol (ver sus apartados). También el nombre nuevo, Sabelotodo. Siguiente: «Cinco alturas» o el pulsador.**
 
 **Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hechos: bloques 1 (suelo), 2 (decorado de Navidad), 3 (preguntas de Navidad), 4 (doce campanadas) y 5 (submenús). El repaso está hecho. Falta el instalador 0.10.0, que no se genera hasta que David lo pida. La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
@@ -195,13 +199,15 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 ### El árbol
 
 - Juego por equipos (de 2 a 4) con presentador. Reglas aprobadas por David.
-- **Reglas** (`motor/arbol.ts`): en su turno, cada equipo elige tres opciones (1 adorno), definición (2) o letra a letra (3, y 1 menos por cada pista, dos como máximo). Un solo intento. Fallar no resta, pero el equipo siguiente puede robar una vez: 10 s y 1 adorno.
+- **Reglas** (`motor/arbol.ts`): en su turno, cada equipo elige tres opciones (1 adorno), pregunta (2; en el código, `definicion`) o letra a letra (3, y 1 menos por cada pista, dos como máximo). Un solo intento. Fallar no resta, pero el equipo siguiente puede robar una vez: 10 s y 1 adorno.
 - **La estrella:** con 10 adornos (o 6 u 8, se elige) se puede gastar el turno en una pregunta difícil. Si acierta, gana; si falla, pierde 3. No se roba.
 - El orden se sortea en cada partida. A las 12 rondas gana quien más adornos tenga, o hay empate.
 - `datos/retos.ts` sortea la pregunta según el reto y saca las opciones falsas de otras preguntas del banco. `Sesion.sacarTarjeta` la apunta como vista.
 - Ctrl+Z corrige solo la última jugada y vuelve a la pregunta en pausa.
 - **`compartido/arbol.ts` no debe importar el banco**: lo usa la pantalla grande. La definición y la respuesta no salen hacia ella hasta que se resuelve la pregunta.
 - `Arbol.svelte` (presentador), `MesaArbol.svelte` (las dos ventanas), `ArbolEquipo.svelte` (cada árbol), `arboles.ts` (sonidos), `arbol.css`, y `Guardados.svelte` (fila de jugadores guardados, también en `Inicio.svelte`).
+- **Son preguntas sin más:** ni «empieza por» ni «contiene», que son solo del rosco (pedido por David). La pantalla grande no enseña la pregunta: la lee el presentador.
+- **Animación:** los árboles crecen al empezar y se mecen; los adornos caen, oscilan y, si se pierden, botan en el suelo; el árbol bota al acertar y se sacude la nieve al fallar (`reaccionDe`). Las luces se encienden según lo que falta para la estrella. Los adornos van dentro de `.arbol__copa`, para moverse con las ramas.
 - Las bolas llevan el color del equipo. El abeto (`--abeto`) va apagado para que no parezca el verde de acierto.
 - Sale en Jugar (A) en temporada o con el decorado de Navidad, como las campanadas. No se guarda en Puntuaciones.
 
@@ -363,7 +369,7 @@ Pedido por David. Cada fase se planifica por bloques y no se programa hasta que 
 
 **Orden elegido por David el 16 de diciembre de 2026, con idea de tener la V1.0 en Nochebuena.** El detalle de cada cosa está en las fases de abajo. Lo marcado con (P) es propuesta de Claude y falta que David la apruebe:
 
-1. **Nombre nuevo de la app** y, si encaja, otra interfaz (P). Al renombrar, la carpeta `userData` debe seguir siendo la de siempre, o se pierden preguntas, puntuaciones y clave.
+1. **Nombre nuevo de la app** (hecho: Sabelotodo) y, si encaja, otra interfaz (P).
 2. **Equipos y perfiles** (hecho), con las transiciones entre pantallas como base (P: cada juego nuevo nace ya con su animación).
 3. **Juego del árbol de Navidad** (hecho).
 4. **Pulsador**, también con el móvil como pulsador, aprovechando `electron/moviles.js`.

@@ -1,6 +1,6 @@
-# El Rosco
+# Sabelotodo
 
-Juego de preguntas inspirado en la prueba final de los concursos de televisión tipo "rosco":
+Juegos de preguntas para la familia. El principal está inspirado en la prueba final de los concursos de televisión tipo "rosco":
 un círculo con las letras del abecedario y una definición por letra que hay que acertar antes de que se acabe el tiempo.
 
 Proyecto personal sin relación con ningún programa ni cadena; no usa logotipos ni marcas.
@@ -93,8 +93,8 @@ npm run dist
 
 Crea en la carpeta `dist/`:
 
-- `El Rosco Setup x.y.z.exe`: instalador con acceso directo.
-- `El Rosco x.y.z.exe`: versión portable, se ejecuta sin instalar.
+- `Sabelotodo Setup x.y.z.exe`: instalador con acceso directo.
+- `Sabelotodo x.y.z.exe`: versión portable, se ejecuta sin instalar.
 
 ## Estructura
 

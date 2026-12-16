@@ -49,7 +49,7 @@ describe("el árbol en la pantalla grande", () => {
   it("con tres opciones se ven las tres, sin decir cuál es", () => {
     const { pregunta, ver, jugar } = partida("opciones");
     jugar({ tipo: "elegir", reto: "opciones" });
-    expect(ver()).toMatchObject({ pista: null, ultima: null });
+    expect(ver()).toMatchObject({ ultima: null });
     expect(ver().opciones).toHaveLength(3);
     expect(ver().opciones).toContain(pregunta.respuesta);
     expect(limpiarVista(ver())).toEqual(ver());
@@ -72,8 +72,7 @@ describe("el árbol en la pantalla grande", () => {
       { segundos: -1 },
       { tapada: 3 },
       { ganadores: [5] },
-      { ultima: "todo" },
-      { pista: { letra: "Turrón", tipo: "empieza" } }
+      { ultima: "todo" }
     ];
     for (const error of errores) expect(limpiarVista({ ...buena, ...error }), JSON.stringify(error)).toBeNull();
   });

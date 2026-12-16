@@ -1,7 +1,6 @@
 /* Lo que se ve en la pantalla grande durante una partida del árbol. */
 import type { Cara } from "../datos/grupo";
-import type { Letra } from "../datos/letras";
-import type { Pregunta, TipoPregunta } from "../datos/pregunta";
+import type { Pregunta } from "../datos/pregunta";
 import { RONDAS, valorDe, type EstadoArbol, type Jugada, type Paso, type Reto } from "../motor/arbol";
 import type { Fase } from "../motor/tipos";
 import type { Decorado } from "./vista";
@@ -35,7 +34,6 @@ export interface VistaArbol {
   segundos: number;
   duracion: number;
   pistas: number;
-  pista: { letra: Letra; tipo: TipoPregunta } | null;
   opciones: string[] | null;
   descartada: number | null;
   /** La respuesta con letras tapadas. Solo letra a letra. */
@@ -76,11 +74,6 @@ export function crearVistaArbol(
     segundos: enJuego ? Math.ceil(estado.restanteMs / 1000) : 0,
     duracion: Math.ceil(estado.duracionMs / 1000),
     pistas,
-    // Con opciones sobra, y letra a letra se gana con la primera pista
-    pista:
-      enJuego && visible && reto !== "opciones" && (reto !== "letras" || pistas > 0)
-        ? { letra: visible.pregunta.letra, tipo: visible.pregunta.tipo }
-        : null,
     opciones: visible?.opciones ? [...visible.opciones] : null,
     descartada,
     tapada: enJuego && visible && reto === "letras" ? taparLetras(visible.pregunta.respuesta, pistas) : null,

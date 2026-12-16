@@ -27,7 +27,7 @@
 <main class="game game--concursante" class:game--duelo={vista && !esMinijuego(vista) && vista.duelo}>
   {#if vista === null || vista.fase === "configuracion"}
     <div class="espera">
-      <h1 class="inicio__titulo">El Rosco</h1>
+      <h1 class="inicio__titulo">Sabelotodo</h1>
       <p class="espera__texto">Enseguida empezamos…</p>
     </div>
   {:else if esMinijuego(vista) && vista.minijuego === "mecha" && vista.partida}

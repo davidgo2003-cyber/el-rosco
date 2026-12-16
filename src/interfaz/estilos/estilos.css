@@ -1,5 +1,5 @@
 /* ==========================================================
-   El Rosco — estilos
+   Sabelotodo — estilos
    ========================================================== */
 
 *,
@@ -864,7 +864,7 @@ legend.campo__nombre {
 }
 
 .espera .inicio__titulo {
-  font-size: min(18vw, 24vh);
+  font-size: min(15vw, 24vh);
 }
 
 .espera__texto {

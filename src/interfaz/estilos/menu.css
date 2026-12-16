@@ -348,7 +348,7 @@
    ---------------------------------------------------------- */
 
 .entrada {
-  --lado: min(11vw, 18vh);
+  --lado: min(8.4vw, 18vh);
   position: fixed;
   inset: 0;
   z-index: 4;
@@ -371,11 +371,6 @@
   width: var(--lado);
   height: var(--lado);
   opacity: 0;
-}
-
-/* Hueco entre EL y ROSCO: la primera posición es el telón */
-.entrada__ficha:nth-child(4) {
-  margin-left: calc(var(--lado) * 0.45);
 }
 
 .entrada__disco {

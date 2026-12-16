@@ -60,35 +60,239 @@
 
 .arbol__sombra {
   fill: rgb(0 0 0 / 0.3);
+  transition: fill 0.5s ease;
 }
 
-.arbol[data-activo="true"] .arbol__sombra,
-.arbol[data-gana="true"] .arbol__sombra {
+.arbol:is([data-activo="true"], [data-gana="true"]) .arbol__sombra {
   fill: rgb(from var(--jugador) r g b / 0.65);
+}
+
+/* Foco del equipo que juega */
+.arbol__foco {
+  fill: rgb(from var(--jugador) r g b / 0.16);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.arbol[data-activo="true"] .arbol__foco {
+  opacity: 1;
 }
 
 .arbol__tronco {
   fill: var(--tronco);
 }
 
+/* Todo lo que gira o se aplasta lo hace desde el pie o desde su propia cima */
+.arbol__planta,
+.arbol__copa {
+  transform-origin: 100px 234px;
+}
+
+.arbol__copa {
+  animation: arbol-mece 4.5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--orden) * -1.7s);
+}
+
+.arbol__piso {
+  transform-origin: 100px 60px;
+  animation: arbol-mece 3.1s ease-in-out infinite alternate-reverse;
+}
+
+.arbol__piso[data-piso="1"] {
+  animation-delay: -1s;
+}
+
+.arbol__piso[data-piso="2"] {
+  animation-delay: -2s;
+}
+
+@keyframes arbol-mece {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+
+/* Al empezar salen del suelo, uno detrás de otro */
+.bosque[data-fase="listo"] .arbol__planta {
+  animation: arbol-crece 1s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  animation-delay: calc(var(--orden) * 0.22s + 0.1s);
+}
+
+@keyframes arbol-crece {
+  from {
+    transform: scale(0.3, 0);
+  }
+}
+
+.arbol[data-reaccion="bien"] .arbol__planta {
+  animation: arbol-bota 0.9s ease-out 0.25s;
+}
+
+@keyframes arbol-bota {
+  20% {
+    transform: scale(1.08, 0.9);
+  }
+  45% {
+    transform: scale(0.95, 1.08);
+  }
+  70% {
+    transform: scale(1.03, 0.97);
+  }
+}
+
+.arbol[data-reaccion="mal"] .arbol__planta {
+  animation: arbol-sacude 0.7s ease-in-out;
+}
+
+@keyframes arbol-sacude {
+  15%,
+  55% {
+    transform: rotate(-5deg);
+  }
+  35%,
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
 .arbol__rama {
   fill: var(--abeto);
-  stroke: rgb(from var(--ink) r g b / 0.22);
-  stroke-width: 1.5;
+}
+
+.arbol__piso[data-piso="1"] .arbol__rama {
+  fill: color-mix(in oklab, var(--abeto), white 8%);
+}
+
+.arbol__piso[data-piso="2"] .arbol__rama {
+  fill: color-mix(in oklab, var(--abeto), white 16%);
+}
+
+/* Un lado en sombra, para que tenga volumen */
+.arbol__sombreado {
+  fill: rgb(0 0 0 / 0.16);
+}
+
+.arbol__nieve {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.8);
+  stroke-width: 4;
+  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.arbol__rama[data-piso="1"] {
-  fill: color-mix(in oklab, var(--abeto), white 7%);
+.arbol__copo {
+  fill: white;
+  opacity: 0;
+  animation: copo-cae 1.2s ease-in both;
+  animation-delay: var(--tarda);
 }
 
-.arbol__rama[data-piso="2"] {
-  fill: color-mix(in oklab, var(--abeto), white 14%);
+@keyframes copo-cae {
+  from {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(var(--lado), 95px);
+    opacity: 0;
+  }
 }
 
-.adorno {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
+/* ---------- Luces: se encienden más cuanto más cerca está la estrella ---------- */
+
+.arbol__cable {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.3);
+  stroke-width: 1.2;
+}
+
+.arbol__luz {
+  fill: rgb(255 255 255 / 0.16);
+  transition: fill 0.5s ease;
+}
+
+.arbol__luz[data-encendida="true"] {
+  fill: var(--bombilla);
+  stroke: rgb(from var(--bombilla) r g b / 0.35);
+  stroke-width: 4;
+}
+
+.arbol__luces {
+  animation: luces-laten 1.6s ease-in-out infinite alternate;
+}
+
+.arbol__luces[data-grupo="1"] {
+  animation-delay: -1.1s;
+}
+
+.arbol__luces[data-grupo="2"] {
+  animation-delay: -2.2s;
+}
+
+.arbol:is([data-estrella="reto"], [data-reaccion="bien"], [data-gana="true"]) .arbol__luces {
+  animation-duration: 0.3s;
+}
+
+@keyframes luces-laten {
+  from {
+    opacity: 0.45;
+  }
+}
+
+.adorno__peso {
+  transform-origin: 0 -16px;
+  animation:
+    adorno-golpe 1.6s ease-out var(--llega) backwards,
+    adorno-vaiven 2.4s ease-in-out calc(var(--llega) + 1.6s) infinite alternate;
+}
+
+@keyframes adorno-golpe {
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: rotate(26deg);
+  }
+  40% {
+    transform: rotate(-18deg);
+  }
+  62% {
+    transform: rotate(11deg);
+  }
+  82% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes adorno-vaiven {
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+/* Destello al llegar a su rama */
+.adorno__destello {
+  fill: none;
+  stroke: var(--jugador);
+  stroke-width: 3;
+  opacity: 0;
+  animation: adorno-destella 0.7s ease-out var(--llega);
+}
+
+@keyframes adorno-destella {
+  from {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
 }
 
 .adorno__bola {
@@ -144,6 +348,32 @@
   stroke-dasharray: none;
   filter: drop-shadow(0 0 10px var(--oro-luz));
   animation: estrella-llega 1s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* Los demás se apagan mientras alguien se la juega */
+.bosque[data-estrella="true"] .arbol[data-activo="false"] {
+  opacity: 0.3;
+}
+
+.arbol__rayos {
+  fill: rgb(from var(--oro-luz) r g b / 0.28);
+  transform-origin: 100px 31px;
+  animation:
+    rayos-salen 0.8s ease-out 0.7s backwards,
+    rayos-giran 24s linear infinite;
+}
+
+@keyframes rayos-salen {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+@keyframes rayos-giran {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes estrella-late {
@@ -306,15 +536,9 @@
   text-wrap: pretty;
 }
 
-.bosque__pista {
+.bosque__escucha {
   font-size: clamp(1.3rem, 4.5vh, 3rem);
-}
-
-.bosque__pista strong {
-  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
-  font-size: 1.7em;
-  line-height: 1;
-  color: var(--gold);
+  color: var(--ink-soft);
 }
 
 .bosque__ayudas {
@@ -619,13 +843,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .arbol,
-  .arbol__estrella,
+  .arbol *,
   .cuenta__barra span {
     transition: none;
   }
 
-  .arbol .arbol__estrella,
-  .arbol__cuenta strong,
+  .bosque .arbol *,
   .bosque .bosque__panel,
   .tapada .tapada__letra {
     animation: none;

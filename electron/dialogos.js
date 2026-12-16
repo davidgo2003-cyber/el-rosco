@@ -5,7 +5,7 @@ const path = require("node:path");
 const { leerJson } = require("./almacen");
 const { copiarPreguntas } = require("./preguntas");
 
-const FILTROS = [{ name: "Preguntas de El Rosco", extensions: ["json"] }];
+const FILTROS = [{ name: "Preguntas de Sabelotodo", extensions: ["json"] }];
 
 /** Devuelve null si se cancela. El contenido se revisa pregunta a pregunta en la interfaz. */
 async function importarPreguntas(ventana) {

@@ -160,7 +160,7 @@ const esEquipo = (e) =>
 
 function limpiarArbol(dato) {
   const { fase, equipos, meta, turno, ronda, rondas, paso, numero, reto, valor, quien } = dato;
-  const { espera, segundos, duracion, pistas, pista, opciones, descartada, tapada, ultima, ganadores } = dato;
+  const { espera, segundos, duracion, pistas, opciones, descartada, tapada, ultima, ganadores } = dato;
   if (!Array.isArray(equipos) || equipos.length < 2 || equipos.length > 4 || !equipos.every(esEquipo)) return null;
   const esSitio = (sitio) => esEntero(sitio, 0, equipos.length - 1);
   const valida =
@@ -178,7 +178,6 @@ function limpiarArbol(dato) {
     esEntero(segundos, 0, 120) &&
     esEntero(duracion, 1, 120) &&
     esEntero(pistas, 0, 2) &&
-    (pista === null || esPista(pista)) &&
     (opciones === null || (Array.isArray(opciones) && opciones.length === 3 && opciones.every((o) => esTexto(o, 100)))) &&
     (descartada === null || esEntero(descartada, 0, 2)) &&
     (tapada === null || esTexto(tapada, 100)) &&
@@ -208,7 +207,6 @@ function limpiarArbol(dato) {
     segundos,
     duracion,
     pistas,
-    pista: pista && { letra: pista.letra, tipo: pista.tipo },
     opciones: opciones && [...opciones],
     descartada,
     tapada,

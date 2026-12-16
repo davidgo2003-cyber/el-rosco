@@ -15,7 +15,7 @@
 
   const RETOS: { reto: Reto; nombre: string; detalle: string }[] = [
     { reto: "opciones", nombre: "Tres opciones", detalle: "Solo hay que elegir" },
-    { reto: "definicion", nombre: "Definición", detalle: "Como en el rosco" },
+    { reto: "definicion", nombre: "Pregunta", detalle: "Sin ninguna ayuda" },
     { reto: "letras", nombre: "Letra a letra", detalle: "Difícil, con pistas que restan" },
     { reto: "estrella", nombre: "¡A por la estrella!", detalle: "" }
   ];
@@ -37,6 +37,14 @@
     if (acabada) return "apagada";
     if (enPregunta && vista.reto === "estrella" && i === vista.quien) return "reto";
     return vista.equipos[i]!.adornos >= vista.meta ? "cerca" : "apagada";
+  }
+
+  /** Cómo se mueve el árbol por la última jugada. */
+  function reaccionDe(i: number) {
+    if (acabada || vista.fase === "pausa") return undefined;
+    if (vista.paso === "robo") return i === vista.turno ? "mal" : undefined;
+    if (vista.paso !== "resultado" || vista.ultima?.equipo !== i) return undefined;
+    return vista.ultima.acierto ? "bien" : "mal";
   }
 
   const titular = $derived.by(() => {
@@ -65,7 +73,7 @@
   </span>
 {/snippet}
 
-<div class="bosque" data-equipos={vista.equipos.length} data-fase={vista.fase}>
+<div class="bosque" data-equipos={vista.equipos.length} data-fase={vista.fase} data-estrella={enPregunta && vista.reto === "estrella"}>
   <div class="bosque__fila">
     {#each vista.equipos as equipo, i (i)}
       <ArbolEquipo
@@ -74,6 +82,9 @@
         estrella={estrellaDe(i)}
         gana={acabada && (vista.ganadores?.includes(i) ?? false)}
         perdedor={acabada && !vista.ganadores?.includes(i)}
+        meta={vista.meta}
+        orden={i}
+        reaccion={reaccionDe(i)}
       />
     {/each}
   </div>
@@ -132,10 +143,8 @@
     {:else if enPregunta}
       {#if secreto}
         <p class="bosque__definicion">{secreto.definicion}</p>
-      {:else if vista.pista && vista.reto !== "letras"}
-        <p class="bosque__pista">
-          {vista.pista.tipo === "empieza" ? "Empieza por" : "Contiene la"} <strong>{vista.pista.letra}</strong>
-        </p>
+      {:else if vista.reto === "definicion" || vista.reto === "estrella"}
+        <p class="bosque__escucha">Escuchad bien la pregunta…</p>
       {/if}
       <!-- El presentador tiene la respuesta al lado de las letras, para no ocupar más alto -->
       <div class="bosque__ayudas">

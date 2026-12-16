@@ -64,7 +64,7 @@ function abrirPresentador() {
   const ventana = crearVentana({
     url: URL_PRESENTADOR,
     preload: "preload-presentador.js",
-    title: "El Rosco",
+    title: "Sabelotodo",
     width: 1280,
     height: 860,
     minWidth: 800,
@@ -103,7 +103,7 @@ function abrirConcursante() {
   const ventana = crearVentana({
     url: URL_CONCURSANTE,
     preload: "preload-concursante.js",
-    title: "El Rosco - Concursante",
+    title: "Sabelotodo - Concursante",
     width: 1000,
     height: 720,
     minWidth: 480,
