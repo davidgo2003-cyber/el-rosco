@@ -3,7 +3,7 @@ import type { PuentePresentador } from "../compartido/puente";
 import { anotar, logroDe, quitar, type Logro, type Puntuacion } from "../datos/puntuaciones";
 import type { Motor } from "../motor/motor";
 import { contarLetras, ganadorDe, ladosDe } from "../motor/partida";
-import type { EstadoPartida, Lado } from "../motor/tipos";
+import type { EstadoLetra, EstadoPartida, Lado } from "../motor/tipos";
 import { crearArchivo } from "./archivo";
 import { nombresDe, type Ajustes } from "./sesion";
 
@@ -58,7 +58,16 @@ export function crearMarcador(motor: Motor, ajustes: Readable<Ajustes>, puente: 
       const { acierto, fallo } = contarLetras(lado.rosco);
       const restanteMs = Math.round(lado.restanteMs);
       const comun = { id: `${id}-${n}`, jugador, fecha, modo, tematica, nivel, segundos, restanteMs };
-      return { ...comun, ...(futbol && { juego: "futbol" }), aciertos: acierto, fallos: fallo, ...(duelo && { duelo }) };
+      const con = (estado: EstadoLetra) => lado.rosco.filter((c) => c.estado === estado).map((c) => c.letra);
+      const casillas = { bien: con("acierto"), mal: con("fallo") };
+      return {
+        ...comun,
+        ...(futbol && { juego: "futbol" }),
+        aciertos: acierto,
+        fallos: fallo,
+        casillas,
+        ...(duelo && { duelo })
+      };
     };
 
     const lados = ladosDe(estado);

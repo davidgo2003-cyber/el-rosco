@@ -13,6 +13,7 @@
   import Entrada from "./Entrada.svelte";
   import Inicio from "./Inicio.svelte";
   import ControlesIndividual from "./ControlesIndividual.svelte";
+  import Estadisticas from "./Estadisticas.svelte";
   import Escenario from "./Escenario.svelte";
   import Menu from "./Menu.svelte";
   import type { Destino } from "./menus";
@@ -47,10 +48,10 @@
   let viendoEntrada = $state(leerEntrada() && !movimientoReducido());
   $effect(() => guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | "menu" | "modos" | "futbol" | "inicio" | "puntuaciones" | "preguntas" | "ia" | "ajustes";
+  type Nombre = "entrada" | "menu" | "modos" | "futbol" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
-  let seccion = $state.raw<{ nombre: Nombre; tematica?: string; desde?: Nombre }>({
+  let seccion = $state.raw<{ nombre: Nombre; tematica?: string; jugador?: string; desde?: Nombre }>({
     nombre: untrack(() => viendoEntrada) ? "entrada" : "menu"
   });
   let juego = $state<Juego>("rosco");
@@ -85,7 +86,9 @@
   function alPulsarTecla(evento: KeyboardEvent) {
     if (evento.key !== "Escape") return;
     if (anterior) ir(anterior);
-    else if ($partida.fase === "configuracion" && seccion.nombre === "puntuaciones") ir("menu");
+    else if ($partida.fase !== "configuracion") return;
+    else if (seccion.nombre === "puntuaciones") ir("menu");
+    else if (seccion.nombre === "estadisticas") ir("puntuaciones");
   }
 
   const pregunta = $derived($partida.actual === null ? null : ($preguntas[$partida.actual] ?? null));
@@ -155,7 +158,13 @@
   {#if $partida.fase === "configuracion"}
     <Menu estado={estadoMenu} {elegir} sonar={sonidos.tocar} />
     {#if seccion.nombre === "puntuaciones"}
-      <Puntuaciones {marcador} volver={() => ir("menu")} />
+      <Puntuaciones
+        {marcador}
+        volver={() => ir("menu")}
+        verEstadisticas={(jugador) => (seccion = { nombre: "estadisticas", jugador })}
+      />
+    {:else if seccion.nombre === "estadisticas"}
+      <Estadisticas partidas={$puntuaciones} inicial={seccion.jugador} volver={() => ir("puntuaciones")} />
     {:else if seccion.nombre === "preguntas"}
       <Preguntas {biblioteca} inicial={seccion.tematica} volver={() => ir("menu")} />
     {:else if seccion.nombre === "ia"}

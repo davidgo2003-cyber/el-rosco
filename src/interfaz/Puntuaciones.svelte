@@ -10,7 +10,12 @@
   import type { Marcador } from "./marcador";
   import { conMayuscula, contar } from "./texto";
 
-  const { marcador, volver }: { marcador: Marcador; volver: () => void } = $props();
+  interface Props {
+    marcador: Marcador;
+    volver: () => void;
+    verEstadisticas: (jugador: string) => void;
+  }
+  const { marcador, volver, verEstadisticas }: Props = $props();
 
   // El marcador no cambia mientras la app está abierta
   // svelte-ignore state_referenced_locally
@@ -58,6 +63,12 @@
 <section class="editor" aria-labelledby="titulo-puntuaciones">
   <header class="editor__cabecera">
     <h1 class="editor__titulo" id="titulo-puntuaciones">Puntuaciones</h1>
+    {#if suyas[0]}
+      {@const elegido = puesto?.jugador ?? suyas[0].jugador}
+      <button class="btn btn--menor" type="button" onclick={() => verEstadisticas(elegido)}>
+        Estadísticas de {elegido}
+      </button>
+    {/if}
     <button class="btn btn--menor" type="button" onclick={volver} {@attach (boton) => boton.focus()}>
       Volver al menú
     </button>

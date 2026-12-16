@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { esCorrecta } from "./correccion";
-import { FORMACIONES, LISTA_FORMACIONES, puestoDe } from "./formaciones";
+import { FORMACIONES, LISTA_FORMACIONES, PUESTOS, puestoDe } from "./formaciones";
 import { FUTBOLISTAS, leerFutbolistas, sortearOnce } from "./futbol";
 import { NIVELES, type Nivel } from "./banco";
 
@@ -25,6 +25,16 @@ it("cada nivel tiene futbolistas de sobra para dos onces distintos", () => {
         const hay = FUTBOLISTAS.filter((f) => f.puesto === puesto && dificultades.includes(f.dificultad)).length;
         expect(hay, `${puesto} ${nivel}`).toBeGreaterThanOrEqual(cuantos * 2);
       }
+    }
+  }
+});
+
+it("en cada puesto y nivel hay al menos tres, para que no salgan siempre los mismos", () => {
+  for (const puesto of PUESTOS) {
+    for (const nivel of niveles) {
+      const dificultades: readonly number[] = NIVELES[nivel];
+      const hay = FUTBOLISTAS.filter((f) => f.puesto === puesto && dificultades.includes(f.dificultad)).length;
+      expect(hay, `${puesto} ${nivel}`).toBeGreaterThanOrEqual(3);
     }
   }
 });

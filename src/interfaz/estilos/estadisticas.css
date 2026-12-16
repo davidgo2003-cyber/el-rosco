@@ -1,0 +1,239 @@
+/* ==========================================================
+   Estadísticas de un jugador
+   ========================================================== */
+
+.estadisticas__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.estadisticas__filtros .campo__entrada {
+  width: min(18rem, 100%);
+}
+
+.estadisticas__juegos {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-auto-columns: 8rem;
+}
+
+.estadisticas__juego,
+.estadisticas__flojas,
+.estadisticas__leyenda {
+  margin: 0;
+}
+
+.estadisticas {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6rem;
+  overflow-y: auto;
+}
+
+.estadisticas__mapa,
+.estadisticas__datos,
+.evolucion {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.estadisticas__flojas {
+  text-align: center;
+}
+
+/* Rosco o campo. Cada punto lleva su porcentaje escrito: el color solo ayuda. */
+.mapa {
+  --lado: clamp(17rem, min(38vw, 100vh - 21rem), 34rem);
+  position: relative;
+  width: var(--lado);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+.mapa[data-juego="futbol"] {
+  width: min(calc(var(--lado) * 4 / 3), 100%);
+  aspect-ratio: 4 / 3;
+}
+
+.mapa__campo {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mapa__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mapa__punto[data-valor="nada"] {
+  --tono: rgb(255 255 255 / 0.35);
+}
+
+[data-valor="buena"] {
+  --tono: var(--green);
+}
+
+[data-valor="regular"] {
+  --tono: var(--gold);
+}
+
+[data-valor="floja"] {
+  --tono: var(--red);
+}
+
+.mapa__punto {
+  position: absolute;
+  width: calc(var(--lado) * 0.105);
+  height: calc(var(--lado) * 0.105);
+  translate: -50% -50%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border: 3px solid var(--tono);
+  border-radius: 50%;
+  background: var(--navy-950);
+  line-height: 1.05;
+}
+
+.mapa__nombre {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--lado) * 0.037);
+}
+
+.mapa__valor {
+  font-size: max(0.6rem, calc(var(--lado) * 0.023));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mapa[data-juego="futbol"] .mapa__punto {
+  width: auto;
+  height: auto;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.8rem;
+}
+
+.mapa[data-juego="futbol"] .mapa__nombre {
+  font-size: clamp(0.72rem, calc(var(--lado) * 0.028), 0.95rem);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mapa[data-juego="futbol"] .mapa__valor {
+  font-size: clamp(0.9rem, calc(var(--lado) * 0.04), 1.3rem);
+  font-weight: 700;
+}
+
+.estadisticas__leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.estadisticas__leyenda span::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--tono);
+}
+
+/* Cifras */
+.estadisticas__fichas {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.estadisticas__fichas > div {
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.9rem;
+  background: rgb(98 224 255 / 0.08);
+}
+
+.estadisticas__fichas dt {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.estadisticas__fichas dd {
+  margin: 0;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.estadisticas__fichas .estadisticas__nota {
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+/* Evolución */
+.evolucion {
+  flex: 1;
+  min-height: 11rem;
+}
+
+.evolucion__grafico {
+  flex: 1;
+  min-height: 6rem;
+  max-height: 18rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+}
+
+.evolucion__tope {
+  font-size: 0.8rem;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+
+.evolucion__barras {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  list-style: none;
+  border-top: 1px dashed rgb(185 200 242 / 0.3);
+  border-bottom: 1px solid rgb(185 200 242 / 0.5);
+}
+
+.evolucion__hueco {
+  flex: 0 1 2.6rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.evolucion__barra {
+  width: min(1.4rem, calc(100% - 2px));
+  border-radius: 4px 4px 0 0;
+  background: var(--blue-400);
+}
+
+.evolucion__hueco[data-senalada="true"] .evolucion__barra {
+  background: var(--cyan);
+}
+
+.evolucion__detalle {
+  margin: 0;
+}

@@ -5,7 +5,7 @@
   import { esPosicion, FORMACIONES, nombreDePosicion, type Formacion } from "../datos/formaciones";
   import { contarLetras } from "../motor/partida";
   import { movimientoReducido } from "./movimiento";
-  import { ALTO, ANCHO, arco, proyectar, trazar } from "./perspectiva";
+  import { ALTO, ANCHO, FRANJAS, LINEAS, proyectar } from "./perspectiva";
   import { contar } from "./texto";
 
   interface Props {
@@ -25,23 +25,6 @@
   const ESTADOS = { pendiente: "pendiente", acierto: "acertada", fallo: "fallada" };
   const CAMISETA =
     "M-5 -9L-10.5 -5.5L-8.5 .5L-5.8 -.8L-5.8 9.5L5.8 9.5L5.8 -.8L8.5 .5L10.5 -5.5L5 -9Q0 -5.6 -5 -9Z";
-
-  const FRANJAS = [0, 2, 4, 6, 8].map((n) =>
-    trazar([[-1, n / 10], [1, n / 10], [1, (n + 1) / 10], [-1, (n + 1) / 10]], true)
-  );
-  const LINEAS = [
-    trazar([[-1, 0], [1, 0], [1, 1], [-1, 1]], true),
-    trazar([[-1, 0.5], [1, 0.5]]),
-    trazar(arco(0, 0.5, 0.27, 0.09), true),
-    ...[0, 1].flatMap((fondo) => {
-      const y = (d: number) => Math.abs(fondo - d);
-      return [
-        trazar([[-0.59, y(0)], [-0.59, y(0.157)], [0.59, y(0.157)], [0.59, y(0)]]),
-        trazar([[-0.27, y(0)], [-0.27, y(0.052)], [0.27, y(0.052)], [0.27, y(0)]]),
-        trazar(arco(0, 0.157, 0.21, 0.045, 0, 180).map(([x, d]) => [x, y(d)] as const))
-      ];
-    })
-  ];
 
   const sitios = $derived(FORMACIONES[formacion].map(({ x, y }) => proyectar(x, y)));
   // Primero las del fondo, para que las de delante queden por encima

@@ -37,7 +37,7 @@ Como el rosco, pero con un once sobre el campo: 11 posiciones y, en cada una, un
 - Formaciones 4-3-3, 4-4-2 y 3-5-2, y 90 segundos por partida, que se pueden cambiar.
 - Modos familiar, individual y 1 contra 1, con los mismos controles que el rosco. Al escribir basta con el apellido.
 - En el 1 contra 1, cada jugador tiene su once y su reloj: la misma formación con futbolistas distintos.
-- 137 futbolistas, hombres y mujeres, sobre todo desde los años 90. No hay escudos, fotos ni colores de equipos.
+- 124 futbolistas, sobre todo desde los años 90. No hay escudos, fotos ni colores de equipos.
 
 ## Tus preguntas
 
@@ -46,6 +46,8 @@ La opción **Preguntas** del menú abre el editor. Puedes crear temáticas con p
 ## Puntuaciones
 
 Si escribes un nombre antes de jugar, la partida se guarda al terminar. En **Puntuaciones** están la clasificación y las partidas de cada jugador. Solo se comparan partidas del mismo juego, modo, dificultad y tiempo. Ganan más aciertos; con empate, menos fallos, y después más tiempo restante.
+
+El botón **Estadísticas** enseña, para cada jugador y juego, su porcentaje de aciertos, su media, su mejor racha de días, los duelos ganados y la evolución de las 20 últimas partidas. También pinta sobre el rosco o el campo cómo se le da cada letra o puesto; eso empieza a contar desde esta versión.
 
 ## Controles del modo familiar
 

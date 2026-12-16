@@ -45,3 +45,21 @@ export const arco = (cx: number, cy: number, rx: number, ry: number, desde = 0, 
     const a = ((desde + ((hasta - desde) * i) / 40) * Math.PI) / 180;
     return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry] as const;
   });
+
+export const FRANJAS = [0, 2, 4, 6, 8].map((n) =>
+  trazar([[-1, n / 10], [1, n / 10], [1, (n + 1) / 10], [-1, (n + 1) / 10]], true)
+);
+/** La primera es el contorno del campo. */
+export const LINEAS = [
+  trazar([[-1, 0], [1, 0], [1, 1], [-1, 1]], true),
+  trazar([[-1, 0.5], [1, 0.5]]),
+  trazar(arco(0, 0.5, 0.27, 0.09), true),
+  ...[0, 1].flatMap((fondo) => {
+    const y = (d: number) => Math.abs(fondo - d);
+    return [
+      trazar([[-0.59, y(0)], [-0.59, y(0.157)], [0.59, y(0.157)], [0.59, y(0)]]),
+      trazar([[-0.27, y(0)], [-0.27, y(0.052)], [0.27, y(0.052)], [0.27, y(0)]]),
+      trazar(arco(0, 0.157, 0.21, 0.045, 0, 180).map(([x, d]) => [x, y(d)] as const))
+    ];
+  })
+];

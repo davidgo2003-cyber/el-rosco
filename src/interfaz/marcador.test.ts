@@ -55,6 +55,7 @@ it("apunta las partidas terminadas y las conserva al volver a abrir", async () =
   const otra = await abrir();
   expect(get(otra.marcador.partidas)).toEqual(get(marcador.partidas));
   expect(get(otra.marcador.partidas).map((p) => p.aciertos)).toEqual([2, 1]);
+  expect(get(otra.marcador.partidas)[1]!.casillas).toEqual({ bien: ["A"], mal: ["B"] });
 });
 
 it("al deshacer el final, la partida se corrige en vez de apuntarse dos veces", async () => {
@@ -123,7 +124,9 @@ it("el proceso principal rechaza puntuaciones mal formadas", async () => {
   await anotada();
   const buena = get(marcador.partidas)[0]!;
   expect(limpiarPuntuaciones({ partidas: [{ ...buena, raro: 1 }], otro: 1 })).toEqual({ partidas: [buena] });
-  const errores = [{ aciertos: 26 }, { fallos: 25 }, { jugador: "" }, { fecha: "ayer" }, { modo: "x" }, { restanteMs: 1e9 }, { duelo: { rival: "", resultado: "gana" } }];
+  const errores = [{ aciertos: 26 }, { fallos: 25 }, { jugador: "" }, { fecha: "ayer" }, { modo: "x" }, { restanteMs: 1e9 }, { duelo: { rival: "", resultado: "gana" } }, { casillas: null }, { casillas: { bien: [], mal: [] } }, { casillas: { bien: ["<b>"], mal: [] } }, { casillas: { bien: ["A"], mal: ["A"] }, fallos: 1 }];
+  const { casillas: _, ...antigua } = buena;
+  expect(limpiarPuntuaciones({ partidas: [antigua] })).toEqual({ partidas: [antigua] });
   for (const error of errores) expect(limpiarPuntuaciones({ partidas: [{ ...buena, ...error }] })).toBeNull();
   for (const nada of [null, {}, { partidas: "x" }]) expect(limpiarPuntuaciones(nada)).toBeNull();
 });

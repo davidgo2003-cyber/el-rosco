@@ -31,7 +31,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 8 (modo fútbol) terminada: se juega en familiar, individual y 1 contra 1.** De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Fase 9 en curso: hechas las estadísticas. Faltan el fútbol con IA y los temas visuales.** La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -59,9 +59,9 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 - `electron/protocolo.js`: sirve `compilado/` en `app://rosco/` y rechaza rutas de fuera de esa carpeta.
 - `src/compartido/`: `vista.ts` (lo que puede ver el concursante), `sucesos.ts` (compara dos vistas y dice qué ha pasado) y `puente.ts` (tipos de la API de los preload).
 - `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
-- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `puntuaciones.ts` (récords y clasificación), `formaciones.ts` (puestos, formaciones y sitio en el campo; sin respuestas), `futbol.ts` (futbolistas y sorteo del once), `futbolistas.json`, `generacion.ts` (revisa lo que escribe la IA y repite las letras que fallan) y `preguntas/*.json`.
+- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `puntuaciones.ts` (récords y clasificación), `estadisticas.ts` (estadísticas de un jugador), `formaciones.ts` (puestos, formaciones y sitio en el campo; sin respuestas), `futbol.ts` (futbolistas y sorteo del once), `futbolistas.json`, `generacion.ts` (revisa lo que escribe la IA y repite las letras que fallan) y `preguntas/*.json`.
 - `src/index.html` y `src/concursante.html`: las dos páginas. La del concursante no debe importar el banco ni la sesión.
-- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `archivo.ts` (datos guardados en un archivo: carga, cola y avisos), `marcador.ts` (apunta las partidas), `Puntuaciones.svelte`, `Campo.svelte` y `perspectiva.ts` (campo de fútbol), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
+- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `archivo.ts` (datos guardados en un archivo: carga, cola y avisos), `marcador.ts` (apunta las partidas), `Puntuaciones.svelte`, `Estadisticas.svelte` y `MapaAciertos.svelte`, `Campo.svelte` y `perspectiva.ts` (campo de fútbol), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
 - `compilado/` (Vite) y `dist/` (electron-builder): generadas, fuera de Git.
 
 El rosco escala con la variable CSS `--size`. Colores de las letras: azul (pendiente), verde (acierto), rojo (fallo) y borde dorado (letra actual).
@@ -120,6 +120,7 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Las pistas cuentan hechos que no cambian, nunca dónde juega alguien ahora ni récords que se puedan batir. Cada dato nuevo se contrasta antes con una fuente. Nada de «Marco» y «marcó»: la comprobación de que la pista no dice el nombre no mira las tildes.
 - En el 1 contra 1, `sortearOnce` recibe los futbolistas que no salen en el primer once. Un test exige que nunca se repita ninguno entre los dos: al quitar futbolistas, tienen que quedar suficientes por puesto.
 - `TableroDuelo.svelte` elige entre `Campo` y `Rosco`, y `Placa.svelte` dibuja el once en miniatura.
+- Solo fútbol masculino (decidido por David en la Fase 9): 124 futbolistas.
 - Laterales y extremos van por banda: un aficionado nota si un zurdo sale por la derecha.
 - No cambiar los `id` de `futbolistas.json`. Los que ya han salido se recuerdan junto con las preguntas.
 - En Puntuaciones llevan `juego: "futbol"` y la formación en `tematica`. Las del rosco no llevan `juego`, así valen las antiguas. La formación no separa categorías.
@@ -132,6 +133,14 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - El jugador se reconoce por su nombre sin tildes ni mayúsculas (`claveDe`).
 - `marcador.ts` escucha al motor. Si se deshace el final, borra la partida y la vuelve a apuntar al terminar, con el mismo `id`.
 - La primera partida de un jugador en una categoría no es récord, es su primera marca. El récord viaja en la `VistaPublica` (`record`) para que lo vea también el concursante.
+
+### Estadísticas
+
+- `estadisticas.ts` las calcula con las partidas guardadas, sin nada aparte. `Estadisticas.svelte` es la pantalla y `MapaAciertos.svelte` el rosco o el campo con porcentajes.
+- Cada `Puntuacion` lleva `casillas` (`bien` y `mal`). Las anteriores a la Fase 9 no lo tienen, y cuentan para todo menos para el mapa. Lo que se queda sin contestar no cuenta.
+- En el fútbol se agrupa por puesto, no por posición, para poder sumar formaciones distintas.
+- La racha es de días seguidos jugando. Una letra necesita 3 respuestas para salir como floja.
+- El color nunca va solo: el porcentaje está siempre escrito.
 
 ### Preguntas con IA
 
@@ -179,7 +188,7 @@ El rosco tiene tres, que se eligen en el menú:
   - Usa `ControlesIndividual.svelte`, `Sesion.responder` y `src/datos/correccion.ts`.
 - **1 contra 1:** como el familiar, con dos jugadores por turnos. Ver "1 contra 1" más arriba.
 
-Para que solo el presentador vea las preguntas hay dos vías: una segunda pantalla (Fase 2) o el móvil o tablet del presentador en la red de casa (Fase 9). Con una sola pantalla (Fase 1) el concursante no debe mirar: se ven la definición y la respuesta.
+Para que solo el presentador vea las preguntas hay dos vías: una segunda pantalla (Fase 2) o el móvil o tablet del presentador en la red de casa (aparcado). Con una sola pantalla (Fase 1) el concursante no debe mirar: se ven la definición y la respuesta.
 
 ## Modo familiar
 
@@ -239,11 +248,14 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
     - Las mismas letras para los dos, con preguntas distintas. El otro reloj arranca al pulsar "Continuar" (aprobado por David).
     - Pendiente, si David lo pide: jugarlo sin presentador, escribiendo los dos.
 - **Fase 8 – Modo fútbol** (pedido por David): como el rosco, pero con un once. 11 posiciones sobre un campo propio y, en cada una, una pista para adivinar al futbolista.
-  - Bloques 1 a 3 (hechos): casillas con nombre, formaciones 4-3-3, 4-4-2 y 3-5-2, 137 futbolistas, campo, modos familiar e individual y puntuaciones aparte.
-  - Aprobado por David: adivinar al futbolista, elegir formación, clubes y competiciones solo como texto, sobre todo desde los años 90, hombres y mujeres, y 90 s por partida.
+  - Bloques 1 a 3 (hechos): casillas con nombre, formaciones 4-3-3, 4-4-2 y 3-5-2, campo, modos familiar e individual y puntuaciones aparte.
+  - Aprobado por David: adivinar al futbolista, elegir formación, clubes y competiciones solo como texto, sobre todo desde los años 90 y 90 s por partida.
   - Bloque 4 (hecho): 1 contra 1, con la misma formación y futbolistas distintos, aprovechando los turnos del rosco.
   - Fuera de esta fase: crear futbolistas con IA y añadirlos en el editor.
-- **Fase 9 – Extras:** móvil o tablet como panel del presentador, con las preguntas y los controles (servidor local + QR + WebSocket), lectura con voz, modo infantil, estadísticas y temas visuales.
+- **Fase 9 – Extras:** estadísticas y temas visuales.
+  - Hecho: en el fútbol, solo futbolistas masculinos, y estadísticas por jugador.
+  - Siguiente (aprobado por David): fútbol con IA. Elegir rosco o fútbol en "Crear con IA", un tema y la dificultad; quien juega revisa cada dato antes de guardarlo, porque el juego no puede saber si es cierto. Al preparar la partida se elige entre los futbolistas del juego o un tema propio, y los puestos que falten se completan con los del juego. Después, los temas visuales.
+  - Aparcado por David, no proponerlo de nuevo salvo que lo pida: móvil o tablet como panel del presentador (la doble pantalla ya le funciona bien), modo infantil y lectura con voz.
 
 ### Ideas por decidir
 

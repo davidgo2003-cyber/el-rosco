@@ -12,6 +12,7 @@ import "./estilos/estilos.css";
 import "./estilos/futbol.css";
 import "./estilos/preguntas.css";
 import "./estilos/menu.css";
+import "./estilos/estadisticas.css";
 
 const destino = document.getElementById("app");
 if (!destino) throw new Error("Falta el elemento #app");

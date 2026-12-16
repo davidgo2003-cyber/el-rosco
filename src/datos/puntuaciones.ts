@@ -1,4 +1,5 @@
 import type { Nivel } from "./banco";
+import type { Casilla } from "./formaciones";
 import { normalizar } from "./validacion";
 
 /** Familiar: alguien presenta. Individual: se lee y se escribe en la misma pantalla. Duelo: 1 contra 1, con presentador. */
@@ -23,6 +24,8 @@ export interface Puntuacion {
   aciertos: number;
   fallos: number;
   restanteMs: number;
+  /** Qué letras o posiciones se acertaron y se fallaron. Las primeras partidas guardadas no lo llevan. */
+  casillas?: { bien: Casilla[]; mal: Casilla[] };
   /** Solo en un duelo. */
   duelo?: { rival: string; resultado: "gana" | "pierde" | "empata" };
 }
