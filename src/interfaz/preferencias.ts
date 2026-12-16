@@ -4,6 +4,7 @@ const CLAVE_CAMARA = "rosco.camara";
 const CLAVE_DECORADO = "rosco.decorado";
 const CLAVE_SILENCIO = "rosco.silencio";
 const CLAVE_ENTRADA = "rosco.entrada";
+const CLAVE_AVISO_NAVIDAD = "rosco.avisoNavidad";
 const CLAVE_VISTAS = "rosco.vistas";
 const MAX_VISTAS = 5000;
 
@@ -53,6 +54,16 @@ export const guardarCamara = (camara: Camara) => guardarOpcion(CLAVE_CAMARA, cam
 
 export const leerDecorado = () => leerOpcion(CLAVE_DECORADO, DECORADOS, "plato");
 export const guardarDecorado = (decorado: Decorado) => guardarOpcion(CLAVE_DECORADO, decorado);
+
+/** Última temporada en la que ya se ofreció el decorado de Navidad, o "" si nunca. */
+export function leerAvisoNavidad(): string {
+  try {
+    return localStorage.getItem(CLAVE_AVISO_NAVIDAD) ?? "";
+  } catch {
+    return "";
+  }
+}
+export const guardarAvisoNavidad = (temporada: number) => guardarOpcion(CLAVE_AVISO_NAVIDAD, String(temporada));
 
 /** Ids de las preguntas que ya han salido, de la más antigua a la más reciente. */
 export function leerVistas(): string[] {

@@ -41,5 +41,5 @@
 </main>
 
 {#if vista && confetiPara(vista) > 0}
-  <Confeti piezas={confetiPara(vista)} />
+  <Confeti piezas={confetiPara(vista)} decorado={vista.decorado} />
 {/if}

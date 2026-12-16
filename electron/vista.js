@@ -7,7 +7,7 @@ const TIPOS = ["empieza", "contiene"];
 const JUGADAS = ["acierto", "fallo", "pasar"];
 const MOTIVOS = ["completado", "tiempo"];
 const CAMARAS = ["fija", "inclina", "cerca"];
-const DECORADOS = ["plato", "teatro", "espacio", "retro", "dia"];
+const DECORADOS = ["plato", "teatro", "espacio", "retro", "dia", "navidad"];
 const FORMACIONES = ["4-3-3", "4-4-2", "3-5-2"];
 const MAX_LETRAS = 25;
 

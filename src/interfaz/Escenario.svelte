@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { VistaPublica } from "../compartido/vista";
   import { COLOR_FUTBOL, colorDeTematica, escenaDe, tensionDe } from "./ambiente";
+  import { confetiPara } from "./celebracion";
+  import Nieve from "./Nieve.svelte";
 
   /** Sin partida, o con la cámara fija, la luz no cambia. */
   const { vista = null }: { vista?: VistaPublica | null } = $props();
@@ -30,5 +32,8 @@
     <div class="stage__horizonte"></div>
     <div class="stage__halo" data-late={tension > 0} data-quieto={vista?.fase === "pausa"}></div>
   </div>
+  {#if vista?.decorado === "navidad"}
+    <Nieve fuerte={confetiPara(vista) > 0} />
+  {/if}
   <div class="stage__borde" data-aviso={tension === 1 && vista?.fase === "jugando"}></div>
 </div>

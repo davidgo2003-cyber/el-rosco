@@ -19,7 +19,7 @@ export const CAMARAS = ["fija", "inclina", "cerca"] as const;
 export type Camara = (typeof CAMARAS)[number];
 
 /** Temas visuales. */
-export const DECORADOS = ["plato", "teatro", "espacio", "retro", "dia"] as const;
+export const DECORADOS = ["plato", "teatro", "espacio", "retro", "dia", "navidad"] as const;
 export type Decorado = (typeof DECORADOS)[number];
 
 /** Lo que no cambia las reglas, solo el aspecto. */

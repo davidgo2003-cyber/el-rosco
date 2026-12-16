@@ -33,7 +33,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hecho: bloque 1 (suelo). La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hechos: bloques 1 (suelo) y 2 (decorado de Navidad). La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -184,13 +184,21 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 
 ### Temas visuales
 
-- En el código son **decorados**, porque `tema` es el de los futbolistas: `plato` (el de siempre), `teatro`, `espacio`, `retro` y `dia` (el único claro). Elegidos por David.
+- En el código son **decorados**, porque `tema` es el de los futbolistas: `plato` (el de siempre), `teatro`, `espacio`, `retro`, `dia` (el único claro) y `navidad`. Elegidos por David.
 - Van como atributo `data-decorado` en `<html>`. Se eligen en Ajustes, se recuerdan en `localStorage` y viajan en la `VistaPublica` hasta el concursante.
 - Todos los colores salen de las variables de `decorados.css`. **No escribir colores sueltos en los demás estilos:** usar la variable, o `rgb(from var(--x) r g b / 0.4)` para darle transparencia.
 - Verde, rojo y borde dorado significan lo mismo en todos, y en los últimos segundos el fondo va siempre al rojo.
 - Fuera del plató, la temática solo tiñe un poco la luz; en `dia`, nada.
 - Texto sobre una ficha de color: `--sobre-ficha`, no `--ink`, que en `dia` es oscuro.
 - Para añadir uno: `DECORADOS` en `vista.ts` y en `electron/vista.js`, sus variables en `decorados.css` y el nombre en `Ajustes.svelte`.
+
+### Decorado de Navidad
+
+- `Nieve.svelte` (lienzo, dentro del escenario) y `Guirnalda.svelte` (dentro de `.rosco__plano`, solo en el rosco). Las dos ventanas las ponen según `vista.decorado`.
+- La nevada fuerte sale cuando hay confeti (`confetiPara`) y dura unos segundos, para que se pueda leer el repaso.
+- La guirnalda brilla menos que la letra en juego y corre en los últimos 10 s. El burdeos solo va en fondos oscuros y en el confeti, para que no parezca el rojo de fallo.
+- `sonidos.vestir(decorado)`: en Navidad se suman cascabeles y campanas al empezar y al completar. Acierto y fallo suenan igual en todos.
+- `temporada.ts`: del 1 de diciembre al 6 de enero. `AvisoNavidad.svelte` lo ofrece una vez por temporada (`localStorage`), sin robar el foco al menú.
 
 ### Sonidos y animaciones
 
@@ -289,7 +297,7 @@ Pedido por David. Cada fase se planifica por bloques y no se programa hasta que 
      - Halo estrecho bajo el rosco, del color de la temática, que late con la tensión de los últimos segundos.
      - En el fútbol no se muestra. En los menús, una viñeta oscura suave en lugar del suelo.
      - Respetar los cinco decorados y `prefers-reduced-motion`.
-  2. **Decorado `navidad`:** nieve suave (más al completar el rosco), guirnalda de luces cálidas alrededor del rosco que se acelera en los últimos 10 s, y paleta azul noche, dorado, blanco y burdeos. Nada de rojo ni verde vivos en la decoración. Cascabeles y campanas por código. Opcional: proponer activarlo al abrir la app entre el 1 de diciembre y el 6 de enero.
+  2. **Decorado `navidad`** (hecho)**:** nieve suave (más al completar el rosco), guirnalda de luces cálidas alrededor del rosco que se acelera en los últimos 10 s, y paleta azul noche, dorado, blanco y burdeos. Nada de rojo ni verde vivos en la decoración. Cascabeles y campanas por código. Opcional: proponer activarlo al abrir la app entre el 1 de diciembre y el 6 de enero.
   3. **Temática «Navidad»** en el banco local: preguntas originales sobre tradiciones, comida, invierno y cultura navideña, con al menos 2 por letra y nivel. Un tema navideño de fútbol, solo si cada dato se contrasta con una fuente.
   4. **Doce campanadas:** 12 preguntas rápidas, una por campanada, con cuenta atrás que suena a reloj; cada acierto es una uva. Funciona con presentador.
   5. **Amigo invisible:** sorteo con exclusiones; cada persona ve su asignación en la pantalla del presentador y la oculta antes de pasar al siguiente. Nada sale en la pantalla del concursante.

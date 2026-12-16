@@ -1,5 +1,6 @@
 /* Sonidos propios creados con Web Audio: no hay archivos ni licencias. */
 import type { Suceso } from "../compartido/sucesos";
+import type { Decorado } from "../compartido/vista";
 
 /** Sonidos de los menús, que no vienen de una jugada. */
 export type Efecto = { tipo: "ficha"; indice: number } | { tipo: "ola" } | { tipo: "mover" } | { tipo: "entrar" };
@@ -21,6 +22,33 @@ const campana = (hz: number, en: number, dura: number, volumen = 0.26): Nota[] =
   { hz, en, dura, volumen },
   { hz: hz * 3, en, dura: dura * 0.35, volumen: volumen * 0.22 }
 ];
+
+/** Cascabel: varios agudos que no casan entre sí y se apagan enseguida. */
+const cascabel = (en: number, volumen = 0.05): Nota[] =>
+  [3950, 5230, 6410, 7870].map((hz, i) => ({ hz, en, dura: 0.16 - i * 0.02, volumen: volumen * (1 - i * 0.15) }));
+
+/** Campana grande, con los parciales de una de verdad. */
+const campanada = (hz: number, en: number, volumen = 0.2): Nota[] =>
+  (
+    [
+      [0.5, 2.4, 0.5],
+      [1, 2, 1],
+      [1.2, 1.4, 0.45],
+      [2, 1.1, 0.5],
+      [2.67, 0.7, 0.25]
+    ] as const
+  ).map(([parcial, dura, parte]) => ({ hz: hz * parcial, en, dura, volumen: volumen * parte }));
+
+/** Lo que se añade a cada sonido con el decorado de Navidad. */
+function notasDeNavidad(suceso: Suceso | Efecto): Nota[] {
+  if (suceso.tipo === "empezar") return [0, 0.14, 0.28, 0.35, 0.42, 0.56].flatMap((en, i) => cascabel(en, i % 2 ? 0.035 : 0.055));
+  if (suceso.tipo !== "completado") return [];
+  const repique = suceso.pleno ? [392, 329.63, 440, 293.66, 392, 329.63] : [392, 329.63, 392];
+  return [
+    ...repique.flatMap((hz, i) => campanada(hz, ESPERA + 1.1 + i * 0.45, 0.16)),
+    ...Array.from({ length: suceso.pleno ? 24 : 12 }, (_, i) => cascabel(ESPERA + i * 0.16, i % 2 ? 0.03 : 0.05)).flat()
+  ];
+}
 
 const DO = 523.25;
 const MI = 659.25;
@@ -84,10 +112,11 @@ function notasDe(suceso: Suceso | Efecto): Nota[] {
 }
 
 /** Programa un sonido en el contexto y devuelve cuándo termina. */
-export function tocar(contexto: BaseAudioContext, salida: AudioNode, suceso: Suceso | Efecto): number {
+export function tocar(contexto: BaseAudioContext, salida: AudioNode, suceso: Suceso | Efecto, decorado?: Decorado): number {
   let fin = contexto.currentTime;
+  const notas = [...notasDe(suceso), ...(decorado === "navidad" ? notasDeNavidad(suceso) : [])];
 
-  for (const { hz, en = 0, dura, volumen, onda = "sine" } of notasDe(suceso)) {
+  for (const { hz, en = 0, dura, volumen, onda = "sine" } of notas) {
     const inicio = contexto.currentTime + en;
     const [desde, hasta] = typeof hz === "number" ? [hz, hz] : hz;
 
@@ -117,12 +146,15 @@ export interface Sonidos {
   preparar(): void;
   tocar(suceso: Suceso | Efecto): void;
   silenciar(silencio: boolean): void;
+  /** Cada decorado puede añadir los suyos. */
+  vestir(decorado: Decorado): void;
 }
 
 export function crearSonidos(): Sonidos {
   let contexto: AudioContext | undefined;
   let salida: GainNode | undefined;
   let callado = false;
+  let puesto: Decorado = "plato";
 
   function abrir(): { contexto: AudioContext; salida: GainNode } {
     if (!contexto || !salida) {
@@ -142,7 +174,11 @@ export function crearSonidos(): Sonidos {
       if (callado) return;
       const { contexto, salida } = abrir();
       if (contexto.state === "suspended") void contexto.resume();
-      tocar(contexto, salida, suceso);
+      tocar(contexto, salida, suceso, puesto);
+    },
+
+    vestir(decorado) {
+      puesto = decorado;
     },
 
     silenciar(silencio) {

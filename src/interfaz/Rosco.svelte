@@ -4,6 +4,7 @@
   import type { VistaPublica } from "../compartido/vista";
   import { contarLetras } from "../motor/partida";
   import type { EstadoLetra } from "../motor/tipos";
+  import Guirnalda from "./Guirnalda.svelte";
   import { caminoCorto, movimientoReducido } from "./movimiento";
   import { contar } from "./texto";
 
@@ -150,6 +151,12 @@
   <div class="rosco__destello" bind:this={destello}></div>
   <div class="rosco__plano" bind:this={plano}>
     <div class="rosco__foco"></div>
+    {#if vista.decorado === "navidad"}
+      <Guirnalda
+        prisa={vista.motivoFin === "completado" || (enJuego && vista.segundos <= SEGUNDOS_AVISO)}
+        quieta={vista.fase === "pausa"}
+      />
+    {/if}
     <div class="rosco__fondo"></div>
     <ol class="rosco__letters">
       {#each vista.rosco as casilla, i (casilla.letra)}

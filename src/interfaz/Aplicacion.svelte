@@ -5,6 +5,7 @@
   import { detectarSucesos } from "../compartido/sucesos";
   import { crearVista, type VistaPublica } from "../compartido/vista";
   import AjustesJuego from "./Ajustes.svelte";
+  import AvisoNavidad from "./AvisoNavidad.svelte";
   import Campo from "./Campo.svelte";
   import BotonSonido from "./BotonSonido.svelte";
   import Confeti from "./Confeti.svelte";
@@ -29,6 +30,7 @@
   import type { Marcador } from "./marcador";
   import { crearSonidos } from "./sonidos";
   import { nombresDe, SEGUNDOS, type Ajustes, type Juego, type Modo, type Sesion } from "./sesion";
+  import { temporadaDe } from "./temporada";
   import TableroDuelo from "./TableroDuelo.svelte";
   import type { Vestuario } from "./vestuario";
 
@@ -115,6 +117,21 @@
     preferencias.guardarDecorado(decorado);
   });
 
+  // En Navidad se ofrece su decorado una vez por temporada
+  const temporada = temporadaDe(new Date());
+  let ofrecerNavidad = $state(
+    temporada !== null && preferencias.leerAvisoNavidad() !== String(temporada) && preferencias.leerDecorado() !== "navidad"
+  );
+  function cerrarAviso(ponerlo = false) {
+    if (ponerlo) decorado = "navidad";
+    ofrecerNavidad = false;
+    if (temporada !== null) preferencias.guardarAvisoNavidad(temporada);
+  }
+  // Entrar en otra pantalla también es una respuesta
+  $effect(() => {
+    if (ofrecerNavidad && seccion.nombre !== "entrada" && seccion.nombre !== "menu") cerrarAviso();
+  });
+
   const vista = $derived.by(() => {
     const formacion = $ajustes.juego === "futbol" ? $ajustes.formacion : null;
     const ambiente = { tematica: formacion ?? $ajustes.tematica, camara, decorado, formacion };
@@ -131,6 +148,7 @@
 
   // Solo suena esta ventana: con dos pantallas se oiría doble
   const sonidos = crearSonidos();
+  $effect(() => sonidos.vestir(decorado));
   let silencio = $state(preferencias.leerSilencio());
   $effect(() => {
     sonidos.silenciar(silencio);
@@ -264,6 +282,10 @@
   <button class="btn btn--menor volver" type="button" onclick={() => ir(anterior)}>Volver</button>
 {/if}
 
+{#if ofrecerNavidad && seccion.nombre === "menu" && !viendoEntrada}
+  <AvisoNavidad responder={cerrarAviso} />
+{/if}
+
 {#if viendoEntrada}
   <Entrada preparar={sonidos.preparar} sonar={sonidos.tocar} abrirMenu={() => ir("menu")} terminar={() => (viendoEntrada = false)} />
 {/if}
@@ -275,5 +297,5 @@
 />
 
 {#if confetiPara(vista) > 0}
-  <Confeti piezas={confetiPara(vista)} />
+  <Confeti piezas={confetiPara(vista)} {decorado} />
 {/if}

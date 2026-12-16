@@ -591,8 +591,9 @@ body {
    Cámara en primer plano: la letra a la izquierda y el texto a la derecha
    ---------------------------------------------------------- */
 
-/* El rosco ampliado se sale por arriba y por abajo: no debe haber desplazamiento */
-.game:has([data-camara="cerca"]) {
+/* El rosco ampliado, o su guirnalda, se sale por arriba y por abajo: no debe haber desplazamiento */
+.game:has([data-camara="cerca"]),
+.game:has(.guirnalda) {
   overflow: clip;
 }
 
@@ -1468,6 +1469,8 @@ legend.campo__nombre {
   .stage__rays,
   .stage__borde[data-aviso="true"],
   .stage__halo[data-late="true"],
+  .guirnalda__luces,
+  .aviso-navidad,
   .rosco[data-camara="cerca"] .rosco__center,
   .rosco__tira,
   .rosco__letters,

@@ -25,7 +25,8 @@
     { valor: "teatro", texto: "Teatro" },
     { valor: "espacio", texto: "Espacio" },
     { valor: "retro", texto: "Retro" },
-    { valor: "dia", texto: "Día" }
+    { valor: "dia", texto: "Día" },
+    { valor: "navidad", texto: "Navidad" }
   ];
 
   const CAMARAS: { valor: Camara; texto: string; detalle: string }[] = [

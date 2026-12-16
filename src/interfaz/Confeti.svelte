@@ -1,9 +1,15 @@
 <script lang="ts">
+  import type { Decorado } from "../compartido/vista";
   import { movimientoReducido } from "./movimiento";
 
-  const { piezas }: { piezas: number } = $props();
+  interface Props {
+    piezas: number;
+    decorado: Decorado;
+  }
+  const { piezas, decorado }: Props = $props();
 
   const COLORES = ["#ffc53a", "#22c35f", "#62e0ff", "#4a86ff", "#ee3048", "#f3f7ff"];
+  const COLORES_NAVIDAD = ["#ffd27a", "#fff8ec", "#8e2a48", "#e9b44c", "#fff8ec", "#c9d8f5"];
   const GRAVEDAD = 620;
 
   const azar = (minimo: number, maximo: number) => minimo + Math.random() * (maximo - minimo);
@@ -12,6 +18,7 @@
     const pincel = lienzo.getContext("2d");
     if (!pincel || piezas === 0 || movimientoReducido()) return;
 
+    const colores = decorado === "navidad" ? COLORES_NAVIDAD : COLORES;
     const { innerWidth: ancho, innerHeight: alto, devicePixelRatio: escala } = window;
     lienzo.width = ancho * escala;
     lienzo.height = alto * escala;
@@ -30,7 +37,7 @@
         lado: azar(7, 13) * (alto / 820),
         giro: azar(0, Math.PI * 2),
         velocidadGiro: azar(-7, 7),
-        color: COLORES[i % COLORES.length]!
+        color: colores[i % colores.length]!
       };
     });
 
