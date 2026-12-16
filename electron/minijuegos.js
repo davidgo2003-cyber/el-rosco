@@ -4,7 +4,8 @@ const FASES = ["configuracion", "listo", "jugando", "pausa", "fin"];
 const UVAS = ["pendiente", "comida", "perdida"];
 const TIPOS = ["empieza", "contiene"];
 const CAMPANADAS = 12;
-const MAX_JUGADORES = 8;
+const MIN_JUGADORES = 2;
+const MAX_JUGADORES = 12;
 const MAX_RESPUESTA = 60;
 
 const esTexto = (valor, maximo) => typeof valor === "string" && valor.length <= maximo;
@@ -59,7 +60,8 @@ const esSala = (sala) =>
   /^http:\/\/[\d.]{7,15}:\d{1,5}$/.test(sala.direccion) &&
   /^\d{4}$/.test(sala.codigo) &&
   Array.isArray(sala.jugadores) &&
-  sala.jugadores.length <= MAX_JUGADORES &&
+  esEntero(sala.plazas, MIN_JUGADORES, MAX_JUGADORES) &&
+  sala.jugadores.length <= sala.plazas &&
   sala.jugadores.every(esJugador);
 
 const esParticipante = (j) =>
@@ -71,7 +73,7 @@ function limpiarPartidaMecha(partida, fase) {
   const { jugadores, vidas, turno, numero, espera, segundos, duracion, pista, ultima, intento, ganador } = partida;
   const esSitio = (sitio) => esEntero(sitio, 0, jugadores.length - 1);
   const valida =
-    jugadores.length >= 2 &&
+    jugadores.length >= MIN_JUGADORES &&
     jugadores.length <= MAX_JUGADORES &&
     jugadores.every(esParticipante) &&
     esEntero(vidas, 1, 9) &&
@@ -122,7 +124,7 @@ function limpiarMecha({ fase, sala, partida }) {
   }
   if (fase !== "listo" || !sala || !esSala(sala)) return null;
   const jugadores = sala.jugadores.map(({ nombre, conectado, saludos }) => ({ nombre, conectado, saludos }));
-  return { fase, sala: { direccion: sala.direccion, codigo: sala.codigo, jugadores }, partida: null };
+  return { fase, sala: { direccion: sala.direccion, codigo: sala.codigo, plazas: sala.plazas, jugadores }, partida: null };
 }
 
 /** Lo que se reparte a los móviles. La definición va aparte, porque solo es para quien tiene la bomba. */
@@ -152,4 +154,4 @@ function limpiarMinijuego(dato, decorado) {
   return limpia ? { minijuego: dato.minijuego, decorado, ...limpia } : null;
 }
 
-module.exports = { MAX_RESPUESTA, limpiarEnvioMecha, limpiarMinijuego };
+module.exports = { MAX_JUGADORES, MAX_RESPUESTA, MIN_JUGADORES, limpiarEnvioMecha, limpiarMinijuego };

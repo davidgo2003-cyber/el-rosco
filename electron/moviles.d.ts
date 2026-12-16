@@ -5,6 +5,7 @@ export interface Moviles {
   abrir(puertos?: readonly number[]): Promise<void>;
   cerrar(): void;
   quitar(id: unknown): void;
+  cambiarPlazas(plazas: unknown): void;
   /** La partida en juego, sin revisar, o null para volver a la sala. */
   publicar(envio: unknown): void;
   estado(): SalaMoviles;

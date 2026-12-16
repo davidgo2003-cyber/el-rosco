@@ -6,10 +6,11 @@ const path = require("node:path");
 const { readFile } = require("node:fs/promises");
 const { randomBytes, randomInt } = require("node:crypto");
 
-const { MAX_RESPUESTA, limpiarEnvioMecha } = require("./minijuegos");
+const { MAX_JUGADORES, MAX_RESPUESTA, MIN_JUGADORES, limpiarEnvioMecha } = require("./minijuegos");
 
 const PUERTOS = [8765, 8766, 8767, 8768, 8769];
-const MAX_JUGADORES = 8;
+/** Cuántos caben si no se cambia. */
+const PLAZAS = 8;
 const MAX_NOMBRE = 16;
 const MAX_CUERPO = 1024;
 const REVISION_MS = 2000;
@@ -106,18 +107,21 @@ function leerCuerpo(peticion) {
  */
 function crearMoviles({ raiz, avisar, alResponder = () => undefined, anfitrion = "0.0.0.0", direcciones = buscarDirecciones, ahora = Date.now }) {
   let sala = null;
+  /** Se conserva de una sala a otra, hasta cerrar la app. */
+  let plazas = PLAZAS;
   /** Cuenta las veces que se ha pedido abrir o cerrar: solo vale la última. */
   let pedidas = 0;
 
   const estaConectado = (jugador) => jugador.flujos.size > 0 && ahora() - jugador.visto < SIN_SENAL_MS;
 
   function estado() {
-    if (!sala) return { abierta: false, error: null, direcciones: [], codigo: "", jugadores: [] };
+    if (!sala) return { abierta: false, error: null, direcciones: [], codigo: "", plazas, jugadores: [] };
     return {
       abierta: true,
       error: null,
       direcciones: sala.ips.map((ip) => `http://${ip}:${sala.puerto}`),
       codigo: sala.codigo,
+      plazas,
       jugadores: sala.jugadores.map(({ id, nombre, conectado, saludos }) => ({ id, nombre, conectado, saludos }))
     };
   }
@@ -200,6 +204,14 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, anfitrion =
     difundir();
   }
 
+  /** Cambia cuántos caben. No echa a nadie: con menos sitios que jugadores, no hace nada. */
+  function cambiarPlazas(nuevas) {
+    const valido = Number.isInteger(nuevas) && nuevas >= MIN_JUGADORES && nuevas <= MAX_JUGADORES;
+    if (!sala || !valido || nuevas < sala.jugadores.length) return;
+    plazas = nuevas;
+    difundir();
+  }
+
   function entrar(peticion, dato) {
     const aparato = peticion.socket.remoteAddress;
     const fallos = sala.fallos.get(aparato) ?? { cuantos: 0, hasta: 0 };
@@ -219,7 +231,7 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, anfitrion =
     if (jugador && estaConectado(jugador)) return { codigo: 409, error: "repetido" };
     if (!jugador) {
       if (sala.partida) return { codigo: 409, error: "empezada" };
-      if (sala.jugadores.length >= MAX_JUGADORES) return { codigo: 409, error: "llena" };
+      if (sala.jugadores.length >= plazas) return { codigo: 409, error: "llena" };
       jugador = { id: randomBytes(6).toString("hex"), nombre, flujos: new Set(), conectado: false, saludos: 0, visto: 0, respondio: 0 };
       sala.jugadores.push(jugador);
     }
@@ -366,7 +378,7 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, anfitrion =
     }
   }
 
-  return { abrir, cerrar, quitar, publicar, estado, revisar };
+  return { abrir, cerrar, quitar, cambiarPlazas, publicar, estado, revisar };
 }
 
 module.exports = { buscarDirecciones, crearMoviles, leerPagina };

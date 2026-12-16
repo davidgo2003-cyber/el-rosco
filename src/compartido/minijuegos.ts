@@ -31,7 +31,7 @@ export interface VistaMecha {
   decorado: Decorado;
   fase: FaseMecha;
   /** Cómo entrar con el móvil y quién está ya. null durante la partida. */
-  sala: { direccion: string; codigo: string; jugadores: Omit<JugadorMovil, "id">[] } | null;
+  sala: { direccion: string; codigo: string; plazas: number; jugadores: Omit<JugadorMovil, "id">[] } | null;
   partida: PartidaMecha | null;
 }
 

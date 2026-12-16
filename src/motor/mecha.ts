@@ -2,7 +2,8 @@
 import type { Fase } from "./tipos";
 
 export const MIN_JUGADORES = 2;
-export const MAX_JUGADORES = 8;
+/** También en electron/minijuegos.js. Un test comprueba que coincide. */
+export const MAX_JUGADORES = 12;
 
 /** Pausas antes de que arda la mecha: al empezar, al pasar la bomba y tras una explosión. */
 export const ESPERA_INICIO_MS = 3000;

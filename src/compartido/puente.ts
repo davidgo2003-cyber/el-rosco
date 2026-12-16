@@ -50,6 +50,8 @@ export interface PuentePresentador {
   abrirSala(): void;
   cerrarSala(): void;
   quitarJugador(id: string): void;
+  /** Cuántos jugadores caben en la sala. */
+  cambiarPlazas(plazas: number): void;
   alCambiarSala(avisar: (sala: SalaMoviles) => void): () => void;
   /** Lo que ven los móviles durante la partida, o null para volver a la sala. */
   publicarPartida(envio: EnvioMecha | null): void;

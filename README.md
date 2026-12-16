@@ -50,7 +50,7 @@ Está en **Jugar** del 1 de diciembre al 6 de enero, o todo el año con el tema 
 
 ## Mecha corta
 
-De 2 a 8 jugadores, cada uno con su móvil en el wifi de casa. No hay que instalar nada: se apunta con la cámara al código QR de la pantalla.
+De 2 a 12 jugadores, cada uno con su móvil en el wifi de casa. No hay que instalar nada: se apunta con la cámara al código QR de la pantalla.
 
 La bomba la tiene un jugador y la pregunta sale en su móvil. Puede probar varias respuestas hasta que se acabe la mecha. Si acierta, pasa la bomba; si explota, pierde una vida. La mecha es más corta en cada vuelta y gana quien quede al final.
 

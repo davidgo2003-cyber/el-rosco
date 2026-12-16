@@ -1,8 +1,7 @@
 <script lang="ts">
   import { direccionConCodigo } from "../compartido/moviles";
   import type { VistaMecha } from "../compartido/minijuegos";
-  import { MAX_JUGADORES } from "../motor/mecha";
-  import { crearQR, trazoQR } from "./qr";
+    import { crearQR, trazoQR } from "./qr";
 
   interface Props {
     sala: NonNullable<VistaMecha["sala"]>;
@@ -12,9 +11,12 @@
   const { sala, quitar }: Props = $props();
 
   const trazo = $derived(trazoQR(crearQR(direccionConCodigo(sala.direccion, sala.codigo))));
+
+  // Nunca más de dos filas
+  const columnas = $derived(sala.plazas <= 4 ? sala.plazas : Math.ceil(sala.plazas / 2));
 </script>
 
-<div class="sala">
+<div class="sala" data-muchos={sala.plazas > 8}>
   <div class="sala__entrada">
     <svg class="sala__qr" viewBox="-4 -4 37 37" role="img" aria-label="Código QR para entrar con el móvil">
       <rect x="-4" y="-4" width="37" height="37" rx="2" />
@@ -28,8 +30,8 @@
     </div>
   </div>
 
-  <ul class="sala__jugadores" aria-label="Jugadores en la sala" aria-live="polite">
-    {#each { length: MAX_JUGADORES }, i (i)}
+  <ul class="sala__jugadores" style:--columnas={columnas} aria-label="Jugadores en la sala" aria-live="polite">
+    {#each { length: sala.plazas }, i (i)}
       {@const jugador = sala.jugadores[i]}
       {#if jugador}
         <li class="sala__ficha" data-conectado={jugador.conectado}>

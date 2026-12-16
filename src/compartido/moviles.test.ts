@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buscarDirecciones, crearMoviles, type Moviles } from "../../electron/moviles";
+import { MAX_JUGADORES } from "../motor/mecha";
 import type { EnvioMecha, RespuestaMovil } from "./mecha";
 import type { SalaMoviles } from "./moviles";
 
@@ -137,6 +138,15 @@ describe("servidor de los móviles", () => {
   it("caben ocho", async () => {
     for (let i = 0; i < 8; i++) expect((await entrar(`Jugador ${i}`)).estado).toBe(200);
     expect((await entrar("Otro")).dato.error).toBe("llena");
+
+    // Se puede ampliar, y reducir sin echar a nadie
+    moviles.cambiarPlazas(9);
+    expect((await entrar("Otro")).estado).toBe(200);
+    expect((await entrar("Uno más")).dato.error).toBe("llena");
+    for (const mala of [8, 1, MAX_JUGADORES + 1, 10.5, "10", null]) moviles.cambiarPlazas(mala);
+    expect(sala.plazas).toBe(9);
+    moviles.cambiarPlazas(MAX_JUGADORES);
+    expect(sala.plazas).toBe(MAX_JUGADORES);
   });
 
   it("frena a quien prueba códigos", async () => {

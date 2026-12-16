@@ -17,6 +17,8 @@ export interface SalaMoviles {
   /** Direcciones en las que atiende, primero la más probable. */
   direcciones: string[];
   codigo: string;
+  /** Cuántos jugadores caben. */
+  plazas: number;
   jugadores: JugadorMovil[];
 }
 

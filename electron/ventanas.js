@@ -190,6 +190,7 @@ function atenderMensajes() {
   alPresentador("sala:abrir", () => void moviles.abrir());
   alPresentador("sala:cerrar", () => moviles.cerrar());
   alPresentador("sala:quitar", (id) => moviles.quitar(id));
+  alPresentador("sala:plazas", (plazas) => moviles.cambiarPlazas(plazas));
   alPresentador("sala:partida", (envio) => moviles.publicar(envio));
 
   ipcMain.on("vista:pedir", (evento) => {

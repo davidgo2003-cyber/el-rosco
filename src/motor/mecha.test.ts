@@ -35,8 +35,8 @@ function preparar(jugadores = ["a", "b", "c"], vidas = 2, duracionMs = 10_000) {
 }
 
 describe("mecha corta", () => {
-  it("no empieza con menos de dos, con más de ocho ni con alguien repetido", () => {
-    for (const jugadores of [["a"], ["a", "a"], [..."abcdefghi"]]) expect(preparar(jugadores).estado().fase).toBe("configuracion");
+  it("no empieza con menos de dos, con más del máximo ni con alguien repetido", () => {
+    for (const jugadores of [["a"], ["a", "a"], [..."abcdefghijklm"]]) expect(preparar(jugadores).estado().fase).toBe("configuracion");
   });
 
   it("la mecha no arde hasta que pasa la espera", () => {

@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld("presentador", {
     ipcRenderer.on("sala:estado", recibir);
     return () => ipcRenderer.off("sala:estado", recibir);
   },
+  cambiarPlazas: (plazas) => ipcRenderer.send("sala:plazas", plazas),
   publicarPartida: (envio) => ipcRenderer.send("sala:partida", envio),
   alResponderMovil: (avisar) => {
     const recibir = (_evento, respuesta) => avisar(respuesta);

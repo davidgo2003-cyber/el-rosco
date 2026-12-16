@@ -33,9 +33,9 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**En marcha: «Mecha corta», el juego de la bomba (ver su apartado). Bloques 1 (reglas), 2 (conexión de los móviles) y 3 (partida y sonidos) hechos; falta el 4: una partida con varios móviles reales, que hasta ahora solo se ha simulado.**
+**En marcha: «Mecha corta», el juego de la bomba (ver su apartado). Bloques 1 (reglas), 2 (conexión de los móviles) y 3 (partida y sonidos) hechos; falta el 4: una partida con varios móviles reales, que hasta ahora solo se ha simulado. David la hará el fin de semana del 19 de diciembre de 2026.**
 
-**Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hechos: bloques 1 (suelo), 2 (decorado de Navidad), 3 (preguntas de Navidad), 4 (doce campanadas) y 5 (submenús). Faltan el repaso y el instalador 0.10.0, que no se genera hasta que David lo pida. La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hechos: bloques 1 (suelo), 2 (decorado de Navidad), 3 (preguntas de Navidad), 4 (doce campanadas) y 5 (submenús). El repaso está hecho. Falta el instalador 0.10.0, que no se genera hasta que David lo pida. La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra) y 100 de "navidad" (4 por letra: 2 fáciles y 2 más difíciles). Ninguna respuesta se repite entre las dos. Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -182,7 +182,7 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 
 ### Mecha corta
 
-- Nombre propio del juego de la bomba. Plan aprobado por David. De 2 a 8 jugadores, cada uno contesta desde su móvil.
+- Nombre propio del juego de la bomba. Plan aprobado por David. De 2 a 12 jugadores, cada uno contesta desde su móvil.
 - **Reglas** (`mecha.ts`): se puede contestar varias veces hasta que se acaba la mecha. Acertar pasa la bomba; si explota, se pierde una vida. La mecha se acorta un 8 % por vuelta, hasta la mitad. `acierto` lleva el jugador y el número de pregunta, para que no cuente lo que llega tarde. `perdonar` devuelve la última vida.
 - **Servidor** (`electron/moviles.js`): HTTP y avisos por `EventSource`, sin dependencias. Solo existe con la sala abierta, en el puerto 8765 (o hasta el 8769 si está ocupado). Se entra con un código de 4 cifras, que cambia en cada sala.
 - **Solo sirve los archivos de `movil.html`**, que saca de `compilado/manifest.json`. Los demás llevan las preguntas. Un test lo comprueba.
@@ -192,6 +192,7 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - **Partida:** `crearPartidaMecha` (`src/compartido/mecha.ts`) da lo que ve todo el mundo. La definición va aparte (`EnvioMecha`), y `electron/moviles.js` la manda solo a quien tiene la bomba. La respuesta sale al acabar cada pregunta. Al añadir un campo, también en `electron/minijuegos.js`.
 - No hay presentador: corrige el ordenador, y las dos ventanas ven lo mismo. Si corrige mal, «Era buena: devolver la vida» (Ctrl+Z).
 - Con la partida en marcha no entra nadie nuevo. Si alguien sale o se le quita, queda fuera. El orden se sortea en cada partida.
+- En la sala, «−» y «+» cambian cuántos caben (8 de salida), sin echar a nadie. Lo lleva el servidor (`plazas`). Con más de 8, las fichas del corro son más estrechas.
 - Las preguntas se piden por tandas, porque no se sabe cuántas harán falta, y se apuntan como vistas al salir cada una.
 - `MesaMecha.svelte` (jugadores en corro), `Bomba.svelte`, `Vidas.svelte`, `PartidaMovil.svelte` (lo que se ve en el móvil) y `mechas.ts` (sonidos).
 - No se guarda en Puntuaciones.
@@ -334,6 +335,21 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
 ### Camino de la V1.0
 
 Pedido por David. Cada fase se planifica por bloques y no se programa hasta que apruebe el plan.
+
+**Orden elegido por David el 16 de diciembre de 2026, con idea de tener la V1.0 en Nochebuena.** El detalle de cada cosa está en las fases de abajo. Lo marcado con (P) es propuesta de Claude y falta que David la apruebe:
+
+1. **Nombre nuevo de la app** y, si encaja, otra interfaz (P). Al renombrar, la carpeta `userData` debe seguir siendo la de siempre, o se pierden preguntas, puntuaciones y clave.
+2. **Equipos y perfiles**, con las transiciones entre pantallas como base (P: cada juego nuevo nace ya con su animación).
+3. **Juego del árbol de Navidad.** David quiere darle una vuelta a la puntuación y a los tipos de pregunta.
+4. **Pulsador**, también con el móvil como pulsador, aprovechando `electron/moviles.js`.
+5. **Juegos nuevos**, por decidir cuáles. (P: Verdad o bulo, Prohibido decirlo, y Antes o después.)
+6. **Noche de concurso:** se elige qué juegos entran. Falta decidir cómo puntúa cada uno y cómo se gana.
+7. **Rosco por relevos y comodines.**
+8. **Vestuario.**
+9. **Resto de la interfaz viva:** vista de sofá, música y repetición del rosco.
+10. **Instalador de la V1.0**, cuando esté todo.
+
+Fuera de la V1.0 porque David no los eligió: Sin palabras, Tanda de penaltis, Letra a letra y la IA en local.
 
 - **Fase 10 – Navidad y suelo** (prioridad: estrenarla en Nochebuena):
   1. **Suelo del escenario** (`.stage__floor`) (hecho):

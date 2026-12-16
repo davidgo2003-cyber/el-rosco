@@ -25,7 +25,7 @@
   const bomba = $derived(mano === null ? { x: 0, y: 0 } : sitioDe(mano));
 </script>
 
-<div class="mesa" data-fase={fase}>
+<div class="mesa" data-fase={fase} data-muchos={partida.jugadores.length > 8}>
   <div class="mesa__corro">
     {#each partida.jugadores as jugador, i (i)}
       {@const { x, y } = sitioDe(i)}

@@ -21,7 +21,7 @@
   import { TEMATICA_GENERAL } from "../datos/banco";
   import { esCorrecta } from "../datos/correccion";
   import type { Pregunta } from "../datos/pregunta";
-  import { mechaInicial, MIN_JUGADORES, reducirMecha } from "../motor/mecha";
+  import { MAX_JUGADORES, mechaInicial, MIN_JUGADORES, reducirMecha } from "../motor/mecha";
   import { crearMotorDe } from "../motor/motor";
   import { efectosDeMecha } from "./mechas";
   import MesaMecha from "./MesaMecha.svelte";
@@ -153,7 +153,7 @@
     if (enJuego) return { minijuego: "mecha", decorado, fase: fase as FaseMecha, sala: null, partida: enJuego };
     if (!sala?.abierta || !direccion) return null;
     const jugadores = sala.jugadores.map(({ nombre, conectado, saludos }) => ({ nombre, conectado, saludos }));
-    return { minijuego: "mecha", decorado, fase: "listo", sala: { direccion, codigo: sala.codigo, jugadores }, partida: null };
+    return { minijuego: "mecha", decorado, fase: "listo", sala: { direccion, codigo: sala.codigo, plazas: sala.plazas, jugadores }, partida: null };
   });
 
   // El motor avisa diez veces por segundo: solo se publica si cambia algo de lo que se ve
@@ -240,9 +240,30 @@
     <h1 class="inicio__titulo inicio__titulo--largo">Mecha corta</h1>
 
     {#if vista?.sala && sala}
-      <SalaMoviles sala={vista.sala} quitar={(sitio) => puente?.quitarJugador(sala!.jugadores[sitio]!.id)} />
+      <SalaMoviles
+        sala={vista.sala}
+        quitar={(sitio) => puente?.quitarJugador(sala!.jugadores[sitio]!.id)}
+      />
 
       <div class="sala__ajustes">
+        <div class="campo" role="group" aria-label="Número de jugadores">
+          <span class="campo__nombre">Jugadores</span>
+          <div class="sala__plazas">
+            <button
+              type="button"
+              aria-label="Un jugador menos"
+              disabled={sala.plazas <= Math.max(MIN_JUGADORES, sala.jugadores.length)}
+              onclick={() => puente?.cambiarPlazas(sala!.plazas - 1)}>−</button
+            >
+            <strong aria-live="polite">{sala.plazas}</strong>
+            <button
+              type="button"
+              aria-label="Un jugador más"
+              disabled={sala.plazas >= MAX_JUGADORES}
+              onclick={() => puente?.cambiarPlazas(sala!.plazas + 1)}>+</button
+            >
+          </div>
+        </div>
         <label class="campo">
           <span class="campo__nombre">Temática</span>
           <select class="campo__entrada" bind:value={elegidos.tematica}>
@@ -266,7 +287,7 @@
         <label class="campo">
           <span class="campo__nombre">Mecha</span>
           <select class="campo__entrada" bind:value={elegidos.segundos}>
-            {#each [10, 15, 20, 25, 30, 40] as n (n)}<option value={n}>{n} segundos</option>{/each}
+            {#each [10, 15, 20, 25, 30, 40] as n (n)}<option value={n}>{n} s</option>{/each}
           </select>
         </label>
       </div>
