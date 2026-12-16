@@ -101,3 +101,30 @@ export function sortearRosco(
     return elegida;
   });
 }
+
+/** A partir de aquí, leer una pregunta en voz alta se come el tiempo de un juego rápido. */
+const LARGA = 80;
+
+/**
+ * Elige unas cuantas preguntas cortas para un juego rápido, cada una de una letra distinta y en
+ * cualquier orden. Prefiere las que no han salido y, entre ellas, las que se leen antes.
+ */
+export function sortearRapidas(
+  grupos: readonly (readonly Pregunta[])[],
+  cuantas: number,
+  vistas: readonly string[] = [],
+  azar: () => number = Math.random
+): Pregunta[] {
+  const salidas = new Set(vistas);
+  return sortearRosco(grupos, vistas, azar)
+    .map((pregunta) => ({
+      pregunta,
+      orden: (salidas.has(pregunta.id) ? 2 : 0) + (pregunta.definicion.length > LARGA ? 1 : 0) + azar()
+    }))
+    .sort((a, b) => a.orden - b.orden)
+    .slice(0, cuantas)
+    .map(({ pregunta }) => pregunta)
+    .map((pregunta) => ({ pregunta, orden: azar() }))
+    .sort((a, b) => a.orden - b.orden)
+    .map(({ pregunta }) => pregunta);
+}

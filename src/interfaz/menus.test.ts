@@ -1,11 +1,19 @@
 import { expect, it } from "vitest";
 import { LETRAS } from "../datos/letras";
-import { girarHasta, moverConTecla, OPCIONES, PASO } from "./menus";
+import { girarHasta, moverConTecla, OPCIONES, opcionesDe, PASO } from "./menus";
 
 it.each(Object.entries(OPCIONES))("las opciones de %s usan letras distintas que existen en el rosco", (_n, opciones) => {
   const letras = opciones.map((o) => o.letra);
   expect(new Set(letras).size).toBe(letras.length);
   expect(letras.every((l) => LETRAS.includes(l))).toBe(true);
+});
+
+it("Navidad solo está en el menú principal y en su temporada, con una letra libre", () => {
+  expect(opcionesDe("menu", false)).toBe(OPCIONES.menu);
+  const letras = opcionesDe("menu", true).map((o) => o.letra);
+  expect(letras).toContain("N");
+  expect(new Set(letras).size).toBe(OPCIONES.menu.length + 1);
+  expect(opcionesDe("modos", true)).toBe(OPCIONES.modos);
 });
 
 it("gira por el camino más corto y deja la letra en su sitio", () => {

@@ -1,3 +1,3 @@
-import type { VistaPublica } from "../src/compartido/vista";
+import type { VistaPantalla } from "../src/compartido/minijuegos";
 
-export function limpiarVista(dato: unknown): VistaPublica | null;
+export function limpiarVista(dato: unknown): VistaPantalla | null;

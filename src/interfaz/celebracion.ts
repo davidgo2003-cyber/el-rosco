@@ -1,4 +1,5 @@
-import type { VistaPublica } from "../compartido/vista";
+import { esMinijuego, type VistaPantalla } from "../compartido/minijuegos";
+import { CAMPANADAS, contarUvas } from "../motor/campanadas";
 import { contarLetras } from "../motor/partida";
 
 const PIEZAS_PLENO = 420;
@@ -6,8 +7,12 @@ const PIEZAS_RECORD = 180;
 
 /** Papeles de confeti al completar el rosco: más cuantos más aciertos, y muchos más con el pleno.
  * Un récord o ganar un duelo se celebran siempre, aunque se acabe el tiempo. */
-export function confetiPara(vista: VistaPublica): number {
+export function confetiPara(vista: VistaPantalla): number {
   if (vista.fase !== "fin") return 0;
+  if (esMinijuego(vista)) {
+    const uvas = contarUvas(vista.uvas);
+    return uvas === CAMPANADAS ? PIEZAS_PLENO : uvas * 12;
+  }
   if (vista.duelo) return vista.duelo.ganador === "empate" ? 0 : PIEZAS_RECORD;
   if (vista.motivoFin !== "completado") return vista.record ? PIEZAS_RECORD : 0;
   const { acierto } = contarLetras(vista.rosco);

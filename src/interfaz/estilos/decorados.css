@@ -355,7 +355,6 @@
   --decorado-rayo: #ffe9c6;
   --campo-cielo: #152750;
   --campo-suelo: #070f26;
-  --abeto: #0c1938;
 }
 
 /* Unas pocas estrellas en lugar de los rayos */
@@ -377,18 +376,6 @@
   opacity: 0.6;
 }
 
-/* Abetos a contraluz detrás de la loma nevada */
-[data-decorado="navidad"] .stage__floor::before {
-  content: "";
-  position: absolute;
-  inset: -13vh 0 0;
-  background:
-    conic-gradient(from 162deg at 50% 0, var(--abeto) 0 36deg, transparent 0) 2vh 5vh / 15vh 24vh repeat-x,
-    conic-gradient(from 165deg at 50% 0, var(--abeto) 0 30deg, transparent 0) 0 0 / 23vh 30vh repeat-x;
-  /* Solo a los lados: en el centro está el rosco */
-  mask-image: linear-gradient(90deg, #000 12%, transparent 34% 66%, #000 88%);
-}
-
 [data-decorado="navidad"] .stage__horizonte {
   display: none;
 }
@@ -397,6 +384,219 @@
   inset: 0 -25vw -50vh;
   border-radius: 50%;
   background: linear-gradient(#c3d0ea, #7f93bf 12%, #3a4e80 32%, #18264e 56%);
+}
+
+/* Paisaje nevado: en los menús se ve entero; durante la partida queda detrás, más apagado */
+.paisaje {
+  position: absolute;
+  inset: 0;
+  /* En su propia capa: la nieve se mueve encima y no hay que volver a dibujarlo */
+  will-change: opacity;
+  transition: opacity 0.8s ease;
+}
+
+.paisaje[data-tenue="true"] {
+  opacity: 0.5;
+}
+
+.paisaje[data-tenue="true"] .paisaje__estrella {
+  opacity: 0;
+}
+
+.paisaje[data-tenue="true"] .paisaje__luna {
+  opacity: 0.5;
+}
+
+[data-escena="futbol"] .paisaje {
+  opacity: 0;
+}
+
+.paisaje__dibujo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.paisaje__luz {
+  stop-color: #ffe2b0;
+}
+
+.paisaje__luna {
+  fill: #f3dcb0;
+}
+
+.paisaje__estrella {
+  fill: #fff3d6;
+  filter: drop-shadow(0 0 10px #ffd27a);
+}
+
+.paisaje__monte {
+  fill: #1a2c5a;
+}
+
+.paisaje__cumbre {
+  fill: #8296c4;
+}
+
+.paisaje__loma {
+  fill: #2a3f74;
+}
+
+.paisaje__suelo-alto {
+  stop-color: #a9b9dc;
+}
+
+.paisaje__suelo-bajo {
+  stop-color: #4b5f94;
+}
+
+.paisaje__rama {
+  fill: #15305a;
+}
+
+.paisaje__copo {
+  fill: #cfdaf0;
+}
+
+.paisaje__tronco {
+  fill: #2c1f2c;
+}
+
+.paisaje__abeto--lejos .paisaje__rama {
+  fill: #1b3465;
+}
+
+.paisaje__abeto--lejos .paisaje__copo {
+  fill: #8497c5;
+}
+
+.paisaje__rey {
+  fill: #101a3a;
+}
+
+.paisaje__cola {
+  fill: none;
+  stroke: #101a3a;
+  stroke-width: 3;
+}
+
+.paisaje__rey .paisaje__oro {
+  fill: #c98a1e;
+}
+
+.paisaje__pared {
+  fill: #3a2436;
+}
+
+.paisaje__tejado {
+  fill: #dbe4f5;
+}
+
+.paisaje__ventana {
+  fill: #ffc766;
+  filter: drop-shadow(0 0 8px #ffb347);
+}
+
+.paisaje__humo {
+  fill: none;
+  stroke: rgb(207 218 240 / 0.35);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+/* Papá Noel cruza el cielo de vez en cuando */
+.paisaje__vuelo {
+  position: absolute;
+  left: 0;
+  top: 5vh;
+  width: max(15rem, 19vw);
+  translate: -110% 0;
+  animation: vuelo 34s linear 3s infinite;
+}
+
+@keyframes vuelo {
+  0% {
+    translate: -110% 9vh;
+    rotate: -5deg;
+  }
+  25% {
+    translate: 50vw 0;
+    rotate: 0deg;
+  }
+  50%,
+  100% {
+    translate: 103vw 7vh;
+    rotate: 5deg;
+  }
+}
+
+.paisaje__trineo {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.paisaje__reno {
+  fill: #b58a63;
+}
+
+.paisaje__pata,
+.paisaje__cuerno,
+.paisaje__rienda,
+.paisaje__patin {
+  fill: none;
+  stroke: #b58a63;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.paisaje__cuerno {
+  stroke: #e3c9a4;
+  stroke-width: 2.5;
+}
+
+.paisaje__rienda {
+  stroke: #e9b44c;
+  stroke-width: 2;
+}
+
+.paisaje__patin {
+  stroke: #e9b44c;
+}
+
+.paisaje__saco {
+  fill: #8a6a4c;
+}
+
+.paisaje__traje {
+  fill: #a8324f;
+}
+
+.paisaje__caja {
+  fill: #7a2440;
+  stroke: #e9b44c;
+  stroke-width: 3;
+}
+
+.paisaje__cara {
+  fill: #f2c9a8;
+}
+
+.paisaje__barba {
+  fill: #fff8ec;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paisaje {
+    transition: none;
+  }
+
+  /* Quieto en el cielo, sin cruzarlo */
+  .paisaje__vuelo {
+    translate: 68vw 4vh;
+    animation: none;
+  }
 }
 
 .nieve {

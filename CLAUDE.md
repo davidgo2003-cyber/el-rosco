@@ -33,7 +33,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hechos: bloques 1 (suelo), 2 (decorado de Navidad) y 3 (preguntas de Navidad). La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hechos: bloques 1 (suelo), 2 (decorado de Navidad), 3 (preguntas de Navidad) y 4 (doce campanadas). Falta el 5, amigo invisible. La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra) y 100 de "navidad" (4 por letra: 2 fáciles y 2 más difíciles). Ninguna respuesta se repite entre las dos. Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -57,10 +57,11 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 - `electron/almacen.js`: lee y guarda cualquier archivo de datos del usuario, con copia y reintentos. `electron/preguntas.js`, `electron/futbolistas.js` y `electron/puntuaciones.js`: revisan lo que entra y sale de cada uno. `electron/dialogos.js`: importar y exportar.
 - `electron/ia.js`: clave cifrada y petición a la API de Claude.
 - `electron/vista.js`: revisa lo que se manda al concursante y copia solo los campos conocidos.
+- `electron/minijuegos.js`: lo mismo que `vista.js`, para la vista de cada minijuego.
 - `electron/preload-*.js`: API mínima de cada ventana (`window.presentador` y `window.concursante`).
 - `electron/protocolo.js`: sirve `compilado/` en `app://rosco/` y rechaza rutas de fuera de esa carpeta.
-- `src/compartido/`: `vista.ts` (lo que puede ver el concursante), `sucesos.ts` (compara dos vistas y dice qué ha pasado) y `puente.ts` (tipos de la API de los preload).
-- `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
+- `src/compartido/`: `vista.ts` (lo que puede ver el concursante), `minijuegos.ts` (lo que puede ver en los minijuegos), `sucesos.ts` (compara dos vistas y dice qué ha pasado) y `puente.ts` (tipos de la API de los preload).
+- `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `campanadas.ts` (reglas de las doce campanadas), `motor.ts` (`crearMotorDe`: guarda el estado de cualquier juego y avisa a los suscriptores).
 - `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `puntuaciones.ts` (récords y clasificación), `estadisticas.ts` (estadísticas de un jugador), `formaciones.ts` (puestos, formaciones y sitio en el campo; sin respuestas), `futbol.ts` (futbolistas y sorteo del once), `futbolistas.json`, `plantilla.ts` (futbolistas propios por tema), `generacion.ts` y `generacionFutbol.ts` (revisan lo que escribe la IA y repiten lo que falla) y `preguntas/*.json`.
 - `src/index.html` y `src/concursante.html`: las dos páginas. La del concursante no debe importar el banco ni la sesión.
 - `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `archivo.ts` (datos guardados en un archivo: carga, cola y avisos), `marcador.ts` (apunta las partidas), `Puntuaciones.svelte`, `Estadisticas.svelte` y `MapaAciertos.svelte`, `Campo.svelte` y `perspectiva.ts` (campo de fútbol), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `RevisarFutbolistas.svelte`, `vestuario.ts` (futbolistas propios guardados), `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` (`decorados.css` lleva todos los colores) y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
@@ -162,10 +163,25 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Los errores viajan como códigos (`ErrorIA`) y los textos están en `CrearConIA.svelte`. Las clases de error con código propio no están en el `require` del SDK: usar `error.errorCode`.
 - Para probar sin gastar: `ANTHROPIC_BASE_URL` apuntando a un servidor local. Instalada, la app ignora esa variable.
 
+### Minijuegos
+
+- Cada uno lleva su motor (`reducirX` con `crearMotorDe`) y su componente, que publica una `VistaMinijuego`. Mientras hay una, sustituye a la del rosco en las dos ventanas. `conectarReloj` sirve para todos.
+- Para añadir uno: su vista en `minijuegos.ts` (con su nombre en `minijuego`), su revisión en `electron/minijuegos.js` y su sitio en `Concursante.svelte`, que no debe importar preguntas.
+- Las preguntas salen de `Sesion.sortearRapidas`: una por letra, primero las que no han salido y las cortas. Comparte la memoria con el rosco.
+
+### Doce campanadas
+
+- `Campanadas.svelte` (presentador), `Esfera.svelte` y `FinalUvas.svelte` (las dos ventanas), `uvas.ts` (sonidos). De 5 a 20 s por pregunta, 10 por defecto.
+- Al resolver una pregunta suena su campanada y se ve ya la siguiente, pero su tiempo no corre hasta 2,5 s después (4 s en la primera, con los cuartos). Mientras tanto no se puede marcar.
+- Ctrl+Z corrige solo la última uva y no toca el tiempo.
+- La uva pendiente es del color de las letras, no verde: el verde es acierto. No se guarda en Puntuaciones.
+- La opción «Navidad» (N) del menú sale en temporada o con el decorado puesto (`opcionesDe`). Ahora lleva directa a las campanadas; con el amigo invisible será un nivel con dos opciones.
+
 ### Entrada y menús
 
 - `Aplicacion.svelte` guarda en `seccion` qué pantalla se ve: entrada → menú → modos (del rosco o del fútbol) → preparar la partida (`Inicio.svelte`), Preguntas, Crear con IA o Ajustes.
 - Menú principal: primer plano del rosco y lista. Elección de modo: el rosco entero. Es el mismo `Menu.svelte` con la cámara en otro sitio.
+- **No sobrecargar el menú** (pedido por David): los juegos nuevos van en submenús, no como una opción más del principal.
 - Para añadir un juego: una opción en `menus.ts` con una letra libre. No poner opciones que todavía no hagan nada.
 - Con un clic basta: si la opción no era la elegida, primero gira y después entra. También flechas, rueda, la letra de la opción e Intro. Puntuaciones usa la U, porque la P es de Preguntas.
 - Esc vuelve atrás y solo lo atiende `Aplicacion.svelte`. En pantalla completa, el proceso principal lo usa para salir de ella y no llega a la página.
@@ -199,6 +215,8 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 
 ### Decorado de Navidad
 
+- `Paisaje.svelte` (SVG dentro del escenario): abetos nevados, cabaña, los Reyes a contraluz y Papá Noel, que cruza el cielo. Pedido por David. Durante la partida queda al 50 %, sin trineo ni estrella; en el fútbol no sale.
+- El centro y la zona de la lista del menú van sin dibujos claros detrás, para que se lea el texto.
 - `Nieve.svelte` (lienzo, dentro del escenario) y `Guirnalda.svelte` (dentro de `.rosco__plano`, solo en el rosco). Las dos ventanas las ponen según `vista.decorado`.
 - La nevada fuerte sale cuando hay confeti (`confetiPara`) y dura unos segundos, para que se pueda leer el repaso.
 - La guirnalda brilla menos que la letra en juego y corre en los últimos 10 s. El burdeos solo va en fondos oscuros y en el confeti, para que no parezca el rojo de fallo.
@@ -304,7 +322,7 @@ Pedido por David. Cada fase se planifica por bloques y no se programa hasta que 
      - Respetar los cinco decorados y `prefers-reduced-motion`.
   2. **Decorado `navidad`** (hecho)**:** nieve suave (más al completar el rosco), guirnalda de luces cálidas alrededor del rosco que se acelera en los últimos 10 s, y paleta azul noche, dorado, blanco y burdeos. Nada de rojo ni verde vivos en la decoración. Cascabeles y campanas por código. Opcional: proponer activarlo al abrir la app entre el 1 de diciembre y el 6 de enero.
   3. **Temática «Navidad»** (hecha, sin fútbol) en el banco local: preguntas originales sobre tradiciones, comida, invierno y cultura navideña, con al menos 2 por letra y nivel. Un tema navideño de fútbol, solo si cada dato se contrasta con una fuente.
-  4. **Doce campanadas:** 12 preguntas rápidas, una por campanada, con cuenta atrás que suena a reloj; cada acierto es una uva. Funciona con presentador.
+  4. **Doce campanadas** (hecho)**:** 12 preguntas rápidas, una por campanada, con cuenta atrás que suena a reloj; cada acierto es una uva. Funciona con presentador.
   5. **Amigo invisible:** sorteo con exclusiones; cada persona ve su asignación en la pantalla del presentador y la oculta antes de pasar al siguiente. Nada sale en la pantalla del concursante.
 - **Fase 11 – Equipos y minijuegos:**
   - Perfiles y equipos con color y avatar.
@@ -327,6 +345,13 @@ Pedido por David. Cada fase se planifica por bloques y no se programa hasta que 
   - Gemini gratis queda descartado por sus condiciones en Europa y con menores.
 - **Puerta de la V1.0:** tests y tipos en verde, instalador generado, y probada con dos monitores reales y en una partida en familia.
 - **Después:** fase de pulido 1.0.x y V2.0: móviles como pulsadores (no como panel del presentador, que sigue aparcado), Letra en juego, Prohibido decirlo, Verdad o bulo, Trayectoria, y Antes o después.
+
+### Juegos nuevos pedidos por David
+
+Faltan las reglas definitivas y su sitio en la hoja de ruta. No programar hasta que apruebe el plan.
+
+- **La bomba** (nombre propio por decidir): se eligen temática, dificultad, número de jugadores, vidas de cada uno y tiempo para contestar. Se responde por turnos; quien falla o agota el tiempo pierde una vida, y gana el último que quede. **Cada jugador contesta desde su móvil.** Esto adelanta los móviles de la V2.0; el móvil como panel del presentador sigue aparcado.
+- **Juego del árbol de Navidad:** idea de David todavía sin desarrollar.
 
 ### Ideas por decidir
 

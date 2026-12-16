@@ -1,6 +1,8 @@
 // Revisa lo que el presentador manda a la pantalla del concursante.
 // Copia solo los campos conocidos: cualquier otro dato (una definición o una
 // respuesta en plena partida, por ejemplo) se queda aquí.
+const { limpiarMinijuego } = require("./minijuegos");
+
 const FASES = ["configuracion", "listo", "jugando", "pausa", "fin"];
 const ESTADOS = ["pendiente", "acierto", "fallo"];
 const TIPOS = ["empieza", "contiene"];
@@ -57,6 +59,9 @@ const copiarLado = ({ nombre, segundos, rosco, actual, repaso }, fase) => ({
 
 /** Devuelve una copia limpia de la vista, o null si no es válida. */
 function limpiarVista(dato) {
+  if (dato !== null && typeof dato === "object" && "minijuego" in dato) {
+    return esUnoDe(dato.decorado, DECORADOS) ? limpiarMinijuego(dato, dato.decorado) : null;
+  }
   if (!esLado(dato)) return null;
   const { fase, motivoFin, tematica, camara, decorado, formacion } = dato;
   const { tipoPista, jugadas, ultimaJugada, record, duelo } = dato;

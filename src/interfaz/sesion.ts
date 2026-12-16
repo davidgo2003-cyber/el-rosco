@@ -1,5 +1,5 @@
 import { derived, get, readable, readonly, writable, type Readable } from "svelte/store";
-import { gruposPara, listarTematicas, sortearRosco, TEMATICA_GENERAL, type Filtro } from "../datos/banco";
+import { gruposPara, listarTematicas, sortearRapidas, sortearRosco, TEMATICA_GENERAL, type Filtro } from "../datos/banco";
 import { esCorrecta } from "../datos/correccion";
 import type { Casilla, Formacion } from "../datos/formaciones";
 import { sortearOnce } from "../datos/futbol";
@@ -65,6 +65,10 @@ export interface Sesion {
    * Devuelve null si no se estaba jugando o si el tiempo ya se había acabado.
    */
   responder(texto: string): Resultado | null;
+  /** Preguntas cortas para un minijuego, cada una de una letra. No toca la partida. */
+  sortearRapidas(cuantas: number, filtro: Filtro): Pregunta[];
+  /** Recuerda que estas preguntas ya han salido. */
+  apuntarVistas(ids: readonly string[]): void;
 }
 
 /** Recuerdo de las preguntas que ya han salido, aunque se cierre la app. */
@@ -110,15 +114,18 @@ export function crearSesion(
   let empieza: Turno = 0;
   let vistas = memoria.leer();
 
+  function apuntarVistas(ids: readonly string[]) {
+    const nuevas = new Set(ids);
+    vistas = [...vistas.filter((id) => !nuevas.has(id)), ...ids];
+    memoria.guardar(vistas);
+  }
+
   // Cuentan como vistas al empezar, no al prepararlas: si se vuelve atrás no se gastan
   let sinApuntar = false;
   motor.suscribir(({ fase }) => {
     if (fase !== "jugando" || !sinApuntar) return;
     sinApuntar = false;
-    const ids = get(roscos).flat().map((pregunta) => pregunta.id);
-    const nuevas = new Set(ids);
-    vistas = [...vistas.filter((id) => !nuevas.has(id)), ...ids];
-    memoria.guardar(vistas);
+    apuntarVistas(get(roscos).flat().map((pregunta) => pregunta.id));
   });
 
   return {
@@ -127,6 +134,8 @@ export function crearSesion(
     ajustes: readonly(ajustes),
     preguntas,
     preguntasRival,
+    apuntarVistas,
+    sortearRapidas: (cuantas, filtro) => sortearRapidas([...gruposPara(get(banco), filtro), reserva], cuantas, vistas),
 
     prepararPartida(nuevos) {
       const { fase } = motor.obtenerEstado();

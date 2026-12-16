@@ -6,6 +6,7 @@ export type Nivel = "menu" | "modos" | "futbol";
 export type Destino =
   | "modos"
   | "futbol"
+  | "campanadas"
   | "puntuaciones" | "preguntas" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
 
 export interface Opcion {
@@ -16,6 +17,15 @@ export interface Opcion {
   color: string;
   va: Destino;
 }
+
+/** Solo se ve en Navidad, o con su decorado puesto. */
+const NAVIDAD: Opcion = {
+  letra: "N",
+  nombre: "Navidad",
+  detalle: "Doce campanadas: cada acierto, una uva",
+  color: "#dfe9ff",
+  va: "campanadas"
+};
 
 /** Para añadir un juego basta con una opción más, con una letra libre. */
 export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
@@ -38,6 +48,12 @@ export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
     { letra: "V", nombre: "1 contra 1", detalle: "Once y reloj para cada uno", color: "#ff9f5a", va: { juego: "futbol", modo: "duelo" } }
   ]
 };
+
+/** Las opciones de un nivel. La de Navidad va detrás de los demás juegos. */
+export function opcionesDe(nivel: Nivel, esNavidad: boolean): readonly Opcion[] {
+  const opciones = OPCIONES[nivel];
+  return nivel === "menu" && esNavidad ? opciones.toSpliced(2, 0, NAVIDAD) : opciones;
+}
 
 export const PASO = 360 / LETRAS.length;
 

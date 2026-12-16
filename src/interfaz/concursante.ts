@@ -5,6 +5,7 @@ import "./estilos/fuentes.css";
 import "./estilos/decorados.css";
 import "./estilos/estilos.css";
 import "./estilos/futbol.css";
+import "./estilos/campanadas.css";
 
 const destino = document.getElementById("app");
 if (!destino) throw new Error("Falta el elemento #app");

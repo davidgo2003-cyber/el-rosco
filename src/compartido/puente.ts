@@ -4,7 +4,7 @@ import type { PeticionFutbolIA } from "../datos/generacionFutbol";
 import type { FutbolistaPropio } from "../datos/plantilla";
 import type { Pregunta } from "../datos/pregunta";
 import type { Puntuacion } from "../datos/puntuaciones";
-import type { VistaPublica } from "./vista";
+import type { VistaPantalla } from "./minijuegos";
 
 /** Contenido de un archivo de datos del usuario. */
 export interface Lectura<T> {
@@ -22,7 +22,7 @@ export interface EstadoPantalla {
 
 /** API que ofrece electron/preload-presentador.js. */
 export interface PuentePresentador {
-  publicar(vista: VistaPublica): void;
+  publicar(vista: VistaPantalla): void;
   abrirPantalla(): void;
   cerrarPantalla(): void;
   alCambiarPantalla(avisar: (estado: EstadoPantalla) => void): void;
@@ -50,7 +50,7 @@ export interface PuentePresentador {
 
 /** API que ofrece electron/preload-concursante.js: solo recibe. */
 export interface PuenteConcursante {
-  alRecibirVista(avisar: (vista: VistaPublica) => void): void;
+  alRecibirVista(avisar: (vista: VistaPantalla) => void): void;
 }
 
 declare global {

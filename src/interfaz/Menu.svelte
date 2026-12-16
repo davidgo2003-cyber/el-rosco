@@ -1,32 +1,42 @@
 <script lang="ts">
   import { onDestroy, tick } from "svelte";
-  import { LETRAS } from "../datos/letras";
-  import { girarHasta, moverConTecla, OPCIONES, PASO, type Destino, type Nivel } from "./menus";
+  import { LETRAS, type Letra } from "../datos/letras";
+  import { girarHasta, moverConTecla, OPCIONES, opcionesDe, PASO, type Destino, type Nivel } from "./menus";
   import { movimientoReducido } from "./movimiento";
   import type { Efecto } from "./sonidos";
 
   interface Props {
     /** "entrada" lo deja fuera de plano, a la izquierda; "oculto" lo funde. */
     estado: Nivel | "entrada" | "oculto";
+    /** Si se ofrecen los juegos de Navidad. */
+    esNavidad: boolean;
     elegir: (destino: Destino) => void;
     sonar: (efecto: Efecto) => void;
   }
-  const { estado, elegir, sonar }: Props = $props();
+  const { estado, esNavidad, elegir, sonar }: Props = $props();
 
   const ESPERA = 850;
 
   const activo = $derived(estado !== "entrada" && estado !== "oculto");
   // Al ocultarse conserva el último nivel, para fundirse sin dar un salto
   let nivel = $state<Nivel>("menu");
-  const elegidas = $state<Record<Nivel, number>>({ menu: 0, modos: 0, futbol: 0 });
+  // Se guarda la letra, porque el menú puede ganar o perder una opción
+  const letras = $state<Record<Nivel, Letra>>({
+    menu: OPCIONES.menu[0]!.letra,
+    modos: OPCIONES.modos[0]!.letra,
+    futbol: OPCIONES.futbol[0]!.letra
+  });
   let giro = $state(0);
 
   $effect.pre(() => {
     if (estado !== "entrada" && estado !== "oculto") nivel = estado;
   });
 
-  const opciones = $derived(OPCIONES[nivel]);
-  const opcion = $derived(opciones[elegidas[nivel]]!);
+  // La lista sigue ahí, oculta, en los demás niveles
+  const enMenu = $derived(opcionesDe("menu", esNavidad));
+  const opciones = $derived(opcionesDe(nivel, esNavidad));
+  const elegida = $derived(Math.max(0, opciones.findIndex((o) => o.letra === letras[nivel])));
+  const opcion = $derived(opciones[elegida]!);
   const deLetra = $derived(new Map(opciones.map((o, i) => [o.letra, i])));
 
   $effect.pre(() => {
@@ -37,7 +47,7 @@
   let lista: HTMLElement;
   let rosco: HTMLElement;
   $effect(() => {
-    void elegidas[nivel];
+    void elegida;
     if (!activo) return;
     const caja = nivel === "menu" ? lista : rosco;
     void tick().then(() => caja.querySelector<HTMLElement>("button[tabindex='0']")?.focus());
@@ -56,8 +66,8 @@
   });
 
   function mover(n: number) {
-    if (!activo || espera || n === elegidas[nivel]) return;
-    elegidas[nivel] = n;
+    if (!activo || espera || n === elegida || !opciones[n]) return;
+    letras[nivel] = opciones[n].letra;
     sonar({ tipo: "mover" });
   }
 
@@ -68,14 +78,14 @@
 
   /** Con un clic basta: si no era la elegida, primero la trae al frente. */
   function pulsar(n: number) {
-    const elegida = opciones[n];
-    if (!activo || espera || !elegida) return;
-    if (n === elegidas[nivel]) return entrar(elegida.va);
+    const pulsada = opciones[n];
+    if (!activo || espera || !pulsada) return;
+    if (n === elegida) return entrar(pulsada.va);
     mover(n);
     espera = setTimeout(
       () => {
         espera = undefined;
-        entrar(elegida.va);
+        entrar(pulsada.va);
       },
       movimientoReducido() ? 0 : ESPERA
     );
@@ -86,12 +96,12 @@
     // Mantener Intro pulsado no debe atravesar varios menús
     if (evento.repeat && (evento.key === "Enter" || evento.key === " ")) return evento.preventDefault();
 
-    const destino = moverConTecla(evento.key, elegidas[nivel], opciones.length);
+    const destino = moverConTecla(evento.key, elegida, opciones.length);
     if (destino !== null) {
       evento.preventDefault();
       return mover(destino);
     }
-    if (evento.key === "Enter" && evento.target === document.body) return pulsar(elegidas[nivel]);
+    if (evento.key === "Enter" && evento.target === document.body) return pulsar(elegida);
     const n = opciones.findIndex((o) => o.letra === evento.key.toUpperCase());
     if (n >= 0) {
       // Si la tecla abre un formulario, la letra no debe acabar escrita en él
@@ -104,7 +114,7 @@
   function alGirarRueda(evento: WheelEvent) {
     if (!activo || Math.abs(evento.deltaY) < 8 || evento.timeStamp - ultimaRueda < 220) return;
     ultimaRueda = evento.timeStamp;
-    mover((elegidas[nivel] + Math.sign(evento.deltaY) + opciones.length) % opciones.length);
+    mover((elegida + Math.sign(evento.deltaY) + opciones.length) % opciones.length);
   }
 
   // La cámara sigue un poco al ratón
@@ -165,13 +175,13 @@
   </div>
 
   <ul class="menu__lista" bind:this={lista} inert={nivel !== "menu"}>
-    {#each OPCIONES.menu as entrada, i (entrada.letra)}
+    {#each enMenu as entrada, i (entrada.letra)}
       <li style:--n={i}>
         <button
           class="menu__entrada"
           type="button"
-          data-actual={i === elegidas.menu}
-          tabindex={i === elegidas.menu ? 0 : -1}
+          data-actual={entrada.letra === letras.menu}
+          tabindex={entrada.letra === letras.menu ? 0 : -1}
           onclick={() => pulsar(i)}
         >
           {entrada.nombre}

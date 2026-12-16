@@ -1,14 +1,16 @@
 <script lang="ts">
-  import type { VistaPublica } from "../compartido/vista";
+  import { esMinijuego, type VistaPantalla } from "../compartido/minijuegos";
   import Campo from "./Campo.svelte";
   import { confetiPara } from "./celebracion";
   import Confeti from "./Confeti.svelte";
+  import Esfera from "./Esfera.svelte";
+  import FinalUvas from "./FinalUvas.svelte";
   import Escenario from "./Escenario.svelte";
   import Repaso from "./Repaso.svelte";
   import Rosco from "./Rosco.svelte";
   import TableroDuelo from "./TableroDuelo.svelte";
 
-  let vista = $state.raw<VistaPublica | null>(null);
+  let vista = $state.raw<VistaPantalla | null>(null);
   window.concursante?.alRecibirVista((nueva) => (vista = nueva));
 
   $effect(() => {
@@ -18,11 +20,16 @@
 
 <Escenario {vista} />
 
-<main class="game game--concursante" class:game--duelo={vista?.duelo}>
+<main class="game game--concursante" class:game--duelo={vista && !esMinijuego(vista) && vista.duelo}>
   {#if vista === null || vista.fase === "configuracion"}
     <div class="espera">
       <h1 class="inicio__titulo">El Rosco</h1>
       <p class="espera__texto">Enseguida empezamos…</p>
+    </div>
+  {:else if esMinijuego(vista)}
+    <div class="campanadas" data-final={vista.fase === "fin"}>
+      <Esfera {vista} enGrande />
+      {#if vista.fase === "fin"}<FinalUvas {vista} compacto />{/if}
     </div>
   {:else if vista.duelo}
     <TableroDuelo {vista} enGrande />

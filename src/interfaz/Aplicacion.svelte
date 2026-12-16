@@ -3,9 +3,11 @@
   import { readable } from "svelte/store";
   import type { EstadoPantalla } from "../compartido/puente";
   import { detectarSucesos } from "../compartido/sucesos";
+  import type { VistaMinijuego } from "../compartido/minijuegos";
   import { crearVista, type VistaPublica } from "../compartido/vista";
   import AjustesJuego from "./Ajustes.svelte";
   import AvisoNavidad from "./AvisoNavidad.svelte";
+  import Campanadas from "./Campanadas.svelte";
   import Campo from "./Campo.svelte";
   import BotonSonido from "./BotonSonido.svelte";
   import Confeti from "./Confeti.svelte";
@@ -59,7 +61,7 @@
   let viendoEntrada = $state(preferencias.leerEntrada() && !movimientoReducido());
   $effect(() => preferencias.guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | "menu" | "modos" | "futbol" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes";
+  type Nombre = "entrada" | "menu" | "modos" | "futbol" | "campanadas" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
   let seccion = $state.raw<{ nombre: Nombre; tematica?: string; jugador?: string; desde?: Nombre }>({
@@ -89,10 +91,14 @@
   const ANTERIOR = $derived<Partial<Record<Nombre, Nombre>>>({
     modos: "menu",
     futbol: "menu",
+    campanadas: "menu",
     inicio: juego === "futbol" ? "futbol" : "modos",
     ajustes: "menu"
   });
-  const anterior = $derived($partida.fase === "configuracion" ? ANTERIOR[seccion.nombre] : undefined);
+  // Lo que enseña un minijuego mientras se juega. Cada uno lleva su propio motor.
+  let minijuego = $state.raw<VistaMinijuego | null>(null);
+
+  const anterior = $derived($partida.fase === "configuracion" && !minijuego ? ANTERIOR[seccion.nombre] : undefined);
 
   function alPulsarTecla(evento: KeyboardEvent) {
     if (evento.key !== "Escape") return;
@@ -144,7 +150,9 @@
     return crearVista($partida, $preguntas, nombres[turno], ambiente, false, rival);
   });
   const enTexto = $derived(JSON.stringify(vista));
-  $effect(() => window.presentador?.publicar(JSON.parse(enTexto)));
+  const enPantalla = $derived(minijuego ?? vista);
+  const paraPublicar = $derived(JSON.stringify(enPantalla));
+  $effect(() => window.presentador?.publicar(JSON.parse(paraPublicar)));
 
   // Solo suena esta ventana: con dos pantallas se oiría doble
   const sonidos = crearSonidos();
@@ -185,11 +193,11 @@
 
 <svelte:window onkeydown={alPulsarTecla} />
 
-<Escenario {vista} />
+<Escenario vista={enPantalla} />
 
 <main class="game" class:game--individual={individual} class:game--duelo={$partida.duelo}>
   {#if $partida.fase === "configuracion"}
-    <Menu estado={estadoMenu} {elegir} sonar={sonidos.tocar} />
+    <Menu estado={estadoMenu} esNavidad={temporada !== null || decorado === "navidad"} {elegir} sonar={sonidos.tocar} />
     {#if seccion.nombre === "puntuaciones"}
       <Puntuaciones
         {marcador}
@@ -221,6 +229,17 @@
         {verEntrada}
         bind:camara
         bind:decorado
+      />
+    {:else if seccion.nombre === "campanadas"}
+      <Campanadas
+        {sesion}
+        tematicas={$tematicas}
+        {decorado}
+        sonar={sonidos.tocar}
+        publicar={(nueva) => (minijuego = nueva)}
+        {pantalla}
+        {alternarPantalla}
+        {alternarSilencio}
       />
     {:else if seccion.nombre === "inicio"}
       <Inicio
@@ -293,9 +312,9 @@
 <BotonSonido
   {silencio}
   alternar={alternarSilencio}
-  tecla={!individual && $partida.fase !== "configuracion" ? "M" : undefined}
+  tecla={minijuego || (!individual && $partida.fase !== "configuracion") ? "M" : undefined}
 />
 
-{#if confetiPara(vista) > 0}
-  <Confeti piezas={confetiPara(vista)} {decorado} />
+{#if confetiPara(enPantalla) > 0}
+  <Confeti piezas={confetiPara(enPantalla)} {decorado} />
 {/if}

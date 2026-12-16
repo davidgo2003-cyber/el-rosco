@@ -2,8 +2,17 @@
 import type { Suceso } from "../compartido/sucesos";
 import type { Decorado } from "../compartido/vista";
 
-/** Sonidos de los menús, que no vienen de una jugada. */
-export type Efecto = { tipo: "ficha"; indice: number } | { tipo: "ola" } | { tipo: "mover" } | { tipo: "entrar" };
+/** Sonidos de los menús y de los minijuegos, que no vienen de una jugada del rosco. */
+export type Efecto =
+  | { tipo: "ficha"; indice: number }
+  | { tipo: "ola" }
+  | { tipo: "mover" }
+  | { tipo: "entrar" }
+  // Doce campanadas
+  | { tipo: "cuartos" }
+  | { tipo: "campanada" }
+  | { tipo: "tictac"; segundos: number }
+  | { tipo: "final"; pleno: boolean };
 
 interface Nota {
   /** Frecuencia en hercios; con dos valores, se desliza de uno a otro. */
@@ -60,6 +69,9 @@ const SOL_AGUDO = 1568;
 /** La melodía final espera a que acabe el sonido de la última letra. */
 const ESPERA = 0.4;
 
+/** Al acabar las doce campanadas, la melodía deja sonar la última. */
+const TRAS_CAMPANADA = 1.3;
+
 /** Escala de cinco notas: en cualquier orden suena bien. */
 const ESCALA = [392, 440, DO, 587.33, MI, SOL, DO_AGUDO];
 
@@ -76,6 +88,20 @@ function notasDe(suceso: Suceso | Efecto): Nota[] {
       return [{ hz: MI, dura: 0.06, volumen: 0.1 }];
     case "entrar":
       return [{ hz: [330, 880], dura: 0.28, volumen: 0.14 }];
+    case "cuartos":
+      // Cuatro veces dos campanas, la segunda más grave
+      return [0, 1, 2, 3].flatMap((i) => [...campanada(DO, i * 0.95, 0.12), ...campanada(392, i * 0.95 + 0.32, 0.12)]);
+    case "campanada":
+      return campanada(261.63, 0.25, 0.3);
+    case "tictac": {
+      const volumen = suceso.segundos <= 3 ? 0.3 : 0.16;
+      return [{ hz: suceso.segundos % 2 ? 1250 : 1650, dura: 0.045, volumen, onda: "triangle" }];
+    }
+    case "final":
+      return notasDe({ tipo: "completado", pleno: suceso.pleno }).map((nota) => ({
+        ...nota,
+        en: (nota.en ?? 0) + TRAS_CAMPANADA
+      }));
     case "empezar":
       return [...campana(392, 0, 0.25), ...campana(587.33, 0.14, 0.45)];
     case "acierto":

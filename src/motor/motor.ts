@@ -1,22 +1,28 @@
 import { estadoInicial, reducir } from "./partida";
 import type { Accion, EstadoPartida } from "./tipos";
 
-export type Oyente = (estado: EstadoPartida) => void;
-
-export interface Motor {
-  obtenerEstado(): EstadoPartida;
-  enviar(accion: Accion): void;
+/** Guarda el estado de un juego y avisa de los cambios. Sirve para el rosco y para los minijuegos. */
+export interface MotorDe<Estado, Jugada> {
+  obtenerEstado(): Estado;
+  enviar(accion: Jugada): void;
   /** Llama al oyente con el estado actual y en cada cambio. Devuelve cómo darse de baja. */
-  suscribir(oyente: Oyente): () => void;
+  suscribir(oyente: (estado: Estado) => void): () => void;
 }
 
+export type Motor = MotorDe<EstadoPartida, Accion>;
+export type Oyente = (estado: EstadoPartida) => void;
+
 /**
- * Guarda el estado de una partida y avisa de los cambios.
+ * @param reducir reglas del juego, como función pura
  * @param ahora Reloj en milisegundos que nunca retrocede (performance.now en la app).
  */
-export function crearMotor(ahora: () => number): Motor {
-  let estado = estadoInicial();
-  const oyentes = new Set<Oyente>();
+export function crearMotorDe<Estado, Jugada>(
+  inicial: Estado,
+  reducir: (estado: Estado, accion: Jugada, ahora: number) => Estado,
+  ahora: () => number
+): MotorDe<Estado, Jugada> {
+  let estado = inicial;
+  const oyentes = new Set<(estado: Estado) => void>();
 
   return {
     obtenerEstado: () => estado,
@@ -35,3 +41,5 @@ export function crearMotor(ahora: () => number): Motor {
     }
   };
 }
+
+export const crearMotor = (ahora: () => number): Motor => crearMotorDe(estadoInicial(), reducir, ahora);
