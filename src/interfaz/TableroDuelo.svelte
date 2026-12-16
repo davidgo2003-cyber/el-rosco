@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import { verDesde, type VistaPublica } from "../compartido/vista";
   import type { Turno } from "../motor/tipos";
+  import Campo from "./Campo.svelte";
   import FinalDuelo from "./FinalDuelo.svelte";
   import type { Anotacion } from "./marcador";
   import { movimientoReducido } from "./movimiento";
@@ -17,7 +18,7 @@
   }
   const { vista, definicion, respuesta, enGrande = false, anotaciones = [] }: Props = $props();
 
-  /** Lo que tarda en irse un jugador, para que se vea cómo ha quedado su última letra. */
+  /** Lo que tarda en irse un jugador, para que se vea cómo ha quedado su última jugada. */
   const ESPERA_MS = 1100;
 
   const turno = $derived(vista.duelo?.turno ?? 0);
@@ -55,10 +56,21 @@
 {:else if vista.duelo}
   <div class="placas">
     {#each vista.duelo.jugadores as jugador, n (n)}
-      <Placa {jugador} numero={n === 0 ? 0 : 1} activa={visto === n} />
+      <Placa {jugador} formacion={vista.formacion} numero={n === 0 ? 0 : 1} activa={visto === n} />
     {/each}
   </div>
   <div class="tablero" bind:this={tablero}>
-    <Rosco vista={verDesde(vista, visto)} {definicion} {respuesta} {enGrande} despedida={visto !== turno} />
+    {#if vista.formacion}
+      <Campo
+        vista={verDesde(vista, visto)}
+        formacion={vista.formacion}
+        {definicion}
+        {respuesta}
+        {enGrande}
+        despedida={visto !== turno}
+      />
+    {:else}
+      <Rosco vista={verDesde(vista, visto)} {definicion} {respuesta} {enGrande} despedida={visto !== turno} />
+    {/if}
   </div>
 {/if}

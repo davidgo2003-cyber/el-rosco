@@ -40,7 +40,7 @@
   });
 </script>
 
-<section class="repaso" aria-label="Resultado de la partida">
+<section class="repaso" class:repaso--once={esPosicion(vista.rosco[0]!.letra)} aria-label="Resultado de la partida">
   <dl class="repaso__totales">
     <div class="repaso__total" data-tono="acierto"><dt>Aciertos</dt><dd>{total.acierto}</dd></div>
     <div class="repaso__total" data-tono="fallo"><dt>Fallos</dt><dd>{total.fallo}</dd></div>

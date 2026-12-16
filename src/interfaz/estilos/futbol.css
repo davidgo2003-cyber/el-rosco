@@ -210,24 +210,76 @@
 }
 
 /* Son once como mucho: caben más grandes que las letras del rosco */
-.cancha + .repaso .repaso__lista--compacta {
-  columns: 1;
+.repaso--once .repaso__lista--compacta {
+  grid-auto-flow: row;
+  grid-template-rows: none;
+  align-content: start;
 }
 
-.cancha + .repaso .repaso__lista--compacta .repaso__item {
+.repaso--once .repaso__lista--compacta .repaso__item {
   gap: 0.6em;
-  padding-block: 0.12em;
-  font-size: calc(var(--size) * 0.042);
+  padding-block: 0.1em;
+  font-size: min(calc(var(--size) * 0.042), calc((var(--size) - 12rem) / 17));
 }
 
-.cancha + .repaso .repaso__lista--compacta .repaso__letra {
+.repaso--once .repaso__lista--compacta .repaso__letra {
   width: 1.5em;
   height: 1.5em;
   font-size: 0.85em;
 }
 
-.cancha + .repaso .repaso__lista--compacta .repaso__respuesta {
+.repaso--once .repaso__lista--compacta .repaso__respuesta {
   font-size: 1em;
+}
+
+/* 1 contra 1: los dos marcadores arriba, tumbados, y el campo debajo */
+.game--duelo:has(.cancha) {
+  padding-top: clamp(5.5rem, 14vh, 8rem);
+}
+
+.game--duelo:has(.cancha) .tablero {
+  --size: min(86vw, 57vh, 620px);
+}
+
+.game--concursante.game--duelo:has(.cancha) .tablero {
+  --size: min(84vw, 76vh);
+}
+
+.game--duelo:has(.cancha) .placa {
+  width: auto;
+  min-width: 0;
+  flex: 0 1 18rem;
+  padding: 0.4rem 0.9rem;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.placa__once {
+  position: relative;
+  height: clamp(3.4rem, 9vh, 5rem);
+  aspect-ratio: 1;
+  border: 1px solid rgb(190 245 255 / 0.4);
+  border-radius: 0.4rem;
+  background: #0a4a50;
+}
+
+.placa__once .placa__punto {
+  width: 13%;
+  height: 13%;
+  translate: -50% 35%;
+  transform: none;
+}
+
+.game--duelo:has(.cancha) .placa__aciertos {
+  min-width: 1.2em;
+  font-size: clamp(2rem, 6vh, 3rem);
+  text-align: center;
+}
+
+.game--duelo:has(.cancha) .placa__datos {
+  width: 100%;
+  text-align: left;
 }
 
 /* Elegir la formación, al lado del nombre */

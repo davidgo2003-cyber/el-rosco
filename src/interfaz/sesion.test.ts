@@ -130,3 +130,14 @@ it("en el fútbol sortea un once con la formación elegida y sin dar las respues
   motor.enviar({ tipo: "empezar" });
   expect(sesion.responder(once[0]!.respuesta)).toEqual({ tipo: "acierto", letra: "POR", respuesta: once[0]!.respuesta });
 });
+
+it("en un duelo de fútbol, los dos tienen las mismas posiciones y ningún futbolista en común", () => {
+  for (const nivel of ["facil", "dificil"] as const) {
+    for (const formacion of ["4-3-3", "4-4-2", "3-5-2"] as const) {
+      sesion.prepararPartida({ ...AJUSTES, juego: "futbol", modo: "duelo", nivel, formacion });
+      const [suyas, otras] = [get(sesion.preguntas), get(sesion.preguntasRival)];
+      expect(otras.map((p) => p.letra)).toEqual(suyas.map((p) => p.letra));
+      expect(new Set([...suyas, ...otras].map((p) => p.id)).size).toBe(22);
+    }
+  }
+});

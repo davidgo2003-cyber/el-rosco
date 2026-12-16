@@ -2,7 +2,7 @@ import { derived, get, readable, readonly, writable, type Readable } from "svelt
 import { gruposPara, listarTematicas, sortearRosco, TEMATICA_GENERAL, type Filtro } from "../datos/banco";
 import { esCorrecta } from "../datos/correccion";
 import type { Casilla, Formacion } from "../datos/formaciones";
-import { sortearOnce } from "../datos/futbol";
+import { FUTBOLISTAS, sortearOnce } from "../datos/futbol";
 import type { Ficha, Pregunta } from "../datos/pregunta";
 import type { Juego, Modo } from "../datos/puntuaciones";
 import type { Motor } from "../motor/motor";
@@ -73,8 +73,8 @@ export interface Memoria {
 const SIN_MEMORIA: Memoria = { leer: () => [], guardar: () => undefined };
 
 /** Las mismas listas sin las preguntas que ya tiene el otro jugador. */
-function sinRepetir(grupos: readonly (readonly Pregunta[])[], rosco: readonly Ficha[]) {
-  const usadas = new Set(rosco.map((p) => p.id));
+function sinRepetir<T extends { id: string }>(grupos: readonly (readonly T[])[], suyas: readonly Ficha[]) {
+  const usadas = new Set(suyas.map((p) => p.id));
   return grupos.map((grupo) => grupo.filter((p) => !usadas.has(p.id)));
 }
 
@@ -131,7 +131,13 @@ export function crearSesion(
       const duelo = elegidos.modo === "duelo";
       const sorteados: (readonly Ficha[])[] = [];
       if (elegidos.juego === "futbol") {
-        sorteados.push(sortearOnce(elegidos.formacion, elegidos.nivel, vistas));
+        const { formacion, nivel } = elegidos;
+        const once = sortearOnce(formacion, nivel, vistas);
+        sorteados.push(once);
+        if (duelo) {
+          const [libres] = sinRepetir([FUTBOLISTAS], once);
+          sorteados.push(sortearOnce(formacion, nivel, vistas, Math.random, libres));
+        }
       } else {
         const grupos = [...gruposPara(get(banco), elegidos), reserva];
         const rosco = sortearRosco(grupos, vistas);

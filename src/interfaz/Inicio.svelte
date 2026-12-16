@@ -180,7 +180,7 @@
 
   {#if duelo}
     <div class="inicio__fila">
-      {@render campoTematica()}
+      {#if futbol}{@render campoFormacion()}{:else}{@render campoTematica()}{/if}
       {@render campoTiempo()}
     </div>
   {:else}

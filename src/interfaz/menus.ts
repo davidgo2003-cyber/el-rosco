@@ -34,7 +34,8 @@ export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
   ],
   futbol: [
     { letra: "F", nombre: "Familiar", detalle: "Alguien lee y controla", color: "#4fd8c0", va: { juego: "futbol", modo: "familiar" } },
-    { letra: "I", nombre: "Individual", detalle: "Lees y escribes tú", color: "#62e0ff", va: { juego: "futbol", modo: "individual" } }
+    { letra: "I", nombre: "Individual", detalle: "Lees y escribes tú", color: "#62e0ff", va: { juego: "futbol", modo: "individual" } },
+    { letra: "V", nombre: "1 contra 1", detalle: "Once y reloj para cada uno", color: "#ff9f5a", va: { juego: "futbol", modo: "duelo" } }
   ]
 };
 

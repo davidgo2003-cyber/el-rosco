@@ -31,7 +31,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 8 (modo fútbol): se puede jugar en familiar e individual (bloques 1 a 3). Falta el bloque 4, el 1 contra 1.** De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Fase 8 (modo fútbol) terminada: se juega en familiar, individual y 1 contra 1.** De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -118,6 +118,8 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - La sesión reparte `Ficha`: lo común a una pregunta del rosco y a un futbolista. `VistaPublica.formacion` es `null` en el rosco; con ella se elige entre `Campo.svelte` y `Rosco.svelte`.
 - `Concursante.svelte` y `Campo.svelte` no deben importar `futbol.ts`: lleva las respuestas.
 - Las pistas cuentan hechos que no cambian, nunca dónde juega alguien ahora ni récords que se puedan batir. Cada dato nuevo se contrasta antes con una fuente. Nada de «Marco» y «marcó»: la comprobación de que la pista no dice el nombre no mira las tildes.
+- En el 1 contra 1, `sortearOnce` recibe los futbolistas que no salen en el primer once. Un test exige que nunca se repita ninguno entre los dos: al quitar futbolistas, tienen que quedar suficientes por puesto.
+- `TableroDuelo.svelte` elige entre `Campo` y `Rosco`, y `Placa.svelte` dibuja el once en miniatura.
 - Laterales y extremos van por banda: un aficionado nota si un zurdo sale por la derecha.
 - No cambiar los `id` de `futbolistas.json`. Los que ya han salido se recuerdan junto con las preguntas.
 - En Puntuaciones llevan `juego: "futbol"` y la formación en `tematica`. Las del rosco no llevan `juego`, así valen las antiguas. La formación no separa categorías.
@@ -239,7 +241,7 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
 - **Fase 8 – Modo fútbol** (pedido por David): como el rosco, pero con un once. 11 posiciones sobre un campo propio y, en cada una, una pista para adivinar al futbolista.
   - Bloques 1 a 3 (hechos): casillas con nombre, formaciones 4-3-3, 4-4-2 y 3-5-2, 137 futbolistas, campo, modos familiar e individual y puntuaciones aparte.
   - Aprobado por David: adivinar al futbolista, elegir formación, clubes y competiciones solo como texto, sobre todo desde los años 90, hombres y mujeres, y 90 s por partida.
-  - Bloque 4 (pendiente): 1 contra 1, con la misma formación y futbolistas distintos, aprovechando los turnos del rosco.
+  - Bloque 4 (hecho): 1 contra 1, con la misma formación y futbolistas distintos, aprovechando los turnos del rosco.
   - Fuera de esta fase: crear futbolistas con IA y añadirlos en el editor.
 - **Fase 9 – Extras:** móvil o tablet como panel del presentador, con las preguntas y los controles (servidor local + QR + WebSocket), lectura con voz, modo infantil, estadísticas y temas visuales.
 

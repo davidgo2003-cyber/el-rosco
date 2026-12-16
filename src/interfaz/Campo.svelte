@@ -17,8 +17,10 @@
     respuesta?: string | undefined;
     /** Pantalla del concursante: el campo ocupa casi todo y no hay pista. */
     enGrande?: boolean;
+    /** En un duelo: ya ha cedido el turno y se ve un momento cómo ha quedado. */
+    despedida?: boolean;
   }
-  const { vista, formacion, definicion = "", respuesta, enGrande = false }: Props = $props();
+  const { vista, formacion, definicion = "", respuesta, enGrande = false, despedida = false }: Props = $props();
 
   const ESTADOS = { pendiente: "pendiente", acierto: "acertada", fallo: "fallada" };
   const CAMISETA =
@@ -52,6 +54,12 @@
 
   const titulo = $derived.by(() => {
     if (vista.fase === "listo") return vista.nombre ? `¿Todo listo, ${vista.nombre}?` : "¿Todo listo?";
+    if (despedida) {
+      if (vista.segundos === 0) return "¡Tiempo!";
+      if (vista.actual === null) return "¡Once completado!";
+      return vista.ultimaJugada?.tipo === "fallo" ? "Fallo" : "Pasa palabra";
+    }
+    if (vista.duelo?.cambio) return `Turno de ${vista.nombre}`;
     if (vista.fase === "pausa") return "En pausa";
     if (vista.record) return "¡Nuevo récord!";
     if (vista.fase === "fin") return vista.motivoFin === "tiempo" ? "¡Tiempo!" : "¡Once completado!";
@@ -62,6 +70,7 @@
     if (vista.fase === "listo") {
       return enGrande ? "El tiempo está a punto de empezar." : "Pulsa Empezar para poner el tiempo en marcha.";
     }
+    if (despedida) return `${vista.nombre}: ${contar(total.acierto, "acierto")}`;
     if (vista.fase === "pausa") return `Al continuar, sigue: ${nombre.toLowerCase()}.`;
     if (vista.fase === "fin") {
       const aciertos = contar(total.acierto, "acierto");
@@ -73,10 +82,10 @@
   // El concursante no tiene una pista que leer: ve el campo casi entero
   const plano = $derived(!enJuego ? "fija" : vista.camara === "cerca" && enGrande ? "inclina" : vista.camara);
 
-  // La cámara se queda donde estaba al acabar
+  // La cámara se queda en la última jugada al acabar y al ceder el turno
   let foco = $state.raw({ x: ANCHO / 2, y: ALTO / 2 });
   $effect.pre(() => {
-    if (vista.actual !== null) foco = sitios[vista.actual]!;
+    if (vista.actual !== null && !despedida) foco = sitios[vista.actual]!;
   });
 
   const camisetas: SVGElement[] = $state([]);
@@ -133,7 +142,7 @@
           <g
             class="camiseta"
             data-estado={vista.rosco[i]?.estado}
-            data-actual={i === vista.actual}
+            data-actual={i === vista.actual && !despedida}
             style:--i={i}
           >
             <ellipse class="camiseta__suelo" cy="11" rx="11" ry="3.6" />

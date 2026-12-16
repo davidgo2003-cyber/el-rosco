@@ -35,7 +35,8 @@ Atajos: `F11` pantalla completa, `Esc` para salir de ella, `F12` herramientas de
 Como el rosco, pero con un once sobre el campo: 11 posiciones y, en cada una, una pista para adivinar a un futbolista. Se empieza por la portería y se acaba en la delantera, y las posiciones que pasas vuelven en la siguiente vuelta.
 
 - Formaciones 4-3-3, 4-4-2 y 3-5-2, y 90 segundos por partida, que se pueden cambiar.
-- Modos familiar e individual, con los mismos controles que el rosco. Al escribir basta con el apellido.
+- Modos familiar, individual y 1 contra 1, con los mismos controles que el rosco. Al escribir basta con el apellido.
+- En el 1 contra 1, cada jugador tiene su once y su reloj: la misma formación con futbolistas distintos.
 - 137 futbolistas, hombres y mujeres, sobre todo desde los años 90. No hay escudos, fotos ni colores de equipos.
 
 ## Tus preguntas
