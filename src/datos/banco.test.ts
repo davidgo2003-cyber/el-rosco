@@ -13,6 +13,8 @@ import { LETRAS } from "./letras";
 import type { Pregunta } from "./pregunta";
 import { cumpleLetra, normalizar, problemasDe } from "./validacion";
 
+const GENERAL = BANCO_LOCAL.filter((p) => p.tematica === "general");
+
 const VALIDA: Pregunta = {
   id: "prueba",
   letra: "A",
@@ -80,7 +82,13 @@ describe("banco local", () => {
 
   it("General tiene 10 preguntas por letra", () => {
     for (const letra of LETRAS) {
-      expect(BANCO_LOCAL.filter((p) => p.tematica === "general" && p.letra === letra), letra).toHaveLength(10);
+      expect(GENERAL.filter((p) => p.letra === letra), letra).toHaveLength(10);
+    }
+  });
+
+  it("Navidad tiene 4 preguntas por letra, así que no necesita las de General", () => {
+    for (const letra of LETRAS) {
+      expect(BANCO_LOCAL.filter((p) => p.tematica === "navidad" && p.letra === letra), letra).toHaveLength(4);
     }
   });
 
@@ -106,15 +114,15 @@ describe("sorteo", () => {
 
   it("no repite las de la partida anterior si hay otras", () => {
     const vistas: string[] = [];
-    for (let i = 0; i < 10; i++) vistas.push(...sortearRosco([BANCO_LOCAL], vistas).map((p) => p.id));
-    expect(new Set(vistas).size).toBe(BANCO_LOCAL.length);
+    for (let i = 0; i < 10; i++) vistas.push(...sortearRosco([GENERAL], vistas).map((p) => p.id));
+    expect(new Set(vistas).size).toBe(GENERAL.length);
   });
 
   it("si ya han salido todas, elige entre las más antiguas", () => {
-    const deLaA = BANCO_LOCAL.filter((p) => p.letra === "A").map((p) => p.id);
-    const vistas = [...deLaA, ...BANCO_LOCAL.filter((p) => p.letra !== "A").map((p) => p.id)];
+    const deLaA = GENERAL.filter((p) => p.letra === "A").map((p) => p.id);
+    const vistas = [...deLaA, ...GENERAL.filter((p) => p.letra !== "A").map((p) => p.id)];
     for (let i = 0; i < 40; i++) {
-      expect(deLaA.slice(0, 5)).toContain(sortearRosco([BANCO_LOCAL], vistas)[0]!.id);
+      expect(deLaA.slice(0, 5)).toContain(sortearRosco([GENERAL], vistas)[0]!.id);
     }
   });
 

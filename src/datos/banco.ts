@@ -1,6 +1,7 @@
 import { LETRAS } from "./letras";
 import type { Dificultad, Pregunta } from "./pregunta";
 import general from "./preguntas/general.json";
+import navidad from "./preguntas/navidad.json";
 import { TEMATICA_GENERAL } from "./tematica";
 import { problemasDe } from "./validacion";
 
@@ -19,7 +20,7 @@ export function leerPreguntas(datos: unknown): Pregunta[] {
   return datos as Pregunta[];
 }
 
-export const BANCO_LOCAL: readonly Pregunta[] = leerPreguntas(general);
+export const BANCO_LOCAL: readonly Pregunta[] = leerPreguntas([...general, ...navidad]);
 
 /** Niveles que se pueden elegir y qué dificultades incluye cada uno. */
 export const NIVELES = {

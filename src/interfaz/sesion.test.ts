@@ -45,7 +45,7 @@ it("una temática incompleta se completa con General, y las letras ocultas con l
   const propia = { ...BANCO_LOCAL[0]!, id: "mia", tematica: "familia", dificultad: 1 as const };
   const sinB = BANCO_LOCAL.filter((p) => p.letra !== "B");
   sesion = crearSesion(motor, readable([propia, ...sinB]), BANCO_LOCAL);
-  expect(get(sesion.tematicas)).toEqual(["familia", "general"]);
+  expect(get(sesion.tematicas)).toEqual(["familia", "general", "navidad"]);
   sesion.prepararPartida({ ...AJUSTES, tematica: "familia" });
   const rosco = get(sesion.preguntas);
   expect(rosco[0]!.id).toBe("mia");
