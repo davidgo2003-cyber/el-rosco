@@ -6,8 +6,9 @@ const { crearAlmacen } = require("./almacen");
 const { exportarPreguntas, importarPreguntas } = require("./dialogos");
 const { limpiarFutbolistas } = require("./futbolistas");
 const { crearIA } = require("./ia");
+const { crearMoviles } = require("./moviles");
 const { limpiarColeccion } = require("./preguntas");
-const { URL_CONCURSANTE, URL_PRESENTADOR } = require("./protocolo");
+const { RAIZ, URL_CONCURSANTE, URL_PRESENTADOR } = require("./protocolo");
 const { limpiarPuntuaciones } = require("./puntuaciones");
 const { limpiarVista } = require("./vista");
 
@@ -15,6 +16,7 @@ let presentador = null;
 let concursante = null;
 let ultimaVista = null;
 let ia = null;
+let moviles = null;
 
 function crearVentana({ url, preload, ...opciones }) {
   const ventana = new BrowserWindow({
@@ -76,6 +78,7 @@ function abrirPresentador() {
     presentador = null;
     ultimaVista = null;
     ia?.cancelar();
+    moviles?.cerrar();
     concursante?.close();
   });
 }
@@ -178,6 +181,16 @@ function atenderMensajes() {
   responderPresentador("ia:pedir-futbolistas", (peticion) => ia.pedirFutbolistas(peticion));
   alPresentador("ia:cancelar", () => ia.cancelar());
   alPresentador("ia:consola", () => ia.abrirConsola());
+
+  moviles = crearMoviles({
+    raiz: RAIZ,
+    avisar: (sala) => presentador?.webContents.send("sala:estado", sala),
+    alResponder: (respuesta) => presentador?.webContents.send("sala:respuesta", respuesta)
+  });
+  alPresentador("sala:abrir", () => void moviles.abrir());
+  alPresentador("sala:cerrar", () => moviles.cerrar());
+  alPresentador("sala:quitar", (id) => moviles.quitar(id));
+  alPresentador("sala:partida", (envio) => moviles.publicar(envio));
 
   ipcMain.on("vista:pedir", (evento) => {
     if (concursante && evento.sender === concursante.webContents && ultimaVista) {

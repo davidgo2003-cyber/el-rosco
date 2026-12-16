@@ -43,4 +43,4 @@ function atenderProtocolo() {
   });
 }
 
-module.exports = { URL_CONCURSANTE, URL_PRESENTADOR, atenderProtocolo, declararProtocolo };
+module.exports = { RAIZ, URL_CONCURSANTE, URL_PRESENTADOR, atenderProtocolo, declararProtocolo };

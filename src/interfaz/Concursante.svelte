@@ -5,6 +5,8 @@
   import Confeti from "./Confeti.svelte";
   import Esfera from "./Esfera.svelte";
   import FinalUvas from "./FinalUvas.svelte";
+  import MesaMecha from "./MesaMecha.svelte";
+  import SalaMoviles from "./SalaMoviles.svelte";
   import Escenario from "./Escenario.svelte";
   import Repaso from "./Repaso.svelte";
   import Rosco from "./Rosco.svelte";
@@ -25,6 +27,13 @@
     <div class="espera">
       <h1 class="inicio__titulo">El Rosco</h1>
       <p class="espera__texto">Enseguida empezamos…</p>
+    </div>
+  {:else if esMinijuego(vista) && vista.minijuego === "mecha" && vista.partida}
+    <MesaMecha partida={vista.partida} fase={vista.fase} />
+  {:else if esMinijuego(vista) && vista.minijuego === "mecha"}
+    <div class="sala-grande">
+      <h1 class="inicio__titulo">Mecha corta</h1>
+      {#if vista.sala}<SalaMoviles sala={vista.sala} />{/if}
     </div>
   {:else if esMinijuego(vista)}
     <div class="campanadas" data-final={vista.fase === "fin"}>

@@ -12,9 +12,11 @@ export default defineConfig({
   build: {
     outDir: ruta("./compilado"),
     emptyOutDir: true,
-    // Dos páginas separadas: la del concursante no carga el banco de preguntas
+    // electron/moviles.js lo usa para servir solo los archivos del móvil
+    manifest: "manifest.json",
+    // Páginas separadas: la del concursante y la del móvil no cargan el banco de preguntas
     rolldownOptions: {
-      input: [ruta("./src/index.html"), ruta("./src/concursante.html")]
+      input: [ruta("./src/index.html"), ruta("./src/concursante.html"), ruta("./src/movil.html")]
     },
     // La CSP no admite fuentes incrustadas como data:
     assetsInlineLimit: 0

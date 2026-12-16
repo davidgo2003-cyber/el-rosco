@@ -18,6 +18,7 @@
   import ControlesIndividual from "./ControlesIndividual.svelte";
   import Estadisticas from "./Estadisticas.svelte";
   import Escenario from "./Escenario.svelte";
+  import MechaCorta from "./MechaCorta.svelte";
   import Menu from "./Menu.svelte";
   import { OPCIONES, type Destino, type Nivel } from "./menus";
   import { movimientoReducido } from "./movimiento";
@@ -61,7 +62,7 @@
   let viendoEntrada = $state(preferencias.leerEntrada() && !movimientoReducido());
   $effect(() => preferencias.guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | Nivel | "campanadas" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes";
+  type Nombre = "entrada" | Nivel | "campanadas" | "mecha" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
   let seccion = $state.raw<{ nombre: Nombre; tematica?: string; jugador?: string; desde?: Nombre }>({
@@ -95,6 +96,7 @@
     modos: "jugar",
     futbol: "jugar",
     campanadas: "jugar",
+    mecha: "jugar",
     inicio: juego === "futbol" ? "futbol" : "modos",
     ajustes: "menu"
   });
@@ -243,6 +245,18 @@
         {pantalla}
         {alternarPantalla}
         {alternarSilencio}
+      />
+    {:else if seccion.nombre === "mecha"}
+      <MechaCorta
+        {sesion}
+        tematicas={$tematicas}
+        {decorado}
+        sonar={sonidos.tocar}
+        publicar={(nueva) => (minijuego = nueva)}
+        {pantalla}
+        {alternarPantalla}
+        {alternarSilencio}
+        volver={() => ir("jugar")}
       />
     {:else if seccion.nombre === "inicio"}
       <Inicio

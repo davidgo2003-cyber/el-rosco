@@ -181,5 +181,5 @@ it("en el fútbol lleva la formación, y la pista y el nombre solo al final", ()
     expect(JSON.stringify(limpia)).not.toContain(ficha.respuesta);
     motor.enviar({ tipo: "fallo" });
   }
-  expect(limpiarVista(vista())?.repaso).toHaveLength(11);
+  expect((limpiarVista(vista()) as ReturnType<typeof vista>).repaso).toHaveLength(11);
 });

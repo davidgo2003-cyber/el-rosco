@@ -10,6 +10,7 @@ const PIEZAS_RECORD = 180;
 export function confetiPara(vista: VistaPantalla): number {
   if (vista.fase !== "fin") return 0;
   if (esMinijuego(vista)) {
+    if (vista.minijuego === "mecha") return PIEZAS_RECORD;
     const uvas = contarUvas(vista.uvas);
     return uvas === CAMPANADAS ? PIEZAS_PLENO : uvas * 12;
   }

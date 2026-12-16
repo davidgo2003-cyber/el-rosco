@@ -12,7 +12,10 @@ export type Efecto =
   | { tipo: "cuartos" }
   | { tipo: "campanada" }
   | { tipo: "tictac"; segundos: number }
-  | { tipo: "final"; pleno: boolean };
+  | { tipo: "final"; pleno: boolean }
+  // Mecha corta
+  | { tipo: "casi" }
+  | { tipo: "explosion" };
 
 interface Nota {
   /** Frecuencia en hercios; con dos valores, se desliza de uno a otro. */
@@ -21,7 +24,8 @@ interface Nota {
   en?: number;
   dura: number;
   volumen: number;
-  onda?: OscillatorType;
+  /** "ruido" es aire filtrado: los hercios dicen por dónde corta. */
+  onda?: OscillatorType | "ruido";
 }
 
 const ATAQUE = 0.008;
@@ -97,6 +101,14 @@ function notasDe(suceso: Suceso | Efecto): Nota[] {
       const volumen = suceso.segundos <= 3 ? 0.3 : 0.16;
       return [{ hz: suceso.segundos % 2 ? 1250 : 1650, dura: 0.045, volumen, onda: "triangle" }];
     }
+    case "casi":
+      return [{ hz: [330, 247], dura: 0.14, volumen: 0.22, onda: "triangle" }];
+    case "explosion":
+      return [
+        { hz: [2400, 90], dura: 1.5, volumen: 0.55, onda: "ruido" },
+        { hz: [150, 32], dura: 1, volumen: 0.45 },
+        { hz: [70, 40], en: 0.12, dura: 1.3, volumen: 0.2, onda: "triangle" }
+      ];
     case "final":
       return notasDe({ tipo: "completado", pleno: suceso.pleno }).map((nota) => ({
         ...nota,
@@ -137,6 +149,29 @@ function notasDe(suceso: Suceso | Efecto): Nota[] {
   }
 }
 
+interface Fuente {
+  fuente: AudioScheduledSourceNode;
+  frecuencia: AudioParam;
+  sale: AudioNode;
+}
+
+function crearTono(contexto: BaseAudioContext, onda: OscillatorType): Fuente {
+  const fuente = contexto.createOscillator();
+  fuente.type = onda;
+  return { fuente, frecuencia: fuente.frequency, sale: fuente };
+}
+
+function crearRuido(contexto: BaseAudioContext, dura: number): Fuente {
+  const fuente = contexto.createBufferSource();
+  fuente.buffer = contexto.createBuffer(1, Math.ceil(contexto.sampleRate * dura), contexto.sampleRate);
+  const muestras = fuente.buffer.getChannelData(0);
+  for (let i = 0; i < muestras.length; i++) muestras[i] = Math.random() * 2 - 1;
+  const filtro = contexto.createBiquadFilter();
+  filtro.type = "lowpass";
+  fuente.connect(filtro);
+  return { fuente, frecuencia: filtro.frequency, sale: filtro };
+}
+
 /** Programa un sonido en el contexto y devuelve cuándo termina. */
 export function tocar(contexto: BaseAudioContext, salida: AudioNode, suceso: Suceso | Efecto, decorado?: Decorado): number {
   let fin = contexto.currentTime;
@@ -146,19 +181,18 @@ export function tocar(contexto: BaseAudioContext, salida: AudioNode, suceso: Suc
     const inicio = contexto.currentTime + en;
     const [desde, hasta] = typeof hz === "number" ? [hz, hz] : hz;
 
-    const oscilador = contexto.createOscillator();
-    oscilador.type = onda;
-    oscilador.frequency.setValueAtTime(desde, inicio);
-    if (hasta !== desde) oscilador.frequency.exponentialRampToValueAtTime(hasta, inicio + dura);
+    const { fuente, frecuencia, sale } = onda === "ruido" ? crearRuido(contexto, dura) : crearTono(contexto, onda);
+    frecuencia.setValueAtTime(desde, inicio);
+    if (hasta !== desde) frecuencia.exponentialRampToValueAtTime(hasta, inicio + dura);
 
     const nivel = contexto.createGain();
     nivel.gain.setValueAtTime(0, inicio);
     nivel.gain.linearRampToValueAtTime(volumen, inicio + ATAQUE);
     nivel.gain.exponentialRampToValueAtTime(0.0001, inicio + dura);
 
-    oscilador.connect(nivel).connect(salida);
-    oscilador.start(inicio);
-    oscilador.stop(inicio + dura);
+    sale.connect(nivel).connect(salida);
+    fuente.start(inicio);
+    fuente.stop(inicio + dura);
     fin = Math.max(fin, inicio + dura);
   }
   return fin;

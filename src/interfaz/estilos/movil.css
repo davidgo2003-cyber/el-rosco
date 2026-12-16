@@ -1,0 +1,220 @@
+/* ==========================================================
+   Página del móvil
+   ========================================================== */
+
+.movil {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1.2rem;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  background: radial-gradient(circle at 50% 20%, var(--decorado-cielo), var(--navy-950) 75%);
+}
+
+.movil__caja {
+  width: min(26rem, 100%);
+  display: grid;
+  gap: 1rem;
+  text-align: center;
+}
+
+.movil p {
+  margin: 0;
+}
+
+.movil__titulo {
+  margin: 0;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 12vw, 3.4rem);
+  line-height: 1.05;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+
+.movil__texto {
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+}
+
+.movil__codigo {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  text-align: center;
+}
+
+/* Siempre ocupa su línea, para que el botón no salte */
+.movil__aviso {
+  min-height: 3em;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.movil .btn {
+  min-height: 3.75rem;
+  touch-action: manipulation;
+}
+
+.movil .btn.movil__saludo {
+  min-height: 9rem;
+  background: var(--blue-600);
+  color: var(--sobre-ficha);
+  font-size: 2.2rem;
+}
+
+.movil__saludo:active {
+  transform: scale(0.96);
+}
+
+.movil .enlace {
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  font: inherit;
+  text-decoration: underline;
+}
+
+.movil__lista {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.movil__lista li {
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  background: rgb(from var(--cyan) r g b / 0.18);
+  font-weight: 600;
+}
+
+.movil__lista li[data-conectado="false"] {
+  opacity: 0.45;
+}
+
+.movil__corte {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 0.8rem;
+  background: var(--gold);
+  color: var(--sobre-oro);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* La partida */
+.movil__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  color: var(--ink-soft);
+}
+
+.movil__cabecera .vidas {
+  flex-wrap: nowrap;
+  font-size: 1.3rem;
+}
+
+.movil__yo {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.movil .vidas {
+  display: flex;
+  gap: 0.15em;
+}
+
+.movil .vidas svg {
+  width: 1.05em;
+  fill: var(--cyan);
+  stroke: var(--cyan);
+  stroke-width: 2;
+}
+
+.movil .vidas svg[data-llena="false"] {
+  fill: none;
+  opacity: 0.5;
+}
+
+.movil__tiempo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.movil__segundos {
+  min-width: 2ch;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 2.2rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.movil__barra {
+  height: 0.8rem;
+  border-radius: 999px;
+  background: rgb(from var(--ink) r g b / 0.18);
+  overflow: hidden;
+}
+
+.movil__barra span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  transition: scale 0.9s linear;
+}
+
+.movil__tiempo[data-apura="true"] .movil__barra span {
+  background: var(--naranja);
+}
+
+.movil__tiempo[data-apura="true"] .movil__segundos {
+  color: var(--naranja);
+}
+
+.movil__pista {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.movil__pregunta {
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+
+.movil__respuesta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+}
+
+.movil .movil__respuesta .btn {
+  min-height: 3.4rem;
+}
+
+.movil__espera {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 6rem;
+  line-height: 1;
+}
+
+/* Con el teclado abierto queda poco sitio: arriba se ve mejor */
+.movil:has(.movil__respuesta) {
+  align-content: start;
+}

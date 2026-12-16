@@ -24,6 +24,20 @@ contextBridge.exposeInMainWorld("presentador", {
   pedirFutbolistasIA: (peticion) => ipcRenderer.invoke("ia:pedir-futbolistas", peticion),
   cancelarIA: () => ipcRenderer.send("ia:cancelar"),
   abrirConsolaIA: () => ipcRenderer.send("ia:consola"),
+  abrirSala: () => ipcRenderer.send("sala:abrir"),
+  cerrarSala: () => ipcRenderer.send("sala:cerrar"),
+  quitarJugador: (id) => ipcRenderer.send("sala:quitar", id),
+  alCambiarSala: (avisar) => {
+    const recibir = (_evento, sala) => avisar(sala);
+    ipcRenderer.on("sala:estado", recibir);
+    return () => ipcRenderer.off("sala:estado", recibir);
+  },
+  publicarPartida: (envio) => ipcRenderer.send("sala:partida", envio),
+  alResponderMovil: (avisar) => {
+    const recibir = (_evento, respuesta) => avisar(respuesta);
+    ipcRenderer.on("sala:respuesta", recibir);
+    return () => ipcRenderer.off("sala:respuesta", recibir);
+  },
   alAvanzarIA: (avisar) => {
     const recibir = (_evento, letras) => avisar(letras);
     ipcRenderer.on("ia:avance", recibir);

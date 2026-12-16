@@ -13,6 +13,7 @@ import "./estilos/decorados.css";
 import "./estilos/estilos.css";
 import "./estilos/futbol.css";
 import "./estilos/campanadas.css";
+import "./estilos/mecha.css";
 import "./estilos/preguntas.css";
 import "./estilos/menu.css";
 import "./estilos/estadisticas.css";

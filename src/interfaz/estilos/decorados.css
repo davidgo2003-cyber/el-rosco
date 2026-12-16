@@ -31,6 +31,13 @@
   /* El resplandor de la letra en juego, claro también en los decorados claros */
   --oro-luz: #ffc53a;
   --naranja: #ff9f5a;
+
+  /* La bomba de «Mecha corta», igual en todos */
+  --bomba: #141a33;
+  --bomba-borde: #5c6a9c;
+  --bomba-caliente: #ffd0c0;
+  --bomba-luz: #fff6d8;
+  --mecha: #f1d9a6;
   --sobre-oro: #3a2600;
   --texto-bien: #7df0a8;
   --texto-mal: #ff9aa6;

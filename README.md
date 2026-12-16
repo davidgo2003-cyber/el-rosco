@@ -48,6 +48,14 @@ Está en **Jugar** del 1 de diciembre al 6 de enero, o todo el año con el tema 
 - De 5 a 20 segundos por pregunta, 10 si no se cambia.
 - La pantalla del concursante enseña las uvas, el reloj y la letra, nunca la pregunta.
 
+## Mecha corta
+
+De 2 a 8 jugadores, cada uno con su móvil en el wifi de casa. No hay que instalar nada: se apunta con la cámara al código QR de la pantalla.
+
+La bomba la tiene un jugador y la pregunta sale en su móvil. Puede probar varias respuestas hasta que se acabe la mecha. Si acierta, pasa la bomba; si explota, pierde una vida. La mecha es más corta en cada vuelta y gana quien quede al final.
+
+Antes de empezar se eligen la temática, la dificultad, las vidas y los segundos de mecha. Está en **Jugar → Mecha corta**. La primera vez, Windows pregunta si deja usar la red: hay que aceptar en las redes privadas.
+
 ## Tus preguntas
 
 En **Preguntas → Mis preguntas** está el editor. Puedes crear temáticas con pocas letras: las que falten se completan con General. Las preguntas se guardan en tu ordenador, aparte del juego, y se pueden exportar a un archivo para compartirlas.
@@ -123,6 +131,7 @@ Crea en la carpeta `dist/`:
 - Modos familiar, individual y 1 contra 1.
 - Modo fútbol: un once por adivinar, con tres formaciones.
 - Doce campanadas: preguntas rápidas para Nochevieja.
+- Mecha corta: el juego de la bomba, con los móviles.
 - Editor de preguntas: crear, corregir, ocultar, importar y exportar, con temáticas propias.
 - Roscos y onces de fútbol creados con IA sobre la temática que elijas. Es lo único que usa internet y necesita una clave propia de la [API de Claude](https://platform.claude.com), de pago por uso; se guarda cifrada en el ordenador.
 - Seis temas visuales, que se eligen en Ajustes: Plató, Teatro, Espacio, Retro, Día y Navidad, con nieve, guirnalda y paisaje. La pantalla del concursante usa el mismo.
