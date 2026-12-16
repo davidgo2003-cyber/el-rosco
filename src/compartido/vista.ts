@@ -1,4 +1,5 @@
 import type { Casilla, Formacion } from "../datos/formaciones";
+import type { Cara } from "../datos/grupo";
 import type { Ficha, TipoPregunta } from "../datos/pregunta";
 import { TEMATICA_GENERAL } from "../datos/tematica";
 import { ganadorDe, segundosRestantes, turnoDe } from "../motor/partida";
@@ -41,6 +42,8 @@ export interface ItemRepaso {
 /** Lo que se ve de cada jugador. */
 export interface LadoVista {
   nombre: string;
+  /** Su avatar y su color, o null si no está entre los jugadores guardados. */
+  cara: Cara | null;
   segundos: number;
   rosco: CasillaRosco[];
   actual: number | null;
@@ -84,7 +87,8 @@ export function crearVista(
   { tematica, camara, decorado = "plato", formacion = null }: Ambiente = { tematica: TEMATICA_GENERAL, camara: "fija" },
   record = false,
   /** El jugador de un duelo que no tiene el turno. */
-  rival: { nombre: string; preguntas: readonly Ficha[] } | null = null
+  rival: { nombre: string; preguntas: readonly Ficha[] } | null = null,
+  caraDe: (nombre: string) => Cara | null = () => null
 ): VistaPublica {
   const { fase, actual, historial } = partida;
   const ultima = historial.at(-1);
@@ -92,6 +96,7 @@ export function crearVista(
 
   const verLadoDe = (lado: Lado, suyo: string, suyas: readonly Ficha[]): LadoVista => ({
     nombre: suyo,
+    cara: caraDe(suyo),
     segundos: segundosRestantes(lado),
     rosco: lado.rosco.map(({ letra, estado }) => ({ letra, estado })),
     actual: lado.actual,

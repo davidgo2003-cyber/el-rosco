@@ -17,6 +17,7 @@
   import type { VistaMecha } from "../compartido/minijuegos";
   import type { SalaMoviles as EstadoSala } from "../compartido/moviles";
   import type { EstadoPantalla } from "../compartido/puente";
+  import type { Cara } from "../datos/grupo";
   import type { Decorado } from "../compartido/vista";
   import { TEMATICA_GENERAL } from "../datos/banco";
   import { esCorrecta } from "../datos/correccion";
@@ -36,6 +37,8 @@
     sesion: Pick<Sesion, "sortearRapidas" | "apuntarVistas">;
     tematicas: readonly string[];
     decorado: Decorado;
+    /** Avatar de quien entra con el nombre de un jugador guardado. */
+    caraDe: (nombre: string) => Cara | null;
     sonar: Sonidos["tocar"];
     publicar: (vista: VistaMecha | null) => void;
     pantalla: EstadoPantalla;
@@ -43,7 +46,7 @@
     alternarSilencio: () => void;
     volver: () => void;
   }
-  const { sesion, tematicas, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio, volver }: Props =
+  const { sesion, tematicas, decorado, caraDe, sonar, publicar, pantalla, alternarPantalla, alternarSilencio, volver }: Props =
     $props();
 
   const TANDA = 10;
@@ -145,14 +148,14 @@
       $partida,
       vidas,
       preguntas,
-      (id) => ({ nombre: nombres.get(id) ?? "", conectado: conectados.has(id) }),
+      (id) => ({ nombre: nombres.get(id) ?? "", cara: caraDe(nombres.get(id) ?? ""), conectado: conectados.has(id) }),
       intento
     );
   });
   const vista = $derived.by((): VistaMecha | null => {
     if (enJuego) return { minijuego: "mecha", decorado, fase: fase as FaseMecha, sala: null, partida: enJuego };
     if (!sala?.abierta || !direccion) return null;
-    const jugadores = sala.jugadores.map(({ nombre, conectado, saludos }) => ({ nombre, conectado, saludos }));
+    const jugadores = sala.jugadores.map(({ nombre, conectado, saludos }) => ({ nombre, cara: caraDe(nombre), conectado, saludos }));
     return { minijuego: "mecha", decorado, fase: "listo", sala: { direccion, codigo: sala.codigo, plazas: sala.plazas, jugadores }, partida: null };
   });
 

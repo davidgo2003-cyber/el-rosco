@@ -1,0 +1,267 @@
+/* ==========================================================
+   Jugadores, equipos y sus avatares
+   ========================================================== */
+
+.avatar {
+  display: block;
+  flex: none;
+  width: var(--avatar, 2em);
+  height: var(--avatar, 2em);
+  border-radius: 50%;
+}
+
+.avatar__fondo {
+  fill: var(--jugador);
+}
+
+.caras {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.cara {
+  --avatar: 2.4rem;
+  position: relative;
+  padding: 0.3rem 0.9rem 0.3rem 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: 2px solid rgb(from var(--jugador, var(--cyan)) r g b / 0.5);
+  border-radius: 999px;
+  background: rgb(from var(--jugador, var(--cyan)) r g b / 0.12);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, translate 0.2s ease;
+}
+
+.cara:hover {
+  background: rgb(from var(--jugador, var(--cyan)) r g b / 0.28);
+  translate: 0 -2px;
+}
+
+.cara:is([aria-pressed="true"], :has(:checked)) {
+  border-color: var(--gold);
+  background: rgb(from var(--gold) r g b / 0.2);
+}
+
+.cara:is(:focus-visible, :has(:focus-visible)) {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.cara--pequena {
+  --avatar: 1.7rem;
+  font-size: 0.95rem;
+}
+
+.cara--nueva {
+  border-style: dashed;
+  background: none;
+}
+
+.cara__mas {
+  width: var(--avatar);
+  font-size: 1.6rem;
+  line-height: var(--avatar);
+  text-align: center;
+}
+
+.campo__ayuda--izquierda {
+  text-align: left;
+}
+
+.editor__lista--caras {
+  align-content: start;
+  overflow-y: auto;
+}
+
+.ficha {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.ficha__nombre {
+  --avatar: 4.6rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+.ficha__botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.muestras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.muestra-cara {
+  --avatar: 2.7rem;
+  position: relative;
+  padding: 3px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: scale 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.muestra-cara--color::after {
+  content: "";
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--jugador);
+}
+
+.muestra-cara:hover {
+  scale: 1.1;
+}
+
+.muestra-cara:has(:checked) {
+  border-color: var(--gold);
+}
+
+.muestra-cara:has(:focus-visible) {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Al preparar la partida: una sola fila, que se desliza si no caben */
+.caras--fila {
+  flex-wrap: nowrap;
+  padding: 5px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.caras--fila .cara {
+  white-space: nowrap;
+}
+
+/* Con una fila más, todo va algo más junto para que quepa sin desplazar */
+.inicio:is(:has(.caras--fila), .inicio--ajustes) {
+  gap: clamp(0.45rem, 1.5vh, 1.5rem);
+}
+
+@media (max-height: 760px) {
+  .inicio:has(.caras--fila) {
+    padding-block: 0.7rem;
+  }
+}
+
+/* En la partida */
+.quien {
+  --avatar: 2.2rem;
+  position: fixed;
+  top: 0.8rem;
+  right: 4.6rem;
+  z-index: 2;
+  margin: 0;
+  padding: 0.2rem 0.9rem 0.2rem 0.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: rgb(from var(--panel) r g b / 0.7);
+  color: var(--jugador);
+  font-weight: 700;
+}
+
+.game--concursante .quien {
+  --avatar: 7vh;
+  left: 2vw;
+  right: auto;
+  top: 3vh;
+  font-size: 3.2vh;
+}
+
+.placa__nombre:has(.avatar) {
+  --avatar: 1.5em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.game:has([data-camara="cerca"]) .placa__nombre:has(.avatar) {
+  justify-content: flex-start;
+}
+
+.final__quien {
+  --avatar: 1.7em;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.fila__texto strong:has(.avatar) {
+  --avatar: 1.6em;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.mesa__nombre:has(.avatar),
+.sala__nombre:has(.avatar) {
+  --avatar: 1.5em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35em;
+}
+
+/* ----------------------------------------------------------
+   Cambio de pantalla (ver transicion.ts)
+   ---------------------------------------------------------- */
+
+/* Solo entra el panel. El fondo y el menú siguen con su propio movimiento */
+:root {
+  view-transition-name: none;
+}
+
+.game > :is(.inicio, .editor, .estadisticas) {
+  view-transition-name: panel;
+}
+
+/* Mientras dura, se puede seguir pulsando lo de debajo */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(panel) {
+  animation: none;
+}
+
+::view-transition-old(panel) {
+  animation: panel-sale 0.18s ease-in both;
+}
+
+::view-transition-new(panel) {
+  animation: panel-entra 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) 0.08s both;
+}
+
+@keyframes panel-sale {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes panel-entra {
+  from {
+    opacity: 0;
+    transform: translateY(3vh) scale(0.98);
+  }
+}

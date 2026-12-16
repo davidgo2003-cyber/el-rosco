@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { MensajeMovil } from "../compartido/moviles";
+  import Avatar from "./Avatar.svelte";
   import Vidas from "./Vidas.svelte";
 
   interface Props {
@@ -53,7 +54,7 @@
 
 <div class="movil__caja" data-turno={miTurno}>
   <header class="movil__cabecera">
-    <span class="movil__yo">{yo.nombre}</span>
+    <span class="movil__yo final__quien">{#if yo.cara}<Avatar cara={yo.cara} />{/if}{yo.nombre}</span>
     {#if yo.vidas > 0}<Vidas vidas={yo.vidas} total={partida.vidas} />{:else}<span>Fuera</span>{/if}
   </header>
 

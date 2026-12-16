@@ -17,6 +17,8 @@ contextBridge.exposeInMainWorld("presentador", {
   guardarPuntuaciones: (datos) => ipcRenderer.invoke("puntuaciones:guardar", datos),
   leerFutbolistas: () => ipcRenderer.invoke("futbolistas:leer"),
   guardarFutbolistas: (datos) => ipcRenderer.invoke("futbolistas:guardar", datos),
+  leerGrupo: () => ipcRenderer.invoke("grupo:leer"),
+  guardarGrupo: (grupo) => ipcRenderer.invoke("grupo:guardar", grupo),
   estadoIA: () => ipcRenderer.invoke("ia:estado"),
   guardarClaveIA: (clave) => ipcRenderer.invoke("ia:guardar-clave", clave),
   borrarClaveIA: () => ipcRenderer.invoke("ia:borrar-clave"),

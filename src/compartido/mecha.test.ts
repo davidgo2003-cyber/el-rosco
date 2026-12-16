@@ -20,7 +20,7 @@ function preparar(vidas = 1) {
     decorado: "plato",
     fase: motor.obtenerEstado().fase as FaseMecha,
     sala: null,
-    partida: crearPartidaMecha(motor.obtenerEstado(), vidas, PREGUNTAS, (id) => ({ nombre: id, conectado: true }), intento)
+    partida: crearPartidaMecha(motor.obtenerEstado(), vidas, PREGUNTAS, (id) => ({ nombre: id, cara: null, conectado: true }), intento)
   });
   let previa = vista();
   return {

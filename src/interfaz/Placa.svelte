@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Avatar from "./Avatar.svelte";
   import type { LadoVista } from "../compartido/vista";
   import { FORMACIONES, type Formacion } from "../datos/formaciones";
   import { contarLetras } from "../motor/partida";
@@ -17,7 +18,7 @@
   const acabado = $derived(jugador.actual === null);
 </script>
 
-<div class="placa" data-jugador={numero} data-activa={activa}>
+<div class="placa" data-jugador={numero} data-activa={activa} data-color={jugador.cara?.color}>
   {#if formacion}
     <span class="placa__aciertos" aria-hidden="true">{aciertos}</span>
     <div class="placa__once" aria-hidden="true">
@@ -45,7 +46,9 @@
     </div>
   {/if}
   <div class="placa__datos">
-    <p class="placa__nombre">{jugador.nombre}<span class="visually-hidden">: {aciertos} aciertos,</span></p>
+    <p class="placa__nombre">
+      {#if jugador.cara}<Avatar cara={jugador.cara} />{/if}{jugador.nombre}<span class="visually-hidden">: {aciertos} aciertos,</span>
+    </p>
     <p class="placa__tiempo">{acabado ? "Ha acabado" : `${jugador.segundos} s`}</p>
   </div>
 </div>

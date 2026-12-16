@@ -947,11 +947,11 @@ legend.campo__nombre {
    1 contra 1
    ---------------------------------------------------------- */
 
-[data-jugador="0"] {
+[data-jugador="0"]:not([data-color]) {
   --jugador: var(--cyan);
 }
 
-[data-jugador="1"] {
+[data-jugador="1"]:not([data-color]) {
   --jugador: var(--naranja);
 }
 

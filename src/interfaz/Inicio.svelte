@@ -2,11 +2,13 @@
   import { untrack } from "svelte";
   import type { EstadoPantalla } from "../compartido/puente";
   import { letrasCubiertas, TEMATICA_GENERAL, type Nivel } from "../datos/banco";
+  import type { Grupo } from "../datos/grupo";
   import { LETRAS } from "../datos/letras";
   import { LISTA_FORMACIONES } from "../datos/formaciones";
   import { cuantosFaltan, delTema, temasDe, type FutbolistaPropio } from "../datos/plantilla";
   import type { Pregunta } from "../datos/pregunta";
   import { claveDe } from "../datos/puntuaciones";
+  import Guardados from "./Guardados.svelte";
   import type { Ajustes, Modo } from "./sesion";
   import { conMayuscula } from "./texto";
 
@@ -18,12 +20,15 @@
     propios: readonly FutbolistaPropio[];
     /** Quienes ya tienen puntuaciones, para no escribir el nombre otra vez. */
     jugadores: readonly string[];
+    /** Los jugadores y equipos guardados, para elegirlos con un clic. */
+    grupo: Grupo;
+    verJugadores: () => void;
     jugar: (ajustes: Ajustes) => void;
     pantalla: EstadoPantalla;
     alternarPantalla: () => void;
     crearConIA: () => void;
   }
-  const { ajustes, tematicas, banco, propios, jugadores, jugar, pantalla, alternarPantalla, crearConIA }: Props = $props();
+  const { ajustes, tematicas, banco, propios, jugadores, grupo, verJugadores, jugar, pantalla, alternarPantalla, crearConIA }: Props = $props();
 
   const NIVELES: { valor: Nivel; texto: string }[] = [
     { valor: "facil", texto: "Fácil" },
@@ -65,6 +70,19 @@
     const resto = elegidos.segundos % 60;
     return minutos === 0 ? "" : ` (${minutos} min${resto ? ` ${resto} s` : ""})`;
   });
+
+  // A solas no juega un equipo
+  const guardados = $derived(elegidos.modo === "individual" ? grupo.jugadores : [...grupo.jugadores, ...grupo.equipos]);
+  const esNombre = (nombre: string) => claveDe(nombre) === claveDe(elegidos.nombre);
+  const esRival = (nombre: string) => duelo && claveDe(nombre) === claveDe(elegidos.rival);
+
+  /** Con un clic ocupa el primer hueco, y con otro se quita. Si no hay hueco, cambia al último. */
+  function elegirGuardado(nombre: string) {
+    if (esNombre(nombre)) elegidos.nombre = "";
+    else if (esRival(nombre)) elegidos.rival = "";
+    else if (duelo && elegidos.nombre.trim() !== "") elegidos.rival = nombre;
+    else elegidos.nombre = nombre;
+  }
 
   function alEnviar(evento: SubmitEvent) {
     evento.preventDefault();
@@ -157,7 +175,10 @@
 
   <div class="inicio__fila">
     <div class="campo">
-      <label class="campo__nombre" for="nombre">{NOMBRE_DE[elegidos.modo]}</label>
+      <div class="campo__nombre">
+        <label for="nombre">{NOMBRE_DE[elegidos.modo]}</label>
+        <button class="enlace" type="button" onclick={verJugadores}>Jugadores</button>
+      </div>
       <input
         class="campo__entrada"
         id="nombre"
@@ -198,6 +219,7 @@
       {@render campoTematica()}
     {/if}
   </div>
+  <Guardados {guardados} esElegido={(nombre) => esNombre(nombre) || esRival(nombre)} pulsar={elegirGuardado} />
   <!-- Siempre ocupa su línea, para que nada se mueva al escribir -->
   <p class="campo__ayuda" id="ayuda-nombre">
     {#if repetido}

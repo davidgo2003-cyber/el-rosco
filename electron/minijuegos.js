@@ -8,6 +8,8 @@ const MIN_JUGADORES = 2;
 const MAX_JUGADORES = 12;
 const MAX_RESPUESTA = 60;
 
+const { copiarCara, esCara } = require("./grupo");
+
 const esTexto = (valor, maximo) => typeof valor === "string" && valor.length <= maximo;
 const esEntero = (valor, minimo, maximo) => Number.isInteger(valor) && valor >= minimo && valor <= maximo;
 const esPista = (p) => typeof p === "object" && /^\p{Lu}$/u.test(p.letra) && TIPOS.includes(p.tipo);
@@ -52,6 +54,7 @@ const esJugador = (j) =>
   j !== null &&
   typeof j === "object" &&
   esTexto(j.nombre, 16) &&
+  esCara(j.cara) &&
   typeof j.conectado === "boolean" &&
   esEntero(j.saludos, 0, Number.MAX_SAFE_INTEGER);
 
@@ -65,7 +68,7 @@ const esSala = (sala) =>
   sala.jugadores.every(esJugador);
 
 const esParticipante = (j) =>
-  j !== null && typeof j === "object" && esTexto(j.nombre, 16) && esEntero(j.vidas, 0, 9) && typeof j.conectado === "boolean";
+  j !== null && typeof j === "object" && esTexto(j.nombre, 16) && esCara(j.cara) && esEntero(j.vidas, 0, 9) && typeof j.conectado === "boolean";
 
 /** Copia lo que se puede ver de una partida de «Mecha corta», o devuelve null. */
 function limpiarPartidaMecha(partida, fase) {
@@ -97,7 +100,7 @@ function limpiarPartidaMecha(partida, fase) {
   // Con la mecha encendida no puede salir ninguna respuesta
   const cerrada = fase === "fin" || espera > 0;
   return {
-    jugadores: jugadores.map(({ nombre, vidas, conectado }) => ({ nombre, vidas, conectado })),
+    jugadores: jugadores.map(({ nombre, cara, vidas, conectado }) => ({ nombre, cara: copiarCara(cara), vidas, conectado })),
     vidas,
     turno,
     numero,
@@ -123,7 +126,12 @@ function limpiarMecha({ fase, sala, partida }) {
     return limpia && { fase, sala: null, partida: limpia };
   }
   if (fase !== "listo" || !sala || !esSala(sala)) return null;
-  const jugadores = sala.jugadores.map(({ nombre, conectado, saludos }) => ({ nombre, conectado, saludos }));
+  const jugadores = sala.jugadores.map(({ nombre, cara, conectado, saludos }) => ({
+    nombre,
+    cara: copiarCara(cara),
+    conectado,
+    saludos
+  }));
   return { fase, sala: { direccion: sala.direccion, codigo: sala.codigo, plazas: sala.plazas, jugadores }, partida: null };
 }
 
@@ -143,7 +151,84 @@ function limpiarEnvioMecha(dato) {
   return valido ? { fase, ids: [...ids], decorado, partida, definicion } : null;
 }
 
+const RETOS = ["opciones", "definicion", "letras", "estrella"];
+const PASOS = ["eligiendo", "responde", "robo", "resultado"];
+const MAX_ADORNOS = 99;
+
+const esEquipo = (e) =>
+  e !== null && typeof e === "object" && esTexto(e.nombre, 16) && e.cara !== null && esCara(e.cara) && esEntero(e.adornos, 0, MAX_ADORNOS);
+
+function limpiarArbol(dato) {
+  const { fase, equipos, meta, turno, ronda, rondas, paso, numero, reto, valor, quien } = dato;
+  const { espera, segundos, duracion, pistas, pista, opciones, descartada, tapada, ultima, ganadores } = dato;
+  if (!Array.isArray(equipos) || equipos.length < 2 || equipos.length > 4 || !equipos.every(esEquipo)) return null;
+  const esSitio = (sitio) => esEntero(sitio, 0, equipos.length - 1);
+  const valida =
+    FASES.includes(fase) &&
+    esEntero(meta, 1, MAX_ADORNOS) &&
+    esSitio(turno) &&
+    esSitio(quien) &&
+    esEntero(ronda, 1, 99) &&
+    esEntero(rondas, 1, 99) &&
+    PASOS.includes(paso) &&
+    esEntero(numero, -1, 999) &&
+    (reto === null || RETOS.includes(reto)) &&
+    esEntero(valor, 0, 3) &&
+    typeof espera === "boolean" &&
+    esEntero(segundos, 0, 120) &&
+    esEntero(duracion, 1, 120) &&
+    esEntero(pistas, 0, 2) &&
+    (pista === null || esPista(pista)) &&
+    (opciones === null || (Array.isArray(opciones) && opciones.length === 3 && opciones.every((o) => esTexto(o, 100)))) &&
+    (descartada === null || esEntero(descartada, 0, 2)) &&
+    (tapada === null || esTexto(tapada, 100)) &&
+    (ultima === null ||
+      (typeof ultima === "object" &&
+        esSitio(ultima.equipo) &&
+        typeof ultima.acierto === "boolean" &&
+        esEntero(ultima.adornos, -9, 9) &&
+        esTexto(ultima.respuesta, 100) &&
+        esTexto(ultima.definicion, 400))) &&
+    (ganadores === null || (Array.isArray(ganadores) && ganadores.length <= equipos.length && ganadores.every(esSitio)));
+  if (!valida) return null;
+
+  return {
+    fase,
+    equipos: equipos.map(({ nombre, cara, adornos }) => ({ nombre, cara: copiarCara(cara), adornos })),
+    meta,
+    turno,
+    ronda,
+    rondas,
+    paso,
+    numero,
+    reto,
+    valor,
+    quien,
+    espera,
+    segundos,
+    duracion,
+    pistas,
+    pista: pista && { letra: pista.letra, tipo: pista.tipo },
+    opciones: opciones && [...opciones],
+    descartada,
+    tapada,
+    // Lleva la respuesta: solo pasa con la pregunta resuelta
+    ultima:
+      paso === "resultado" && ultima
+        ? {
+            equipo: ultima.equipo,
+            acierto: ultima.acierto,
+            adornos: ultima.adornos,
+            respuesta: ultima.respuesta,
+            definicion: ultima.definicion
+          }
+        : null,
+    ganadores: fase === "fin" && ganadores ? [...ganadores] : null
+  };
+}
+
 const LIMPIAR = new Map([
+  ["arbol", limpiarArbol],
   ["campanadas", limpiarCampanadas],
   ["mecha", limpiarMecha]
 ]);

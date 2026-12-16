@@ -4,6 +4,7 @@ import { crearMotor } from "../motor/motor";
 import Aplicacion from "./Aplicacion.svelte";
 import { crearBiblioteca } from "./biblioteca";
 import { crearMarcador } from "./marcador";
+import { crearPlantel } from "./plantel";
 import { guardarVistas, leerVistas } from "./preferencias";
 import { conectarReloj } from "./reloj";
 import { crearSesion } from "./sesion";
@@ -17,6 +18,8 @@ import "./estilos/mecha.css";
 import "./estilos/preguntas.css";
 import "./estilos/menu.css";
 import "./estilos/estadisticas.css";
+import "./estilos/grupo.css";
+import "./estilos/arbol.css";
 
 const destino = document.getElementById("app");
 if (!destino) throw new Error("Falta el elemento #app");
@@ -30,6 +33,8 @@ const memoria = { leer: leerVistas, guardar: guardarVistas };
 const sesion = crearSesion(motor, biblioteca.banco, BANCO_LOCAL, memoria, vestuario.propios);
 const marcador = crearMarcador(motor, sesion.ajustes, window.presentador);
 void marcador.cargar();
+const plantel = crearPlantel(window.presentador);
+void plantel.cargar();
 conectarReloj(motor);
 
-mount(Aplicacion, { target: destino, props: { sesion, biblioteca, marcador, vestuario } });
+mount(Aplicacion, { target: destino, props: { sesion, biblioteca, marcador, vestuario, plantel } });

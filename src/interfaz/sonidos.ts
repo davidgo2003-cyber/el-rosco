@@ -15,7 +15,10 @@ export type Efecto =
   | { tipo: "final"; pleno: boolean }
   // Mecha corta
   | { tipo: "casi" }
-  | { tipo: "explosion" };
+  | { tipo: "explosion" }
+  // El árbol
+  | { tipo: "adornos"; cuantos: number }
+  | { tipo: "caida" };
 
 interface Nota {
   /** Frecuencia en hercios; con dos valores, se desliza de uno a otro. */
@@ -109,6 +112,13 @@ function notasDe(suceso: Suceso | Efecto): Nota[] {
         { hz: [150, 32], dura: 1, volumen: 0.45 },
         { hz: [70, 40], en: 0.12, dura: 1.3, volumen: 0.2, onda: "triangle" }
       ];
+    case "adornos":
+      // Un cristal por adorno, a la vez que cae en el árbol
+      return Array.from({ length: suceso.cuantos }, (_, i) =>
+        campana([DO_AGUDO, MI_AGUDO, SOL_AGUDO][i % 3]!, 0.55 + i * 0.26, 0.5, 0.16)
+      ).flat();
+    case "caida":
+      return [SOL_AGUDO, MI_AGUDO, DO_AGUDO].flatMap((hz, i) => campana(hz * 1.5, 0.75 + i * 0.12, 0.25, 0.1));
     case "final":
       return notasDe({ tipo: "completado", pleno: suceso.pleno }).map((nota) => ({
         ...nota,

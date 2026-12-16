@@ -35,6 +35,8 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 **En marcha: «Mecha corta», el juego de la bomba (ver su apartado). Bloques 1 (reglas), 2 (conexión de los móviles) y 3 (partida y sonidos) hechos; falta el 4: una partida con varios móviles reales, que hasta ahora solo se ha simulado. David la hará el fin de semana del 19 de diciembre de 2026.**
 
+**Camino de la V1.0: hechos los equipos y perfiles, con las transiciones entre pantallas, y el juego del árbol (ver sus apartados). Siguiente: «Cinco alturas» o el pulsador, y el nombre nuevo.**
+
 **Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hechos: bloques 1 (suelo), 2 (decorado de Navidad), 3 (preguntas de Navidad), 4 (doce campanadas) y 5 (submenús). El repaso está hecho. Falta el instalador 0.10.0, que no se genera hasta que David lo pida. La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra) y 100 de "navidad" (4 por letra: 2 fáciles y 2 más difíciles). Ninguna respuesta se repite entre las dos. Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
@@ -64,7 +66,7 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 - `electron/preload-*.js`: API mínima de cada ventana (`window.presentador` y `window.concursante`).
 - `electron/protocolo.js`: sirve `compilado/` en `app://rosco/` y rechaza rutas de fuera de esa carpeta.
 - `src/compartido/`: `vista.ts` (lo que puede ver el concursante), `minijuegos.ts` (lo que puede ver en los minijuegos), `sucesos.ts` (compara dos vistas y dice qué ha pasado) y `puente.ts` (tipos de la API de los preload).
-- `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `campanadas.ts` (reglas de las doce campanadas), `mecha.ts` (reglas de «Mecha corta»), `motor.ts` (`crearMotorDe`: guarda el estado de cualquier juego y avisa a los suscriptores).
+- `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `campanadas.ts` (reglas de las doce campanadas), `mecha.ts` (reglas de «Mecha corta»), `arbol.ts` (reglas de «El árbol»), `motor.ts` (`crearMotorDe`: guarda el estado de cualquier juego y avisa a los suscriptores).
 - `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `puntuaciones.ts` (récords y clasificación), `estadisticas.ts` (estadísticas de un jugador), `formaciones.ts` (puestos, formaciones y sitio en el campo; sin respuestas), `futbol.ts` (futbolistas y sorteo del once), `futbolistas.json`, `plantilla.ts` (futbolistas propios por tema), `generacion.ts` y `generacionFutbol.ts` (revisan lo que escribe la IA y repiten lo que falla) y `preguntas/*.json`.
 - `src/index.html`, `src/concursante.html` y `src/movil.html`: las tres páginas. Ni la del concursante ni la del móvil deben importar el banco ni la sesión.
 - `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `archivo.ts` (datos guardados en un archivo: carga, cola y avisos), `marcador.ts` (apunta las partidas), `Puntuaciones.svelte`, `Estadisticas.svelte` y `MapaAciertos.svelte`, `Campo.svelte` y `perspectiva.ts` (campo de fútbol), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `RevisarFutbolistas.svelte`, `vestuario.ts` (futbolistas propios guardados), `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` (`decorados.css` lleva todos los colores) y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
@@ -145,6 +147,16 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - `marcador.ts` escucha al motor. Si se deshace el final, borra la partida y la vuelve a apuntar al terminar, con el mismo `id`.
 - La primera partida de un jugador en una categoría no es récord, es su primera marca. El récord viaja en la `VistaPublica` (`record`) para que lo vea también el concursante.
 
+### Jugadores y equipos
+
+- `src/datos/grupo.ts` (reglas), `electron/grupo.js` (revisión), `plantel.ts` (archivo `jugadores.json` en `userData`) y `Jugadores.svelte` (pantalla). Se entra desde Ajustes y desde el formulario de la partida, no desde el menú principal.
+- Cada uno tiene nombre, color y avatar (`Cara`). Un equipo es igual, con sus `miembros`.
+- **Se reconocen por el nombre**, como las puntuaciones (`caraDe`): así el avatar sale en la partida, en Puntuaciones y en Mecha corta sin guardar nada más. Por eso no puede haber dos nombres iguales, tampoco entre jugador y equipo. Al cambiar un nombre, las puntuaciones de antes se quedan con el anterior.
+- Al preparar la partida se eligen con un clic, y se puede seguir escribiendo un nombre cualquiera. En el modo individual no salen los equipos.
+- `cara` viaja en la vista hasta el concursante y los móviles: `null` si no está guardado.
+- Para añadir un color o un avatar: en `grupo.ts` y en `electron/grupo.js` (un test lo comprueba), y su dibujo en `Avatar.svelte` o su color en `decorados.css`. Ningún color puede confundirse con el verde, el rojo o el dorado de las jugadas.
+- **Transiciones:** `conTransicion` (View Transitions) al cambiar de pantalla. Solo se mueve el panel (`.inicio`, `.editor`, `.estadisticas`); el fondo y el menú siguen vivos. Una pantalla nueva con otra clase hay que añadirla en `grupo.css`.
+
 ### Estadísticas
 
 - `estadisticas.ts` las calcula con las partidas guardadas, sin nada aparte. `Estadisticas.svelte` es la pantalla y `MapaAciertos.svelte` el rosco o el campo con porcentajes.
@@ -179,6 +191,19 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Ctrl+Z corrige solo la última uva y no toca el tiempo.
 - La uva pendiente es del color de las letras, no verde: el verde es acierto. No se guarda en Puntuaciones.
 - La opción «Doce campanadas» (C) sale en Jugar en temporada o con el decorado puesto (`opcionesDe`).
+
+### El árbol
+
+- Juego por equipos (de 2 a 4) con presentador. Reglas aprobadas por David.
+- **Reglas** (`motor/arbol.ts`): en su turno, cada equipo elige tres opciones (1 adorno), definición (2) o letra a letra (3, y 1 menos por cada pista, dos como máximo). Un solo intento. Fallar no resta, pero el equipo siguiente puede robar una vez: 10 s y 1 adorno.
+- **La estrella:** con 10 adornos (o 6 u 8, se elige) se puede gastar el turno en una pregunta difícil. Si acierta, gana; si falla, pierde 3. No se roba.
+- El orden se sortea en cada partida. A las 12 rondas gana quien más adornos tenga, o hay empate.
+- `datos/retos.ts` sortea la pregunta según el reto y saca las opciones falsas de otras preguntas del banco. `Sesion.sacarTarjeta` la apunta como vista.
+- Ctrl+Z corrige solo la última jugada y vuelve a la pregunta en pausa.
+- **`compartido/arbol.ts` no debe importar el banco**: lo usa la pantalla grande. La definición y la respuesta no salen hacia ella hasta que se resuelve la pregunta.
+- `Arbol.svelte` (presentador), `MesaArbol.svelte` (las dos ventanas), `ArbolEquipo.svelte` (cada árbol), `arboles.ts` (sonidos), `arbol.css`, y `Guardados.svelte` (fila de jugadores guardados, también en `Inicio.svelte`).
+- Las bolas llevan el color del equipo. El abeto (`--abeto`) va apagado para que no parezca el verde de acierto.
+- Sale en Jugar (A) en temporada o con el decorado de Navidad, como las campanadas. No se guarda en Puntuaciones.
 
 ### Mecha corta
 
@@ -339,8 +364,8 @@ Pedido por David. Cada fase se planifica por bloques y no se programa hasta que 
 **Orden elegido por David el 16 de diciembre de 2026, con idea de tener la V1.0 en Nochebuena.** El detalle de cada cosa está en las fases de abajo. Lo marcado con (P) es propuesta de Claude y falta que David la apruebe:
 
 1. **Nombre nuevo de la app** y, si encaja, otra interfaz (P). Al renombrar, la carpeta `userData` debe seguir siendo la de siempre, o se pierden preguntas, puntuaciones y clave.
-2. **Equipos y perfiles**, con las transiciones entre pantallas como base (P: cada juego nuevo nace ya con su animación).
-3. **Juego del árbol de Navidad.** David quiere darle una vuelta a la puntuación y a los tipos de pregunta.
+2. **Equipos y perfiles** (hecho), con las transiciones entre pantallas como base (P: cada juego nuevo nace ya con su animación).
+3. **Juego del árbol de Navidad** (hecho).
 4. **Pulsador**, también con el móvil como pulsador, aprovechando `electron/moviles.js`.
 5. **Juegos nuevos**, por decidir cuáles. (P: Verdad o bulo, Prohibido decirlo, y Antes o después.)
 6. **Noche de concurso:** se elige qué juegos entran. Falta decidir cómo puntúa cada uno y cómo se gana.
@@ -389,7 +414,8 @@ Fuera de la V1.0 porque David no los eligió: Sin palabras, Tanda de penaltis, L
 No programar ninguno hasta que apruebe su plan.
 
 - **La bomba** («Mecha corta», plan aprobado y en marcha): se eligen temática, dificultad, número de jugadores, vidas de cada uno y tiempo para contestar. Se responde por turnos; quien falla o agota el tiempo pierde una vida, y gana el último que quede. **Cada jugador contesta desde su móvil.** Esto adelanta los móviles de la V2.0; el móvil como panel del presentador sigue aparcado.
-- **Juego del árbol de Navidad:** idea de David todavía sin desarrollar.
+- **Juego del árbol de Navidad:** hecho (ver «El árbol»).
+- **«Cinco alturas»** (idea de David, nombre de Claude): tablero de categorías con cinco niveles de dificultad y una apuesta final. Necesita unas 150 preguntas nuevas. Falta el plan detallado.
 
 ### Ideas por decidir
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enMano, type FaseMecha, type PartidaMecha } from "../compartido/mecha";
+  import Avatar from "./Avatar.svelte";
   import Bomba from "./Bomba.svelte";
   import Vidas from "./Vidas.svelte";
 
@@ -36,7 +37,7 @@
         style:--x={x}
         style:--y={y}
       >
-        <span class="mesa__nombre">{jugador.nombre}</span>
+        <span class="mesa__nombre">{#if jugador.cara}<Avatar cara={jugador.cara} />{/if}<span>{jugador.nombre}</span></span>
         {#if jugador.vidas === 0}
           <span class="mesa__estado">Fuera</span>
         {:else}

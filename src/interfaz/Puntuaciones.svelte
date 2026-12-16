@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { Cara } from "../datos/grupo";
+  import Avatar from "./Avatar.svelte";
   import {
     claveCategoria,
     claveDe,
@@ -14,8 +16,9 @@
     marcador: Marcador;
     volver: () => void;
     verEstadisticas: (jugador: string) => void;
+    caraDe: (nombre: string) => Cara | null;
   }
-  const { marcador, volver, verEstadisticas }: Props = $props();
+  const { marcador, volver, verEstadisticas, caraDe }: Props = $props();
 
   // El marcador no cambia mientras la app está abierta
   // svelte-ignore state_referenced_locally
@@ -106,6 +109,7 @@
         <ol class="filas">
           {#each puestos as p (claveDe(p.jugador))}
             {@const clave = claveDe(p.jugador)}
+            {@const cara = caraDe(p.jugador)}
             <li>
               <button
                 class="fila fila--puesto"
@@ -120,7 +124,7 @@
               >
                 <span class="fila__puesto">{p.puesto}</span>
                 <span class="fila__texto">
-                  <strong>{p.jugador}</strong>
+                  <strong>{#if cara}<Avatar {cara} />{/if}{p.jugador}</strong>
                   <span class="fila__definicion">
                     {contar(p.mejor.fallos, "fallo")}{sobra(p.mejor)} · {contar(p.partidas, "partida")}{categoria.modo === "duelo"
                       ? ` · ${contar(p.victorias, "victoria")}`

@@ -9,6 +9,7 @@
     verEntrada: () => void;
     camara: Camara;
     decorado: Decorado;
+    verJugadores: () => void;
   }
   let {
     silencio,
@@ -17,7 +18,8 @@
     alternarEntrada,
     verEntrada,
     camara = $bindable(),
-    decorado = $bindable()
+    decorado = $bindable(),
+    verJugadores
   }: Props = $props();
 
   const DECORADOS: { valor: Decorado; texto: string }[] = [
@@ -47,6 +49,8 @@
 
 <section class="inicio inicio--ajustes" aria-labelledby="titulo-ajustes">
   <h1 class="inicio__titulo" id="titulo-ajustes">Ajustes</h1>
+
+  <button class="btn btn--menor" type="button" onclick={verJugadores}>Jugadores y equipos</button>
 
   <label class="interruptor">
     Sonido

@@ -2,6 +2,7 @@ import type { Coleccion } from "../datos/coleccion";
 import type { ErrorIA, PeticionIA, RespuestaIA } from "../datos/generacion";
 import type { PeticionFutbolIA } from "../datos/generacionFutbol";
 import type { FutbolistaPropio } from "../datos/plantilla";
+import type { Grupo } from "../datos/grupo";
 import type { Pregunta } from "../datos/pregunta";
 import type { Puntuacion } from "../datos/puntuaciones";
 import type { EnvioMecha, RespuestaMovil } from "./mecha";
@@ -37,6 +38,8 @@ export interface PuentePresentador {
   guardarPuntuaciones(datos: { partidas: Puntuacion[] }): Promise<boolean>;
   leerFutbolistas(): Promise<Lectura<{ futbolistas: FutbolistaPropio[] }>>;
   guardarFutbolistas(datos: { futbolistas: FutbolistaPropio[] }): Promise<boolean>;
+  leerGrupo(): Promise<Lectura<Grupo>>;
+  guardarGrupo(grupo: Grupo): Promise<boolean>;
   /** La clave se puede guardar y borrar, pero no leer. */
   estadoIA(): Promise<{ hayClave: boolean; sePuedeGuardar: boolean }>;
   /** Comprueba la clave y la guarda cifrada. Devuelve null si todo va bien. */

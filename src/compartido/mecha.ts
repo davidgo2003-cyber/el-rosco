@@ -1,4 +1,5 @@
 /* Lo que enseña una partida de «Mecha corta» en las pantallas y en los móviles. */
+import type { Cara } from "../datos/grupo";
 import type { Letra } from "../datos/letras";
 import type { Pregunta, TipoPregunta } from "../datos/pregunta";
 import { ganadorDe, type EstadoMecha } from "../motor/mecha";
@@ -12,7 +13,7 @@ export type FaseMecha = Exclude<Fase, "configuracion">;
  * Al añadir un campo, hay que añadirlo también en electron/minijuegos.js.
  */
 export interface PartidaMecha {
-  jugadores: { nombre: string; vidas: number; conectado: boolean }[];
+  jugadores: { nombre: string; cara: Cara | null; vidas: number; conectado: boolean }[];
   /** Vidas con las que se empieza. */
   vidas: number;
   turno: number | null;
@@ -61,7 +62,7 @@ export function crearPartidaMecha(
   estado: EstadoMecha,
   vidas: number,
   preguntas: readonly Pregunta[],
-  quienes: (id: string) => { nombre: string; conectado: boolean },
+  quienes: (id: string) => { nombre: string; cara: Cara | null; conectado: boolean },
   intento: Intento | null
 ): PartidaMecha {
   const { fase, jugadores, turno, pregunta: numero, esperaMs, restanteMs, mechaMs } = estado;

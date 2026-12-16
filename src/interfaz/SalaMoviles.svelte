@@ -1,7 +1,8 @@
 <script lang="ts">
   import { direccionConCodigo } from "../compartido/moviles";
   import type { VistaMecha } from "../compartido/minijuegos";
-    import { crearQR, trazoQR } from "./qr";
+    import Avatar from "./Avatar.svelte";
+  import { crearQR, trazoQR } from "./qr";
 
   interface Props {
     sala: NonNullable<VistaMecha["sala"]>;
@@ -36,7 +37,9 @@
       {#if jugador}
         <li class="sala__ficha" data-conectado={jugador.conectado}>
           {#key jugador.saludos}
-            <span class="sala__nombre" class:sala__nombre--saluda={jugador.saludos > 0}>{jugador.nombre}</span>
+            <span class="sala__nombre" class:sala__nombre--saluda={jugador.saludos > 0}>
+              {#if jugador.cara}<Avatar cara={jugador.cara} />{/if}<span>{jugador.nombre}</span>
+            </span>
           {/key}
           {#if !jugador.conectado}<span class="sala__estado">sin conexión</span>{/if}
           {#if quitar}

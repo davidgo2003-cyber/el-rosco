@@ -3,6 +3,8 @@ import type { Letra } from "../datos/letras";
 import type { Pregunta, TipoPregunta } from "../datos/pregunta";
 import type { EstadoCampanadas, EstadoUva } from "../motor/campanadas";
 import type { Fase } from "../motor/tipos";
+import type { Cara } from "../datos/grupo";
+import type { VistaArbol } from "./arbol";
 import type { FaseMecha, PartidaMecha } from "./mecha";
 import type { JugadorMovil } from "./moviles";
 import type { Decorado, VistaPublica } from "./vista";
@@ -31,12 +33,12 @@ export interface VistaMecha {
   decorado: Decorado;
   fase: FaseMecha;
   /** Cómo entrar con el móvil y quién está ya. null durante la partida. */
-  sala: { direccion: string; codigo: string; plazas: number; jugadores: Omit<JugadorMovil, "id">[] } | null;
+  sala: { direccion: string; codigo: string; plazas: number; jugadores: (Omit<JugadorMovil, "id"> & { cara: Cara | null })[] } | null;
   partida: PartidaMecha | null;
 }
 
 /** Para añadir un minijuego, se suma aquí su vista. */
-export type VistaMinijuego = VistaCampanadas | VistaMecha;
+export type VistaMinijuego = VistaCampanadas | VistaMecha | VistaArbol;
 
 /** Todo lo que puede llegar a la pantalla del concursante. */
 export type VistaPantalla = VistaPublica | VistaMinijuego;

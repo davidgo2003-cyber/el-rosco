@@ -12,11 +12,11 @@ it("el menú principal no crece: los juegos van en submenús", () => {
   expect(OPCIONES.menu).toHaveLength(4);
 });
 
-it("las campanadas solo están entre los juegos y en su temporada, con una letra libre", () => {
+it("los juegos de Navidad solo están entre los juegos y en su temporada, con letras libres", () => {
   expect(opcionesDe("jugar", false)).toBe(OPCIONES.jugar);
   const letras = opcionesDe("jugar", true).map((o) => o.letra);
-  expect(letras).toContain("C");
-  expect(new Set(letras).size).toBe(OPCIONES.jugar.length + 1);
+  expect(letras).toEqual(expect.arrayContaining(["A", "C"]));
+  expect(new Set(letras).size).toBe(OPCIONES.jugar.length + 2);
   expect(opcionesDe("menu", true)).toBe(OPCIONES.menu);
 });
 

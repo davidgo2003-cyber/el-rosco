@@ -11,6 +11,7 @@ export function confetiPara(vista: VistaPantalla): number {
   if (vista.fase !== "fin") return 0;
   if (esMinijuego(vista)) {
     if (vista.minijuego === "mecha") return PIEZAS_RECORD;
+    if (vista.minijuego === "arbol") return vista.reto === "estrella" ? PIEZAS_PLENO : PIEZAS_RECORD;
     const uvas = contarUvas(vista.uvas);
     return uvas === CAMPANADAS ? PIEZAS_PLENO : uvas * 12;
   }

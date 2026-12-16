@@ -2,6 +2,7 @@
   import { verDesde, type VistaPublica } from "../compartido/vista";
   import { contarLetras } from "../motor/partida";
   import type { Turno } from "../motor/tipos";
+  import Avatar from "./Avatar.svelte";
   import type { Anotacion } from "./marcador";
   import Repaso from "./Repaso.svelte";
 
@@ -18,7 +19,7 @@
   const cuentas = $derived(JUGADORES.map((n) => contarLetras(verDesde(vista, n).rosco)));
 
   const titulo = $derived(
-    ganador === "empate" || ganador === null ? "¡Empate!" : `¡Gana ${verDesde(vista, ganador).nombre}!`
+    ganador === "empate" || ganador === null ? "¡Empate!" : `¡Victoria de ${verDesde(vista, ganador).nombre}!`
   );
   const motivo = $derived.by(() => {
     const [a, b] = cuentas;
@@ -36,9 +37,9 @@
 
   {#each JUGADORES as n (n)}
     {@const suya = verDesde(vista, n)}
-    <article class="final__jugador" data-jugador={n} data-gana={ganador === n}>
+    <article class="final__jugador" data-jugador={n} data-gana={ganador === n} data-color={suya.cara?.color}>
       <h2 class="final__nombre">
-        {suya.nombre}
+        <span class="final__quien">{#if suya.cara}<Avatar cara={suya.cara} />{/if}{suya.nombre}</span>
         <span class="final__tiempo">{suya.segundos > 0 ? `le sobraron ${suya.segundos} s` : "sin tiempo"}</span>
       </h2>
       <Repaso vista={suya} {compacto} titulo="Para repasar" anotacion={anotaciones[n] ?? null} />

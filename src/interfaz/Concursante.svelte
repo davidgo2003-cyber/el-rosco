@@ -4,7 +4,9 @@
   import { confetiPara } from "./celebracion";
   import Confeti from "./Confeti.svelte";
   import Esfera from "./Esfera.svelte";
+  import MesaArbol from "./MesaArbol.svelte";
   import FinalUvas from "./FinalUvas.svelte";
+  import Quien from "./Quien.svelte";
   import MesaMecha from "./MesaMecha.svelte";
   import SalaMoviles from "./SalaMoviles.svelte";
   import Escenario from "./Escenario.svelte";
@@ -35,14 +37,19 @@
       <h1 class="inicio__titulo">Mecha corta</h1>
       {#if vista.sala}<SalaMoviles sala={vista.sala} />{/if}
     </div>
-  {:else if esMinijuego(vista)}
+  {:else if esMinijuego(vista) && vista.minijuego === "arbol"}
+    <MesaArbol {vista} />
+  {:else if esMinijuego(vista) && vista.minijuego === "campanadas"}
     <div class="campanadas" data-final={vista.fase === "fin"}>
       <Esfera {vista} enGrande />
       {#if vista.fase === "fin"}<FinalUvas {vista} compacto />{/if}
     </div>
+  {:else if esMinijuego(vista)}
+    <div class="espera"></div>
   {:else if vista.duelo}
     <TableroDuelo {vista} enGrande />
   {:else}
+    <Quien jugador={vista} />
     <div class="tablero" data-final={vista.fase === "fin"}>
       {#if vista.formacion}
         <Campo {vista} formacion={vista.formacion} enGrande />

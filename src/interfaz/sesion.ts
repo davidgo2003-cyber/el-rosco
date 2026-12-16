@@ -1,11 +1,14 @@
 import { derived, get, readable, readonly, writable, type Readable } from "svelte/store";
 import { gruposPara, listarTematicas, sortearRapidas, sortearRosco, TEMATICA_GENERAL, type Filtro } from "../datos/banco";
+import { opcionesPara, sortearReto } from "../datos/retos";
 import { esCorrecta } from "../datos/correccion";
 import type { Casilla, Formacion } from "../datos/formaciones";
 import { sortearOnce } from "../datos/futbol";
 import { delTema, type FutbolistaPropio } from "../datos/plantilla";
 import type { Ficha, Pregunta } from "../datos/pregunta";
 import type { Juego, Modo } from "../datos/puntuaciones";
+import type { Tarjeta } from "../compartido/arbol";
+import type { Reto } from "../motor/arbol";
 import type { Motor } from "../motor/motor";
 import { turnoDe } from "../motor/partida";
 import type { TipoJugada, Turno } from "../motor/tipos";
@@ -67,6 +70,8 @@ export interface Sesion {
   responder(texto: string): Resultado | null;
   /** Preguntas cortas para un minijuego, cada una de una letra. No toca la partida. */
   sortearRapidas(cuantas: number, filtro: Filtro): Pregunta[];
+  /** Una pregunta del árbol que no sea ninguna de las usadas, y la apunta como vista. */
+  sacarTarjeta(reto: Reto, filtro: Filtro, usadas: readonly string[]): Tarjeta;
   /** Recuerda que estas preguntas ya han salido. */
   apuntarVistas(ids: readonly string[]): void;
 }
@@ -136,6 +141,14 @@ export function crearSesion(
     preguntasRival,
     apuntarVistas,
     sortearRapidas: (cuantas, filtro) => sortearRapidas([...gruposPara(get(banco), filtro), reserva], cuantas, vistas),
+
+    sacarTarjeta(reto, filtro, usadas) {
+      // Con la reserva al final: solo hace falta si el usuario ha ocultado casi todo
+      const todas = [...new Map([...reserva, ...get(banco)].map((p) => [p.id, p])).values()];
+      const pregunta = sortearReto(get(banco).length > 60 ? get(banco) : todas, reto, filtro, usadas, vistas);
+      apuntarVistas([pregunta.id]);
+      return { pregunta, opciones: reto === "opciones" ? opcionesPara(pregunta, todas) : null };
+    },
 
     prepararPartida(nuevos) {
       const { fase } = motor.obtenerEstado();

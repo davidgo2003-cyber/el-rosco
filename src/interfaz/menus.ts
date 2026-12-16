@@ -6,7 +6,7 @@ import type { Juego, Modo } from "./sesion";
 export type Nivel = "menu" | "jugar" | "modos" | "futbol" | "taller";
 export type Destino =
   | Exclude<Nivel, "menu">
-  | "campanadas" | "mecha" | "puntuaciones" | "preguntas" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
+  | "campanadas" | "arbol" | "mecha" | "puntuaciones" | "preguntas" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
 
 export interface Opcion {
   /** Ficha que la representa. No se puede repetir dentro del mismo nivel. */
@@ -18,13 +18,10 @@ export interface Opcion {
 }
 
 /** Solo se ve en Navidad, o con su decorado puesto. */
-const CAMPANADAS: Opcion = {
-  letra: "C",
-  nombre: "Doce campanadas",
-  detalle: "Cada acierto, una uva",
-  color: "#dfe9ff",
-  va: "campanadas"
-};
+const DE_NAVIDAD: readonly Opcion[] = [
+  { letra: "A", nombre: "El árbol", detalle: "Por equipos, a por la estrella", color: "#b79bff", va: "arbol" },
+  { letra: "C", nombre: "Doce campanadas", detalle: "Cada acierto, una uva", color: "#dfe9ff", va: "campanadas" }
+];
 
 /**
  * El menú principal no debe crecer: un juego nuevo va en "jugar" o en un submenú suyo,
@@ -67,10 +64,10 @@ export const NOMBRE_NIVEL: Record<Nivel, string> = {
   taller: "Preguntas"
 };
 
-/** Las opciones de un nivel. Las campanadas van detrás de los demás juegos. */
+/** Las opciones de un nivel. Los de Navidad van detrás de los demás juegos. */
 export function opcionesDe(nivel: Nivel, esNavidad: boolean): readonly Opcion[] {
   const opciones = OPCIONES[nivel];
-  return nivel === "jugar" && esNavidad ? [...opciones, CAMPANADAS] : opciones;
+  return nivel === "jugar" && esNavidad ? [...opciones, ...DE_NAVIDAD] : opciones;
 }
 
 export const PASO = 360 / LETRAS.length;

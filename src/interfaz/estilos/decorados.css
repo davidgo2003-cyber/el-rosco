@@ -38,6 +38,9 @@
   --bomba-caliente: #ffd0c0;
   --bomba-luz: #fff6d8;
   --mecha: #f1d9a6;
+  /* «El árbol»: apagado, para que no parezca el verde de acierto */
+  --abeto: #1d4a4d;
+  --tronco: #6b4630;
   --sobre-oro: #3a2600;
   --texto-bien: #7df0a8;
   --texto-mal: #ff9aa6;
@@ -736,4 +739,74 @@
 
 .muestra i:nth-child(2) {
   border-color: #ffc53a;
+}
+
+/* ----------------------------------------------------------
+   Colores de los jugadores y equipos: ninguno es el verde, el rojo ni el dorado de las jugadas
+   ---------------------------------------------------------- */
+
+[data-color="celeste"] {
+  --jugador: #62d0f5;
+}
+
+[data-color="azul"] {
+  --jugador: #7ea6ff;
+}
+
+[data-color="violeta"] {
+  --jugador: #b99bff;
+}
+
+[data-color="rosa"] {
+  --jugador: #ff9bc8;
+}
+
+[data-color="naranja"] {
+  --jugador: #ffa765;
+}
+
+[data-color="turquesa"] {
+  --jugador: #54d8c4;
+}
+
+[data-color="marron"] {
+  --jugador: #cfa07a;
+}
+
+[data-color="gris"] {
+  --jugador: #c2cada;
+}
+
+/* Sobre fondo claro, más oscuros para que se lea el nombre */
+
+[data-decorado="dia"] [data-color="celeste"] {
+  --jugador: #0a6f96;
+}
+
+[data-decorado="dia"] [data-color="azul"] {
+  --jugador: #2450c8;
+}
+
+[data-decorado="dia"] [data-color="violeta"] {
+  --jugador: #6a3fc4;
+}
+
+[data-decorado="dia"] [data-color="rosa"] {
+  --jugador: #b32a72;
+}
+
+[data-decorado="dia"] [data-color="naranja"] {
+  --jugador: #b04a10;
+}
+
+[data-decorado="dia"] [data-color="turquesa"] {
+  --jugador: #0b7568;
+}
+
+[data-decorado="dia"] [data-color="marron"] {
+  --jugador: #7d4a26;
+}
+
+[data-decorado="dia"] [data-color="gris"] {
+  --jugador: #55607a;
 }

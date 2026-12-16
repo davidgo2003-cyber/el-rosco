@@ -7,6 +7,7 @@
   import { crearVista, type VistaPublica } from "../compartido/vista";
   import AjustesJuego from "./Ajustes.svelte";
   import AvisoNavidad from "./AvisoNavidad.svelte";
+  import Arbol from "./Arbol.svelte";
   import Campanadas from "./Campanadas.svelte";
   import Campo from "./Campo.svelte";
   import BotonSonido from "./BotonSonido.svelte";
@@ -14,6 +15,7 @@
   import CrearConIA from "./CrearConIA.svelte";
   import Controles from "./Controles.svelte";
   import Entrada from "./Entrada.svelte";
+  import Jugadores from "./Jugadores.svelte";
   import Inicio from "./Inicio.svelte";
   import ControlesIndividual from "./ControlesIndividual.svelte";
   import Estadisticas from "./Estadisticas.svelte";
@@ -24,6 +26,7 @@
   import { movimientoReducido } from "./movimiento";
   import * as preferencias from "./preferencias";
   import Preguntas from "./Preguntas.svelte";
+  import Quien from "./Quien.svelte";
   import Puntuaciones from "./Puntuaciones.svelte";
   import Repaso from "./Repaso.svelte";
   import Rosco from "./Rosco.svelte";
@@ -35,6 +38,9 @@
   import { nombresDe, SEGUNDOS, type Ajustes, type Juego, type Modo, type Sesion } from "./sesion";
   import { temporadaDe } from "./temporada";
   import TableroDuelo from "./TableroDuelo.svelte";
+  import { conTransicion } from "./transicion";
+  import { caraDe } from "../datos/grupo";
+  import type { Plantel } from "./plantel";
   import type { Vestuario } from "./vestuario";
 
   interface Props {
@@ -42,8 +48,9 @@
     biblioteca: Biblioteca;
     marcador: Marcador;
     vestuario: Vestuario;
+    plantel: Plantel;
   }
-  const { sesion, biblioteca, marcador, vestuario }: Props = $props();
+  const { sesion, biblioteca, marcador, vestuario, plantel }: Props = $props();
 
   // La sesión no cambia mientras la app está abierta
   // svelte-ignore state_referenced_locally
@@ -54,6 +61,9 @@
   const { partidas: puntuaciones, anotaciones } = marcador;
   // svelte-ignore state_referenced_locally
   const { propios } = vestuario;
+  // svelte-ignore state_referenced_locally
+  const { grupo } = plantel;
+  const suCara = (nombre: string) => caraDe($grupo, nombre);
 
   const partida = readable(motor.obtenerEstado(), (avisar) => motor.suscribir(avisar));
 
@@ -62,7 +72,7 @@
   let viendoEntrada = $state(preferencias.leerEntrada() && !movimientoReducido());
   $effect(() => preferencias.guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | Nivel | "campanadas" | "mecha" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes";
+  type Nombre = "entrada" | Nivel | "campanadas" | "arbol" | "mecha" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes" | "jugadores";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
   let seccion = $state.raw<{ nombre: Nombre; tematica?: string; jugador?: string; desde?: Nombre }>({
@@ -76,7 +86,8 @@
     const { nombre } = seccion;
     return nombre === "entrada" || esNivel(nombre) ? nombre : "oculto";
   });
-  const ir = (nombre: Nombre) => (seccion = { nombre });
+  const abrir = (nueva: typeof seccion) => conTransicion(() => (seccion = nueva));
+  const ir = (nombre: Nombre) => abrir({ nombre });
 
   function elegir(destino: Destino) {
     if (typeof destino === "string") return ir(destino);
@@ -96,6 +107,7 @@
     modos: "jugar",
     futbol: "jugar",
     campanadas: "jugar",
+    arbol: "jugar",
     mecha: "jugar",
     inicio: juego === "futbol" ? "futbol" : "modos",
     ajustes: "menu"
@@ -111,6 +123,7 @@
     else if ($partida.fase !== "configuracion") return;
     else if (seccion.nombre === "puntuaciones") ir("menu");
     else if (seccion.nombre === "estadisticas") ir("puntuaciones");
+    else if (seccion.nombre === "jugadores") ir(seccion.desde ?? "ajustes");
   }
 
   const pregunta = $derived($partida.actual === null ? null : ($preguntas[$partida.actual] ?? null));
@@ -147,12 +160,12 @@
     const formacion = $ajustes.juego === "futbol" ? $ajustes.formacion : null;
     const ambiente = { tematica: formacion ?? $ajustes.tematica, camara, decorado, formacion };
     if (!$partida.duelo) {
-      return crearVista($partida, $preguntas, $ajustes.nombre, ambiente, $anotaciones[0]?.tipo === "record");
+      return crearVista($partida, $preguntas, $ajustes.nombre, ambiente, $anotaciones[0]?.tipo === "record", null, suCara);
     }
     const nombres = nombresDe($ajustes);
     const { turno } = $partida.duelo;
     const rival = { nombre: nombres[1 - turno]!, preguntas: $preguntasRival };
-    return crearVista($partida, $preguntas, nombres[turno], ambiente, false, rival);
+    return crearVista($partida, $preguntas, nombres[turno], ambiente, false, rival, suCara);
   });
   const enTexto = $derived(JSON.stringify(vista));
   const enPantalla = $derived(minijuego ?? vista);
@@ -186,8 +199,10 @@
   function jugar(nuevos: Ajustes) {
     // Jugando a solas no hay a quien enseñar la otra pantalla
     if (nuevos.modo === "individual") window.presentador?.cerrarPantalla();
-    sesion.prepararPartida(nuevos);
-    seccion = { nombre: "inicio" };
+    conTransicion(() => {
+      sesion.prepararPartida(nuevos);
+      seccion = { nombre: "inicio" };
+    });
   }
 
   function alternarPantalla() {
@@ -207,7 +222,8 @@
       <Puntuaciones
         {marcador}
         volver={() => ir("menu")}
-        verEstadisticas={(jugador) => (seccion = { nombre: "estadisticas", jugador })}
+        verEstadisticas={(jugador) => abrir({ nombre: "estadisticas", jugador })}
+        caraDe={suCara}
       />
     {:else if seccion.nombre === "estadisticas"}
       <Estadisticas partidas={$puntuaciones} inicial={seccion.jugador} volver={() => ir("puntuaciones")} />
@@ -221,9 +237,9 @@
         volver={() => ir(seccion.desde ?? "taller")}
         jugar={(tematica, elegido) => {
           juego = elegido;
-          seccion = { nombre: "inicio", tematica };
+          abrir({ nombre: "inicio", tematica });
         }}
-        revisar={(tematica) => (seccion = { nombre: "preguntas", tematica })}
+        revisar={(tematica) => abrir({ nombre: "preguntas", tematica })}
       />
     {:else if seccion.nombre === "ajustes"}
       <AjustesJuego
@@ -234,11 +250,26 @@
         {verEntrada}
         bind:camara
         bind:decorado
+        verJugadores={() => abrir({ nombre: "jugadores", desde: "ajustes" })}
       />
+    {:else if seccion.nombre === "jugadores"}
+      <Jugadores {plantel} conocidos={listarJugadores($puntuaciones)} volver={() => ir(seccion.desde ?? "ajustes")} />
     {:else if seccion.nombre === "campanadas"}
       <Campanadas
         {sesion}
         tematicas={$tematicas}
+        {decorado}
+        sonar={sonidos.tocar}
+        publicar={(nueva) => (minijuego = nueva)}
+        {pantalla}
+        {alternarPantalla}
+        {alternarSilencio}
+      />
+    {:else if seccion.nombre === "arbol"}
+      <Arbol
+        {sesion}
+        tematicas={$tematicas}
+        grupo={$grupo}
         {decorado}
         sonar={sonidos.tocar}
         publicar={(nueva) => (minijuego = nueva)}
@@ -251,6 +282,7 @@
         {sesion}
         tematicas={$tematicas}
         {decorado}
+        caraDe={suCara}
         sonar={sonidos.tocar}
         publicar={(nueva) => (minijuego = nueva)}
         {pantalla}
@@ -272,10 +304,12 @@
         banco={$banco}
         propios={$propios}
         jugadores={listarJugadores($puntuaciones)}
+        grupo={$grupo}
+        verJugadores={() => abrir({ nombre: "jugadores", desde: "inicio" })}
         {jugar}
         {pantalla}
         {alternarPantalla}
-        crearConIA={() => (seccion = { nombre: "ia", desde: "inicio" })}
+        crearConIA={() => abrir({ nombre: "ia", desde: "inicio" })}
       />
     {/if}
   {:else}
@@ -283,6 +317,7 @@
     {#if vista.duelo}
       <TableroDuelo {vista} definicion={pregunta?.definicion} {respuesta} anotaciones={$anotaciones} />
     {:else}
+      <Quien jugador={vista} />
       <div class="tablero" data-final={$partida.fase === "fin"}>
         {#if vista.formacion}
           <Campo {vista} formacion={vista.formacion} definicion={pregunta?.definicion} {respuesta} />

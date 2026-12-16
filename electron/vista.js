@@ -1,6 +1,7 @@
 // Revisa lo que el presentador manda a la pantalla del concursante.
 // Copia solo los campos conocidos: cualquier otro dato (una definición o una
 // respuesta en plena partida, por ejemplo) se queda aquí.
+const { copiarCara, esCara } = require("./grupo");
 const { limpiarMinijuego } = require("./minijuegos");
 
 const FASES = ["configuracion", "listo", "jugando", "pausa", "fin"];
@@ -30,6 +31,7 @@ const esLado = (l) =>
   l !== null &&
   typeof l === "object" &&
   esTexto(l.nombre, 40) &&
+  esCara(l.cara) &&
   esEntero(l.segundos, 3600) &&
   esLista(l.rosco) &&
   l.rosco.every(esCasilla) &&
@@ -46,8 +48,9 @@ const esDuelo = (d) =>
   d.jugadores.every(esLado);
 
 /** Lo que se ve de un jugador. El repaso lleva respuestas: solo pasa con la partida acabada. */
-const copiarLado = ({ nombre, segundos, rosco, actual, repaso }, fase) => ({
+const copiarLado = ({ nombre, cara, segundos, rosco, actual, repaso }, fase) => ({
   nombre,
+  cara: copiarCara(cara),
   segundos,
   rosco: rosco.map(({ letra, estado }) => ({ letra, estado })),
   actual,

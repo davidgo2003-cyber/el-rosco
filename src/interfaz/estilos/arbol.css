@@ -1,0 +1,633 @@
+/* ==========================================================
+   El árbol
+   ========================================================== */
+
+.bosque {
+  --alto-arbol: clamp(8rem, 32vh, 26rem);
+  width: min(80rem, 100%);
+  display: grid;
+  gap: clamp(0.6rem, 2vh, 1.4rem);
+}
+
+.game--concursante .bosque {
+  --alto-arbol: 46vh;
+  width: 100%;
+}
+
+.game:has(.bosque) {
+  gap: clamp(0.6rem, 2vh, 1.5rem);
+  padding-block: clamp(0.6rem, 2vh, 1.5rem);
+}
+
+.bosque p,
+.bosque h1 {
+  margin: 0;
+}
+
+.bosque__fila {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.5rem, 3vw, 3.5rem);
+}
+
+/* ---------- Cada árbol ---------- */
+
+.arbol {
+  min-width: 0;
+  flex: 0 1 18rem;
+  display: grid;
+  justify-items: center;
+  opacity: 0.8;
+  transition: opacity 0.4s ease, scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+  transform-origin: 50% 100%;
+  scale: 0.92;
+}
+
+.arbol:is([data-activo="true"], [data-gana="true"]) {
+  opacity: 1;
+  scale: 1;
+}
+
+.arbol[data-perdedor="true"] {
+  opacity: 0.55;
+}
+
+.arbol__dibujo {
+  height: var(--alto-arbol);
+  max-width: 100%;
+  overflow: visible;
+}
+
+.arbol__sombra {
+  fill: rgb(0 0 0 / 0.3);
+}
+
+.arbol[data-activo="true"] .arbol__sombra,
+.arbol[data-gana="true"] .arbol__sombra {
+  fill: rgb(from var(--jugador) r g b / 0.65);
+}
+
+.arbol__tronco {
+  fill: var(--tronco);
+}
+
+.arbol__rama {
+  fill: var(--abeto);
+  stroke: rgb(from var(--ink) r g b / 0.22);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.arbol__rama[data-piso="1"] {
+  fill: color-mix(in oklab, var(--abeto), white 7%);
+}
+
+.arbol__rama[data-piso="2"] {
+  fill: color-mix(in oklab, var(--abeto), white 14%);
+}
+
+.adorno {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.adorno__bola {
+  fill: var(--jugador);
+  stroke: rgb(0 0 0 / 0.25);
+}
+
+.adorno[data-tono="1"] .adorno__bola {
+  fill: color-mix(in oklab, var(--jugador), white 55%);
+}
+
+.adorno[data-tono="2"] .adorno__bola {
+  fill: color-mix(in oklab, var(--jugador), black 22%);
+}
+
+.adorno__gancho,
+.adorno__banda {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.7);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.adorno__brillo {
+  fill: rgb(255 255 255 / 0.75);
+}
+
+.arbol__estrella {
+  fill: rgb(from var(--ink) r g b / 0.08);
+  stroke: rgb(from var(--ink) r g b / 0.4);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 0.5s ease, stroke 0.5s ease;
+}
+
+.arbol:is([data-estrella="cerca"], [data-estrella="reto"]) .arbol__estrella {
+  fill: rgb(from var(--oro-luz) r g b / 0.3);
+  stroke: var(--oro-luz);
+  stroke-dasharray: none;
+  animation: estrella-late 1.8s ease-in-out infinite alternate;
+}
+
+.arbol[data-estrella="reto"] .arbol__estrella {
+  animation-duration: 0.45s;
+}
+
+.arbol[data-estrella="ganada"] .arbol__estrella {
+  fill: var(--oro-luz);
+  stroke: white;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 10px var(--oro-luz));
+  animation: estrella-llega 1s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes estrella-late {
+  to {
+    transform: scale(1.18) rotate(6deg);
+    fill: rgb(from var(--oro-luz) r g b / 0.75);
+  }
+}
+
+@keyframes estrella-llega {
+  from {
+    transform: translateY(-120px) scale(3) rotate(-200deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1.35);
+  }
+}
+
+.arbol__nombre {
+  --avatar: 1.7em;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 700;
+  font-size: clamp(1rem, 2.5vh, 1.4rem);
+  color: var(--jugador);
+  white-space: nowrap;
+}
+
+.game--concursante .arbol__nombre {
+  font-size: 3.6vh;
+}
+
+.arbol__nombre span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arbol__cuenta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  color: var(--ink-soft);
+}
+
+.arbol__cuenta strong {
+  display: inline-block;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(1.4rem, 3.6vh, 2.2rem);
+  line-height: 1.1;
+  color: var(--ink);
+  animation: cuenta-cambia 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.game--concursante .arbol__cuenta {
+  font-size: 2.8vh;
+}
+
+.game--concursante .arbol__cuenta strong {
+  font-size: 5vh;
+}
+
+@keyframes cuenta-cambia {
+  40% {
+    transform: scale(1.5);
+  }
+}
+
+/* ---------- Panel ---------- */
+
+.bosque__panel {
+  box-sizing: border-box;
+  min-height: clamp(12.5rem, 31vh, 20rem);
+  padding: clamp(0.7rem, 2vh, 1.3rem) clamp(1rem, 2.5vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.4vh, 0.9rem);
+  border: 2px solid rgb(from var(--cyan) r g b / 0.3);
+  border-radius: 1.5rem;
+  background: rgb(from var(--panel) r g b / 0.8);
+  transition: border-color 0.3s ease;
+}
+
+.game--concursante .bosque__panel {
+  min-height: 29vh;
+  font-size: 3vh;
+}
+
+.bosque__panel[data-tono="acierto"] {
+  border-color: var(--green);
+  animation: panel-bien 0.5s ease;
+}
+
+.bosque__panel[data-tono="fallo"] {
+  border-color: var(--red);
+  animation: panel-mal 0.45s ease;
+}
+
+@keyframes panel-bien {
+  40% {
+    transform: scale(1.02);
+    box-shadow: 0 0 50px rgb(from var(--green) r g b / 0.6);
+  }
+}
+
+@keyframes panel-mal {
+  20%,
+  60% {
+    transform: translateX(-10px);
+  }
+  40%,
+  80% {
+    transform: translateX(10px);
+  }
+}
+
+.bosque__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 1.5rem;
+}
+
+.bosque__titular {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 4.4vh, 2.6rem);
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.game--concursante .bosque__titular {
+  font-size: 6.4vh;
+}
+
+.bosque:is([data-fase="fin"], [data-fase="listo"]) .bosque__panel {
+  text-align: center;
+  align-items: center;
+}
+
+.bosque__ronda,
+.bosque__apuesta {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.bosque__texto {
+  font-size: clamp(1.05rem, 2.8vh, 1.5rem);
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.bosque__definicion {
+  font-size: clamp(1.2rem, 3.4vh, 1.9rem);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.bosque__pista {
+  font-size: clamp(1.3rem, 4.5vh, 3rem);
+}
+
+.bosque__pista strong {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: 1.7em;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.bosque__ayudas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+}
+
+.game--concursante .bosque__ayudas {
+  justify-content: center;
+}
+
+.bosque .bosque__secreto {
+  width: fit-content;
+  font-size: clamp(1.1rem, 2.8vh, 1.5rem);
+}
+
+.bosque__respuesta {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.8rem, 5.5vh, 3.4rem);
+  line-height: 1.1;
+}
+
+.game--concursante .bosque__respuesta {
+  font-size: 7.5vh;
+}
+
+.game--concursante .bosque__texto {
+  font-size: 3.4vh;
+}
+
+/* ---------- Adornos en juego ---------- */
+
+.premio {
+  display: inline-flex;
+  gap: 0.3em;
+}
+
+.premio__bola {
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, white, var(--cyan) 45%);
+}
+
+.bosque__cabecera .premio {
+  font-size: clamp(1.2rem, 3vh, 2rem);
+}
+
+/* ---------- Elegir ---------- */
+
+.retos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.2vw, 1rem);
+}
+
+.reto {
+  position: relative;
+  padding: clamp(0.5rem, 1.6vh, 1.1rem) 0.6rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.35em;
+  border: 2px solid rgb(from var(--cyan) r g b / 0.45);
+  border-radius: 1.1rem;
+  background: rgb(from var(--cyan) r g b / 0.1);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, translate 0.2s ease;
+}
+
+.game--concursante .reto {
+  pointer-events: none;
+}
+
+.reto:hover:enabled {
+  background: rgb(from var(--cyan) r g b / 0.25);
+  translate: 0 -3px;
+}
+
+.reto:focus-visible,
+.alternativa:focus-visible {
+  outline: 3px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.reto--estrella:enabled {
+  border-color: var(--gold);
+  background: rgb(from var(--gold) r g b / 0.22);
+  box-shadow: 0 0 26px rgb(from var(--gold) r g b / 0.35);
+}
+
+.reto:disabled {
+  border-style: dashed;
+  opacity: 0.55;
+  cursor: default;
+}
+
+.reto__nombre {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.25em;
+  line-height: 1.1;
+}
+
+.reto__detalle {
+  font-size: 0.85em;
+  color: var(--ink-soft);
+}
+
+.reto__tecla {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.6rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Tres opciones ---------- */
+
+.alternativas {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.alternativa {
+  padding: clamp(0.45rem, 1.4vh, 1rem) 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  border: 2px solid rgb(from var(--cyan) r g b / 0.45);
+  border-radius: 0.9rem;
+  background: rgb(from var(--cyan) r g b / 0.1);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.15em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.game--concursante .alternativa {
+  font-size: 1.4em;
+  pointer-events: none;
+}
+
+.alternativa__numero {
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--blue-600);
+  color: var(--sobre-ficha);
+}
+
+/* Solo la ve quien presenta */
+.alternativa[data-buena="true"] {
+  border-color: var(--gold);
+}
+
+.alternativa[data-fallada="true"] {
+  border-color: var(--red);
+  text-decoration: line-through;
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---------- Letra a letra ---------- */
+
+.tapada {
+  --casilla: clamp(1.5rem, 4.4vh, 2.6rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem calc(var(--casilla) * 0.6);
+}
+
+.game--concursante .tapada {
+  --casilla: min(8.5vh, 4.6vw);
+  justify-content: center;
+}
+
+.tapada__palabra {
+  display: flex;
+  gap: calc(var(--casilla) * 0.12);
+}
+
+.tapada__letra {
+  width: var(--casilla);
+  height: calc(var(--casilla) * 1.15);
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--casilla) * 0.2);
+  border: 2px solid rgb(from var(--cyan) r g b / 0.5);
+  background: rgb(from var(--cyan) r g b / 0.08);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--casilla) * 0.75);
+  line-height: 1;
+}
+
+.tapada__letra[data-vista="true"] {
+  border-color: var(--blue-400);
+  background: var(--blue-600);
+  color: var(--sobre-ficha);
+  animation: letra-sale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes letra-sale {
+  from {
+    transform: rotateX(90deg) scale(0.8);
+  }
+}
+
+/* ---------- Tiempo ---------- */
+
+.cuenta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.2em;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.cuenta__barra {
+  height: clamp(0.5rem, 1.4vh, 0.9rem);
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(from var(--ink) r g b / 0.14);
+}
+
+.cuenta__barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cyan);
+  transform-origin: 0 50%;
+  transition: scale 1s linear;
+}
+
+.cuenta__segundos {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(1.4rem, 3.8vh, 2.4rem);
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cuenta[data-aviso="true"] .cuenta__barra span {
+  background: var(--red);
+}
+
+.cuenta[data-aviso="true"] .cuenta__segundos {
+  color: var(--texto-mal);
+}
+
+/* ---------- Preparar la partida ---------- */
+
+.inicio.inicio--arbol {
+  width: min(44rem, 100%);
+  gap: clamp(0.4rem, 1.35vh, 1.3rem);
+}
+
+.inicio__equipos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.inicio__mitades {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.inicio__mitades .opciones {
+  height: 100%;
+}
+
+.inicio__mitades .opcion {
+  display: grid;
+  align-content: center;
+}
+
+.inicio--arbol .opcion,
+.inicio__equipos .campo__entrada {
+  padding-block: 0.4rem;
+}
+
+@media (max-height: 760px) {
+  .inicio--arbol {
+    padding-block: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arbol,
+  .arbol__estrella,
+  .cuenta__barra span {
+    transition: none;
+  }
+
+  .arbol .arbol__estrella,
+  .arbol__cuenta strong,
+  .bosque .bosque__panel,
+  .tapada .tapada__letra {
+    animation: none;
+  }
+}

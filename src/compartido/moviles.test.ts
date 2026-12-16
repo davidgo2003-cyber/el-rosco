@@ -186,7 +186,7 @@ describe("servidor de los móviles", () => {
       ids: sala.jugadores.map((j) => j.id),
       definicion: "PREGUNTA",
       partida: {
-        jugadores: sala.jugadores.map(({ nombre, conectado }) => ({ nombre, conectado, vidas: 3 })),
+        jugadores: sala.jugadores.map(({ nombre, conectado }) => ({ nombre, cara: null, conectado, vidas: 3 })),
         vidas: 3,
         turno: 0,
         numero: 4,

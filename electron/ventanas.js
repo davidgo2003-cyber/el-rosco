@@ -5,6 +5,7 @@ const path = require("node:path");
 const { crearAlmacen } = require("./almacen");
 const { exportarPreguntas, importarPreguntas } = require("./dialogos");
 const { limpiarFutbolistas } = require("./futbolistas");
+const { limpiarGrupo } = require("./grupo");
 const { crearIA } = require("./ia");
 const { crearMoviles } = require("./moviles");
 const { limpiarColeccion } = require("./preguntas");
@@ -172,6 +173,10 @@ function atenderMensajes() {
   const futbolistas = crearAlmacen(enDatos("futbolistas.json"), limpiarFutbolistas);
   responderPresentador("futbolistas:leer", () => futbolistas.leer());
   responderPresentador("futbolistas:guardar", (dato) => futbolistas.guardar(dato));
+
+  const grupo = crearAlmacen(enDatos("jugadores.json"), limpiarGrupo);
+  responderPresentador("grupo:leer", () => grupo.leer());
+  responderPresentador("grupo:guardar", (dato) => grupo.guardar(dato));
 
   ia = crearIA((letras) => presentador?.webContents.send("ia:avance", letras));
   responderPresentador("ia:estado", () => ia.estado());
