@@ -282,13 +282,18 @@
   text-align: left;
 }
 
-/* Elegir la formación, al lado del nombre */
+.inicio__fila--mitad {
+  grid-template-columns: 5fr 6fr;
+}
+
+/* Elegir la formación o la dificultad, en media fila */
 .opciones--juntas {
   gap: 0.35rem;
 }
 
 .opciones--juntas .opcion {
   padding-inline: 0.2rem;
+  font-size: 0.95rem;
   white-space: nowrap;
 }
 

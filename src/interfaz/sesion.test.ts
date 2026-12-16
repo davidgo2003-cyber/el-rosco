@@ -4,7 +4,7 @@ import { BANCO_LOCAL } from "../datos/banco";
 import { crearMotor, type Motor } from "../motor/motor";
 import { crearSesion, type Ajustes, type Sesion } from "./sesion";
 
-const AJUSTES: Ajustes = { juego: "rosco", formacion: "4-3-3", modo: "familiar", nombre: " Ana ", rival: " Luis ", segundos: 90, tematica: "general", nivel: "dificil" };
+const AJUSTES: Ajustes = { juego: "rosco", formacion: "4-3-3", tema: "", modo: "familiar", nombre: " Ana ", rival: " Luis ", segundos: 90, tematica: "general", nivel: "dificil" };
 
 const dificultadDe = (id: string) => BANCO_LOCAL.find((p) => p.id === id)?.dificultad ?? 0;
 

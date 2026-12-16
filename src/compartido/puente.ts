@@ -1,5 +1,7 @@
 import type { Coleccion } from "../datos/coleccion";
 import type { ErrorIA, PeticionIA, RespuestaIA } from "../datos/generacion";
+import type { PeticionFutbolIA } from "../datos/generacionFutbol";
+import type { FutbolistaPropio } from "../datos/plantilla";
 import type { Pregunta } from "../datos/pregunta";
 import type { Puntuacion } from "../datos/puntuaciones";
 import type { VistaPublica } from "./vista";
@@ -31,15 +33,18 @@ export interface PuentePresentador {
   exportarPreguntas(nombre: string, preguntas: Pregunta[]): Promise<"guardado" | "cancelado" | "error">;
   leerPuntuaciones(): Promise<Lectura<{ partidas: Puntuacion[] }>>;
   guardarPuntuaciones(datos: { partidas: Puntuacion[] }): Promise<boolean>;
+  leerFutbolistas(): Promise<Lectura<{ futbolistas: FutbolistaPropio[] }>>;
+  guardarFutbolistas(datos: { futbolistas: FutbolistaPropio[] }): Promise<boolean>;
   /** La clave se puede guardar y borrar, pero no leer. */
   estadoIA(): Promise<{ hayClave: boolean; sePuedeGuardar: boolean }>;
   /** Comprueba la clave y la guarda cifrada. Devuelve null si todo va bien. */
   guardarClaveIA(clave: string): Promise<ErrorIA | null>;
   borrarClaveIA(): Promise<void>;
   pedirPreguntasIA(peticion: PeticionIA): Promise<RespuestaIA>;
+  pedirFutbolistasIA(peticion: PeticionFutbolIA): Promise<RespuestaIA>;
   cancelarIA(): void;
   abrirConsolaIA(): void;
-  /** Avisa de las letras que van llegando. Devuelve una función para dejar de escuchar. */
+  /** Avisa de las letras, o los puestos, que van llegando. Devuelve una función para dejar de escuchar. */
   alAvanzarIA(avisar: (letras: string[]) => void): () => void;
 }
 

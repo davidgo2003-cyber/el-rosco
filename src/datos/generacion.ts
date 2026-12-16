@@ -37,7 +37,7 @@ export interface Uso {
   salida: number;
 }
 
-export type RespuestaIA = { bien: true; preguntas: unknown[]; uso: Uso } | { bien: false; error: ErrorIA };
+export type RespuestaIA = { bien: true; lista: unknown[]; uso: Uso } | { bien: false; error: ErrorIA };
 
 export interface Encargo {
   tematica: string;
@@ -88,7 +88,7 @@ export async function generarRosco(
     uso.salida += respuesta.uso.salida;
 
     correcciones = [];
-    for (const dato of respuesta.preguntas) {
+    for (const dato of respuesta.lista) {
       const pregunta = preparar(dato, tematica, nivel, nuevoId);
       if (!pregunta || buenas.has(pregunta.letra)) continue;
 
@@ -140,7 +140,7 @@ function preparar(dato: unknown, tematica: string, nivel: Nivel, nuevoId: () => 
 }
 
 /** El nivel elegido manda: si no, la pregunta no saldría al jugar con ese nivel. */
-function ajustarDificultad(valor: unknown, nivel: Nivel): Dificultad {
+export function ajustarDificultad(valor: unknown, nivel: Nivel): Dificultad {
   const dificultad: Dificultad = valor === 1 || valor === 2 || valor === 3 ? valor : 2;
   if (nivel === "facil") return 1;
   if (nivel === "dificil" && dificultad === 1) return 2;

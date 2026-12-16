@@ -12,7 +12,7 @@ import { crearMotor } from "../motor/motor";
 import { crearMarcador } from "./marcador";
 import type { Ajustes } from "./sesion";
 
-const AJUSTES: Ajustes = { juego: "rosco", formacion: "4-3-3", modo: "familiar", nombre: "Ana", rival: "", segundos: 150, tematica: "general", nivel: "mezclado" };
+const AJUSTES: Ajustes = { juego: "rosco", formacion: "4-3-3", tema: "", modo: "familiar", nombre: "Ana", rival: "", segundos: 150, tematica: "general", nivel: "mezclado" };
 let carpeta: string;
 
 beforeEach(async () => void (carpeta = await mkdtemp(join(tmpdir(), "rosco-"))));

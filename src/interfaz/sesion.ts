@@ -2,7 +2,8 @@ import { derived, get, readable, readonly, writable, type Readable } from "svelt
 import { gruposPara, listarTematicas, sortearRosco, TEMATICA_GENERAL, type Filtro } from "../datos/banco";
 import { esCorrecta } from "../datos/correccion";
 import type { Casilla, Formacion } from "../datos/formaciones";
-import { FUTBOLISTAS, sortearOnce } from "../datos/futbol";
+import { sortearOnce } from "../datos/futbol";
+import { delTema, type FutbolistaPropio } from "../datos/plantilla";
 import type { Ficha, Pregunta } from "../datos/pregunta";
 import type { Juego, Modo } from "../datos/puntuaciones";
 import type { Motor } from "../motor/motor";
@@ -24,6 +25,8 @@ export interface Ajustes extends Filtro {
   segundos: number;
   /** Solo cuenta en el fútbol, que no usa la temática. */
   formacion: Formacion;
+  /** Tema de los futbolistas propios, o una cadena vacía para jugar con los del juego. */
+  tema: string;
 }
 
 /** Cómo se llama a cada jugador de un duelo, aunque no haya escrito su nombre. */
@@ -73,7 +76,7 @@ export interface Memoria {
 const SIN_MEMORIA: Memoria = { leer: () => [], guardar: () => undefined };
 
 /** Las mismas listas sin las preguntas que ya tiene el otro jugador. */
-function sinRepetir<T extends { id: string }>(grupos: readonly (readonly T[])[], suyas: readonly Ficha[]) {
+function sinRepetir(grupos: readonly (readonly Pregunta[])[], suyas: readonly Ficha[]) {
   const usadas = new Set(suyas.map((p) => p.id));
   return grupos.map((grupo) => grupo.filter((p) => !usadas.has(p.id)));
 }
@@ -84,7 +87,8 @@ export function crearSesion(
   banco: Readable<readonly Pregunta[]>,
   /** Preguntas del juego, por si el usuario ha ocultado todas las de una letra. */
   reserva: readonly Pregunta[],
-  memoria: Memoria = SIN_MEMORIA
+  memoria: Memoria = SIN_MEMORIA,
+  futbolistas: Readable<readonly FutbolistaPropio[]> = readable([])
 ): Sesion {
   const tematicas = derived(banco, listarTematicas);
   const ajustes = writable<Ajustes>({
@@ -95,7 +99,8 @@ export function crearSesion(
     segundos: SEGUNDOS.rosco,
     tematica: TEMATICA_GENERAL,
     nivel: "mezclado",
-    formacion: "4-3-3"
+    formacion: "4-3-3",
+    tema: ""
   });
   /** Un rosco de preguntas por jugador. */
   const roscos = writable<readonly (readonly Ficha[])[]>([]);
@@ -132,12 +137,10 @@ export function crearSesion(
       const sorteados: (readonly Ficha[])[] = [];
       if (elegidos.juego === "futbol") {
         const { formacion, nivel } = elegidos;
-        const once = sortearOnce(formacion, nivel, vistas);
+        const propios = delTema(get(futbolistas), elegidos.tema);
+        const once = sortearOnce(formacion, nivel, { vistas, propios });
         sorteados.push(once);
-        if (duelo) {
-          const [libres] = sinRepetir([FUTBOLISTAS], once);
-          sorteados.push(sortearOnce(formacion, nivel, vistas, Math.random, libres));
-        }
+        if (duelo) sorteados.push(sortearOnce(formacion, nivel, { vistas, propios, rival: once }));
       } else {
         const grupos = [...gruposPara(get(banco), elegidos), reserva];
         const rosco = sortearRosco(grupos, vistas);

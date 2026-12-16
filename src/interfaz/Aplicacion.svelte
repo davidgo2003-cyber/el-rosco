@@ -30,8 +30,15 @@
   import { crearSonidos } from "./sonidos";
   import { nombresDe, SEGUNDOS, type Ajustes, type Juego, type Modo, type Sesion } from "./sesion";
   import TableroDuelo from "./TableroDuelo.svelte";
+  import type { Vestuario } from "./vestuario";
 
-  const { sesion, biblioteca, marcador }: { sesion: Sesion; biblioteca: Biblioteca; marcador: Marcador } = $props();
+  interface Props {
+    sesion: Sesion;
+    biblioteca: Biblioteca;
+    marcador: Marcador;
+    vestuario: Vestuario;
+  }
+  const { sesion, biblioteca, marcador, vestuario }: Props = $props();
 
   // La sesión no cambia mientras la app está abierta
   // svelte-ignore state_referenced_locally
@@ -40,6 +47,8 @@
   const { banco } = biblioteca;
   // svelte-ignore state_referenced_locally
   const { partidas: puntuaciones, anotaciones } = marcador;
+  // svelte-ignore state_referenced_locally
+  const { propios } = vestuario;
 
   const partida = readable(motor.obtenerEstado(), (avisar) => motor.suscribir(avisar));
 
@@ -170,9 +179,11 @@
     {:else if seccion.nombre === "ia"}
       <CrearConIA
         {biblioteca}
+        {vestuario}
+        inicial={seccion.desde === "inicio" ? juego : "rosco"}
         volver={() => ir(seccion.desde ?? "menu")}
-        jugar={(tematica) => {
-          juego = "rosco";
+        jugar={(tematica, elegido) => {
+          juego = elegido;
           seccion = { nombre: "inicio", tematica };
         }}
         revisar={(tematica) => (seccion = { nombre: "preguntas", tematica })}
@@ -192,11 +203,13 @@
           ...$ajustes,
           juego,
           modo,
-          tematica: seccion.tematica ?? $ajustes.tematica,
+          tematica: (juego === "rosco" ? seccion.tematica : undefined) ?? $ajustes.tematica,
+          tema: (juego === "futbol" ? seccion.tematica : undefined) ?? $ajustes.tema,
           segundos: juego === $ajustes.juego ? $ajustes.segundos : SEGUNDOS[juego]
         }}
         tematicas={$tematicas}
         banco={$banco}
+        propios={$propios}
         jugadores={listarJugadores($puntuaciones)}
         {jugar}
         {pantalla}

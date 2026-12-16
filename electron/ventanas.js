@@ -4,6 +4,7 @@ const { app, BrowserWindow, ipcMain, screen } = require("electron");
 const path = require("node:path");
 const { crearAlmacen } = require("./almacen");
 const { exportarPreguntas, importarPreguntas } = require("./dialogos");
+const { limpiarFutbolistas } = require("./futbolistas");
 const { crearIA } = require("./ia");
 const { limpiarColeccion } = require("./preguntas");
 const { URL_CONCURSANTE, URL_PRESENTADOR } = require("./protocolo");
@@ -165,11 +166,16 @@ function atenderMensajes() {
   responderPresentador("puntuaciones:leer", () => puntuaciones.leer());
   responderPresentador("puntuaciones:guardar", (dato) => puntuaciones.guardar(dato));
 
+  const futbolistas = crearAlmacen(enDatos("futbolistas.json"), limpiarFutbolistas);
+  responderPresentador("futbolistas:leer", () => futbolistas.leer());
+  responderPresentador("futbolistas:guardar", (dato) => futbolistas.guardar(dato));
+
   ia = crearIA((letras) => presentador?.webContents.send("ia:avance", letras));
   responderPresentador("ia:estado", () => ia.estado());
   responderPresentador("ia:guardar-clave", (clave) => ia.guardarClave(clave));
   responderPresentador("ia:borrar-clave", () => ia.borrarClave());
   responderPresentador("ia:pedir", (peticion) => ia.pedirPreguntas(peticion));
+  responderPresentador("ia:pedir-futbolistas", (peticion) => ia.pedirFutbolistas(peticion));
   alPresentador("ia:cancelar", () => ia.cancelar());
   alPresentador("ia:consola", () => ia.abrirConsola());
 

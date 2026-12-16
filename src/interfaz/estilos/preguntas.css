@@ -415,3 +415,70 @@
   opacity: 1;
   scale: 1.08;
 }
+
+.ia__salida {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+/* En ventanas bajas tiene que caber sin desplazarse */
+@media (max-height: 700px) {
+  .ia,
+  .ia .ia__pasos {
+    gap: 0.5rem;
+  }
+
+  .ia {
+    padding-block: 0.9rem;
+  }
+
+  .ia .opcion,
+  .ia .campo__entrada {
+    padding-block: 0.4rem;
+  }
+}
+
+.ia__tema {
+  margin-inline: 0.3rem;
+}
+
+/* Revisar los futbolistas que ha escrito la IA */
+.revisar__aviso {
+  margin: 0;
+  max-width: 85ch;
+  line-height: 1.4;
+}
+
+.revisar__guardar:not(:disabled) {
+  border-color: var(--green);
+  background: rgb(34 195 95 / 0.3);
+}
+
+.revisar__fila .fila__texto {
+  line-height: 1.35;
+}
+
+.revisar__puesto {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.revisar__formulario {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 0.8rem;
+}
+
+.revisar__pista,
+.revisar__formulario .ia__error,
+.revisar__botones {
+  grid-column: 1 / -1;
+}
+
+.revisar__botones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}

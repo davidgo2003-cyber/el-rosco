@@ -31,7 +31,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 9 en curso: hechas las estadísticas. Faltan el fútbol con IA y los temas visuales.** La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Fase 9 en curso: hechas las estadísticas y el fútbol con IA. Faltan los temas visuales.** La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -52,16 +52,16 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 
 - `electron/main.js`: arranque de la app.
 - `electron/ventanas.js`: las dos ventanas (presentador y concursante), sus atajos (F11, Esc, F12 solo sin empaquetar), el IPC y los cambios de monitor.
-- `electron/almacen.js`: lee y guarda cualquier archivo de datos del usuario, con copia y reintentos. `electron/preguntas.js` y `electron/puntuaciones.js`: revisan lo que entra y sale de cada uno. `electron/dialogos.js`: importar y exportar.
+- `electron/almacen.js`: lee y guarda cualquier archivo de datos del usuario, con copia y reintentos. `electron/preguntas.js`, `electron/futbolistas.js` y `electron/puntuaciones.js`: revisan lo que entra y sale de cada uno. `electron/dialogos.js`: importar y exportar.
 - `electron/ia.js`: clave cifrada y petición a la API de Claude.
 - `electron/vista.js`: revisa lo que se manda al concursante y copia solo los campos conocidos.
 - `electron/preload-*.js`: API mínima de cada ventana (`window.presentador` y `window.concursante`).
 - `electron/protocolo.js`: sirve `compilado/` en `app://rosco/` y rechaza rutas de fuera de esa carpeta.
 - `src/compartido/`: `vista.ts` (lo que puede ver el concursante), `sucesos.ts` (compara dos vistas y dice qué ha pasado) y `puente.ts` (tipos de la API de los preload).
 - `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `motor.ts` (guarda el estado y avisa a los suscriptores).
-- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `puntuaciones.ts` (récords y clasificación), `estadisticas.ts` (estadísticas de un jugador), `formaciones.ts` (puestos, formaciones y sitio en el campo; sin respuestas), `futbol.ts` (futbolistas y sorteo del once), `futbolistas.json`, `generacion.ts` (revisa lo que escribe la IA y repite las letras que fallan) y `preguntas/*.json`.
+- `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `puntuaciones.ts` (récords y clasificación), `estadisticas.ts` (estadísticas de un jugador), `formaciones.ts` (puestos, formaciones y sitio en el campo; sin respuestas), `futbol.ts` (futbolistas y sorteo del once), `futbolistas.json`, `plantilla.ts` (futbolistas propios por tema), `generacion.ts` y `generacionFutbol.ts` (revisan lo que escribe la IA y repiten lo que falla) y `preguntas/*.json`.
 - `src/index.html` y `src/concursante.html`: las dos páginas. La del concursante no debe importar el banco ni la sesión.
-- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `archivo.ts` (datos guardados en un archivo: carga, cola y avisos), `marcador.ts` (apunta las partidas), `Puntuaciones.svelte`, `Estadisticas.svelte` y `MapaAciertos.svelte`, `Campo.svelte` y `perspectiva.ts` (campo de fútbol), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
+- `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `archivo.ts` (datos guardados en un archivo: carga, cola y avisos), `marcador.ts` (apunta las partidas), `Puntuaciones.svelte`, `Estadisticas.svelte` y `MapaAciertos.svelte`, `Campo.svelte` y `perspectiva.ts` (campo de fútbol), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `RevisarFutbolistas.svelte`, `vestuario.ts` (futbolistas propios guardados), `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
 - `compilado/` (Vite) y `dist/` (electron-builder): generadas, fuera de Git.
 
 El rosco escala con la variable CSS `--size`. Colores de las letras: azul (pendiente), verde (acierto), rojo (fallo) y borde dorado (letra actual).
@@ -149,6 +149,9 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Solo se envían la temática, la edad, la dificultad y las respuestas que ya hay de esa temática. Nunca nombres de jugadores.
 - Hasta 3 intentos, y cada uno pide solo las letras que faltan. Las que no salgan se completan con General.
 - Las preguntas se guardan como propias, con `id` que empieza por `ia-`.
+- **Fútbol:** pide 13 futbolistas (`PLANTILLA`), los que hacen falta para cualquier formación. **No se guardan hasta que alguien los revisa**, porque el juego no puede saber si un dato es cierto. Van en `futbolistas.json` (`userData`), cada uno con su `tema`.
+- `Ajustes.tema` es el tema elegido, o `""` para los del juego. Los puestos que falten se completan con los del juego, y `esElMismo` evita que alguien salga dos veces con otro `id`.
+- En `electron/ia.js`, cada juego es un `ENCARGO` con sus instrucciones, su esquema y su revisión. La lista de puestos está también en `electron/futbolistas.js`, y un test comprueba que coincide.
 - Los errores viajan como códigos (`ErrorIA`) y los textos están en `CrearConIA.svelte`. Las clases de error con código propio no están en el `require` del SDK: usar `error.errorCode`.
 - Para probar sin gastar: `ANTHROPIC_BASE_URL` apuntando a un servidor local. Instalada, la app ignora esa variable.
 
@@ -251,10 +254,9 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
   - Bloques 1 a 3 (hechos): casillas con nombre, formaciones 4-3-3, 4-4-2 y 3-5-2, campo, modos familiar e individual y puntuaciones aparte.
   - Aprobado por David: adivinar al futbolista, elegir formación, clubes y competiciones solo como texto, sobre todo desde los años 90 y 90 s por partida.
   - Bloque 4 (hecho): 1 contra 1, con la misma formación y futbolistas distintos, aprovechando los turnos del rosco.
-  - Fuera de esta fase: crear futbolistas con IA y añadirlos en el editor.
 - **Fase 9 – Extras:** estadísticas y temas visuales.
-  - Hecho: en el fútbol, solo futbolistas masculinos, y estadísticas por jugador.
-  - Siguiente (aprobado por David): fútbol con IA. Elegir rosco o fútbol en "Crear con IA", un tema y la dificultad; quien juega revisa cada dato antes de guardarlo, porque el juego no puede saber si es cierto. Al preparar la partida se elige entre los futbolistas del juego o un tema propio, y los puestos que falten se completan con los del juego. Después, los temas visuales.
+  - Hecho: en el fútbol, solo futbolistas masculinos, estadísticas por jugador y fútbol con IA (probado con un servidor simulado).
+  - Siguiente (aprobado por David): temas visuales.
   - Aparcado por David, no proponerlo de nuevo salvo que lo pida: móvil o tablet como panel del presentador (la doble pantalla ya le funciona bien), modo infantil y lectura con voz.
 
 ### Ideas por decidir

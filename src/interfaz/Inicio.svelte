@@ -4,6 +4,7 @@
   import { letrasCubiertas, TEMATICA_GENERAL, type Nivel } from "../datos/banco";
   import { LETRAS } from "../datos/letras";
   import { LISTA_FORMACIONES } from "../datos/formaciones";
+  import { cuantosFaltan, delTema, temasDe, type FutbolistaPropio } from "../datos/plantilla";
   import type { Pregunta } from "../datos/pregunta";
   import { claveDe } from "../datos/puntuaciones";
   import type { Ajustes, Modo } from "./sesion";
@@ -13,6 +14,8 @@
     ajustes: Ajustes;
     tematicas: readonly string[];
     banco: readonly Pregunta[];
+    /** Futbolistas propios, de todos los temas. */
+    propios: readonly FutbolistaPropio[];
     /** Quienes ya tienen puntuaciones, para no escribir el nombre otra vez. */
     jugadores: readonly string[];
     jugar: (ajustes: Ajustes) => void;
@@ -20,7 +23,7 @@
     alternarPantalla: () => void;
     crearConIA: () => void;
   }
-  const { ajustes, tematicas, banco, jugadores, jugar, pantalla, alternarPantalla, crearConIA }: Props = $props();
+  const { ajustes, tematicas, banco, propios, jugadores, jugar, pantalla, alternarPantalla, crearConIA }: Props = $props();
 
   const NIVELES: { valor: Nivel; texto: string }[] = [
     { valor: "facil", texto: "Fácil" },
@@ -39,7 +42,8 @@
     untrack(() => ({
       ...ajustes,
       // La temática puede haberse quedado sin preguntas desde la última partida
-      tematica: tematicas.includes(ajustes.tematica) ? ajustes.tematica : TEMATICA_GENERAL
+      tematica: tematicas.includes(ajustes.tematica) ? ajustes.tematica : TEMATICA_GENERAL,
+      tema: temasDe(propios).includes(ajustes.tema) ? ajustes.tema : ""
     }))
   );
 
@@ -51,6 +55,9 @@
   );
   const faltaNombre = $derived(elegidos.nombre.trim() === "" || (duelo && elegidos.rival.trim() === ""));
 
+  const faltan = $derived(
+    futbol && elegidos.tema !== "" ? cuantosFaltan(delTema(propios, elegidos.tema), elegidos.formacion) : 0
+  );
   const cubiertas = $derived(letrasCubiertas(banco, elegidos.tematica));
 
   const enMinutos = $derived.by(() => {
@@ -91,6 +98,35 @@
       {/each}
     </select>
   </div>
+{/snippet}
+
+{#snippet campoTema()}
+  <div class="campo">
+    <div class="campo__nombre">
+      <label for="tema">Futbolistas</label>
+      <button class="enlace" type="button" onclick={crearConIA}>Crear con IA</button>
+    </div>
+    <select class="campo__entrada" id="tema" bind:value={elegidos.tema}>
+      <option value="">Los del juego</option>
+      {#each temasDe(propios) as tema (tema)}
+        <option value={tema}>{conMayuscula(tema)}</option>
+      {/each}
+    </select>
+  </div>
+{/snippet}
+
+{#snippet campoNivel()}
+  <fieldset class="campo">
+    <legend class="campo__nombre">Dificultad</legend>
+    <div class="opciones" class:opciones--juntas={futbol}>
+      {#each NIVELES as nivel (nivel.valor)}
+        <label class="opcion">
+          <input class="visually-hidden" type="radio" value={nivel.valor} bind:group={elegidos.nivel} />
+          {nivel.texto}
+        </label>
+      {/each}
+    </div>
+  </fieldset>
 {/snippet}
 
 {#snippet campoTiempo()}
@@ -187,17 +223,19 @@
     {@render campoTiempo()}
   {/if}
 
-  <fieldset class="campo">
-    <legend class="campo__nombre">Dificultad</legend>
-    <div class="opciones">
-      {#each NIVELES as nivel (nivel.valor)}
-        <label class="opcion">
-          <input class="visually-hidden" type="radio" value={nivel.valor} bind:group={elegidos.nivel} />
-          {nivel.texto}
-        </label>
-      {/each}
+  {#if futbol}
+    <div class="inicio__fila inicio__fila--mitad">
+      {@render campoTema()}
+      {@render campoNivel()}
     </div>
-  </fieldset>
+    {#if faltan > 0}
+      <p class="campo__ayuda">
+        {faltan === 1 ? "Falta 1 puesto, que saldrá" : `Faltan ${faltan} puestos, que saldrán`} de los del juego.
+      </p>
+    {/if}
+  {:else}
+    {@render campoNivel()}
+  {/if}
 
   {#if elegidos.modo !== "individual"}
     <div class="campo">

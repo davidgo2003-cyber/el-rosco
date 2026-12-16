@@ -24,7 +24,7 @@ export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
     { letra: "F", nombre: "Fútbol", detalle: "Adivina un once, del portero al delantero", color: "#4fd8c0", va: "futbol" },
     { letra: "U", nombre: "Puntuaciones", detalle: "Récords y clasificación", color: "#7be495", va: "puntuaciones" },
     { letra: "P", nombre: "Preguntas", detalle: "Crea, corrige y comparte las tuyas", color: "#62e0ff", va: "preguntas" },
-    { letra: "C", nombre: "Crear con IA", detalle: "Un rosco sobre el tema que quieras", color: "#b79bff", va: "ia" },
+    { letra: "C", nombre: "Crear con IA", detalle: "Un rosco o un once sobre tu tema", color: "#b79bff", va: "ia" },
     { letra: "A", nombre: "Ajustes", detalle: "Sonido, animación y clave de la IA", color: "#ff9f5a", va: "ajustes" }
   ],
   modos: [

@@ -15,10 +15,13 @@ contextBridge.exposeInMainWorld("presentador", {
   exportarPreguntas: (nombre, preguntas) => ipcRenderer.invoke("preguntas:exportar", { nombre, preguntas }),
   leerPuntuaciones: () => ipcRenderer.invoke("puntuaciones:leer"),
   guardarPuntuaciones: (datos) => ipcRenderer.invoke("puntuaciones:guardar", datos),
+  leerFutbolistas: () => ipcRenderer.invoke("futbolistas:leer"),
+  guardarFutbolistas: (datos) => ipcRenderer.invoke("futbolistas:guardar", datos),
   estadoIA: () => ipcRenderer.invoke("ia:estado"),
   guardarClaveIA: (clave) => ipcRenderer.invoke("ia:guardar-clave", clave),
   borrarClaveIA: () => ipcRenderer.invoke("ia:borrar-clave"),
   pedirPreguntasIA: (peticion) => ipcRenderer.invoke("ia:pedir", peticion),
+  pedirFutbolistasIA: (peticion) => ipcRenderer.invoke("ia:pedir-futbolistas", peticion),
   cancelarIA: () => ipcRenderer.send("ia:cancelar"),
   abrirConsolaIA: () => ipcRenderer.send("ia:consola"),
   alAvanzarIA: (avisar) => {

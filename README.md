@@ -37,6 +37,7 @@ Como el rosco, pero con un once sobre el campo: 11 posiciones y, en cada una, un
 - Formaciones 4-3-3, 4-4-2 y 3-5-2, y 90 segundos por partida, que se pueden cambiar.
 - Modos familiar, individual y 1 contra 1, con los mismos controles que el rosco. Al escribir basta con el apellido.
 - En el 1 contra 1, cada jugador tiene su once y su reloj: la misma formación con futbolistas distintos.
+- Futbolistas propios creados con IA: en **Crear con IA** eliges un tema, revisas los 13 que escribe y corriges o quitas los que estén mal. Después salen en "Futbolistas" al preparar la partida. Los puestos que falten se completan con los del juego.
 - 124 futbolistas, sobre todo desde los años 90. No hay escudos, fotos ni colores de equipos.
 
 ## Tus preguntas
@@ -114,7 +115,7 @@ Crea en la carpeta `dist/`:
 - Modos familiar, individual y 1 contra 1.
 - Modo fútbol: un once por adivinar, con tres formaciones.
 - Editor de preguntas: crear, corregir, ocultar, importar y exportar, con temáticas propias.
-- Roscos creados con IA sobre la temática que elijas. Es lo único que usa internet y necesita una clave propia de la [API de Claude](https://platform.claude.com), de pago por uso; se guarda cifrada en el ordenador.
+- Roscos y onces de fútbol creados con IA sobre la temática que elijas. Es lo único que usa internet y necesita una clave propia de la [API de Claude](https://platform.claude.com), de pago por uso; se guarda cifrada en el ordenador.
 - Tres cámaras para la partida, que se eligen en Ajustes: clásica, se inclina y primer plano. La luz cambia con la temática y se vuelve roja al acabarse el tiempo.
 - Sonidos propios, animaciones en cada jugada y confeti al completar el rosco. El silencio se recuerda.
 - Animación de entrada, menú principal y elección de modo, con sonido. La animación se salta con cualquier tecla y se puede quitar en Ajustes.

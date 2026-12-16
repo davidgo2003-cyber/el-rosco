@@ -20,7 +20,7 @@ function simular(...turnos: ((p: PeticionIA) => unknown[] | RespuestaIA)[]) {
     pedir: async (p: PeticionIA): Promise<RespuestaIA> => {
       peticiones.push(p);
       const r = turnos[Math.min(peticiones.length, turnos.length) - 1]!(p);
-      return Array.isArray(r) ? { bien: true, preguntas: r, uso } : r;
+      return Array.isArray(r) ? { bien: true, lista: r, uso } : r;
     },
     nuevoId: () => `ia-${++n}`
   };

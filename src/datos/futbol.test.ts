@@ -54,7 +54,7 @@ it("sortea un once sin repetir, con cada futbolista en su puesto y del nivel ped
 
 it("prefiere a quien todavía no ha salido", () => {
   const primero = sortearOnce("4-4-2", "mezclado").map((f) => f.id);
-  const segundo = sortearOnce("4-4-2", "mezclado", primero).map((f) => f.id);
+  const segundo = sortearOnce("4-4-2", "mezclado", { vistas: primero }).map((f) => f.id);
   expect(segundo.some((id) => primero.includes(id))).toBe(false);
 });
 
@@ -73,6 +73,6 @@ it("vale con el apellido y sin tildes", () => {
 it("rechaza listas con errores", () => {
   const [bueno] = FUTBOLISTAS;
   expect(() => leerFutbolistas([bueno, bueno])).toThrow("repetido");
-  expect(() => leerFutbolistas([{ ...bueno, puesto: "líbero" }])).toThrow("no válido");
+  expect(() => leerFutbolistas([{ ...bueno, puesto: "líbero" }])).toThrow("no es válido");
   expect(() => leerFutbolistas([{ ...bueno, pista: `Se llama ${bueno!.nombre}.` }])).toThrow("contiene su nombre");
 });

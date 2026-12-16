@@ -5,6 +5,7 @@ const { app, safeStorage, shell } = require("electron");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { conReintentos } = require("./almacen");
+const { PUESTOS } = require("./futbolistas");
 
 const MODELO = "claude-opus-5-5";
 const CONSOLA = "https://platform.claude.com/settings/keys";
@@ -57,6 +58,41 @@ const ESQUEMA = {
   additionalProperties: false
 };
 
+const INSTRUCCIONES_FUTBOL = `Escribes pistas para un juego familiar de fútbol en español de España: para cada puesto hay una pista y la persona tiene que adivinar al futbolista.
+
+Reglas de cada futbolista:
+- Solo fútbol masculino.
+- "puesto": el que se pide. Tiene que ser el puesto habitual en el que se le recuerda; los laterales y extremos, en su banda.
+- "nombre": nombre y apellido, o el apodo por el que todo el mundo le conoce, de 40 caracteres como mucho.
+- "alternativas": otras formas de llamarle que también valen, sobre todo el apellido solo. Lista vacía si no hay.
+- "pista": una frase de 110 caracteres como mucho, que se entienda al oírla una sola vez y que lleve a un único futbolista. No puede contener su nombre, su apellido ni su apodo.
+- "dificultad": 1 muy conocido, 2 para aficionados, 3 para expertos.
+
+Las pistas cuentan hechos comprobables que ya no pueden cambiar: un título con su año, un gol recordado, un premio, los equipos de su carrera. Nunca dónde juega ahora, ni récords que se puedan batir, ni opiniones. Los datos tienen que ser ciertos: si no estás seguro de un año, un equipo o un resultado, no lo pongas, y si dudas del futbolista, elige otro. Todos tienen relación con el tema y ninguno se repite. El contenido es apto para todos los públicos.`;
+
+const ESQUEMA_FUTBOL = {
+  type: "object",
+  properties: {
+    futbolistas: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          puesto: { type: "string", enum: PUESTOS },
+          nombre: { type: "string" },
+          alternativas: { type: "array", items: { type: "string" } },
+          pista: { type: "string" },
+          dificultad: { type: "integer", enum: [1, 2, 3] }
+        },
+        required: ["puesto", "nombre", "alternativas", "pista", "dificultad"],
+        additionalProperties: false
+      }
+    }
+  },
+  required: ["futbolistas"],
+  additionalProperties: false
+};
+
 const esTexto = (valor, maximo) => typeof valor === "string" && valor.trim() !== "" && valor.length <= maximo;
 const sonTextos = (valor, cuantos, maximo) =>
   Array.isArray(valor) && valor.length <= cuantos && valor.every((t) => esTexto(t, maximo));
@@ -90,6 +126,53 @@ function redactar({ tematica, edad, nivel, letras, evitar, correcciones }) {
     .join("\n");
 }
 
+function esPeticionFutbol(p) {
+  return (
+    p !== null &&
+    typeof p === "object" &&
+    esTexto(p.tema, 30) &&
+    Object.hasOwn(NIVELES, p.nivel) &&
+    Array.isArray(p.puestos) &&
+    p.puestos.length > 0 &&
+    p.puestos.length <= 13 &&
+    p.puestos.every((x) => PUESTOS.includes(x)) &&
+    sonTextos(p.evitar, 500, 100) &&
+    sonTextos(p.correcciones, 50, 600)
+  );
+}
+
+function redactarFutbol({ tema, nivel, puestos, evitar, correcciones }) {
+  return [
+    `Tema: ${tema}`,
+    `Dificultad: ${NIVELES[nivel].replace("todas", "todos")}.`,
+    `Escribe exactamente un futbolista para cada uno de estos puestos, en este orden: ${puestos.join(", ")}.`,
+    evitar.length > 0 && `No uses a estos, que ya están: ${evitar.join(", ")}.`,
+    correcciones.length > 0 && `En un intento anterior fallaron estos. Escribe otros, o la pista sin esos problemas:\n${correcciones.join("\n")}`
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Qué se le pide a la IA para cada juego. */
+const ENCARGOS = {
+  rosco: {
+    esPeticion,
+    redactar,
+    instrucciones: INSTRUCCIONES,
+    esquema: ESQUEMA,
+    campo: "preguntas",
+    avance: /"letra"\s*:\s*"(\p{Lu})"/gu
+  },
+  futbol: {
+    esPeticion: esPeticionFutbol,
+    redactar: redactarFutbol,
+    instrucciones: INSTRUCCIONES_FUTBOL,
+    esquema: ESQUEMA_FUTBOL,
+    campo: "futbolistas",
+    avance: /"puesto"\s*:\s*"([^"]+)"/gu
+  }
+};
+
 /** Traduce un error del SDK a un código que la interfaz sabe explicar. */
 function codigoDe(error) {
   if (error instanceof Anthropic.APIUserAbortError) return "cancelado";
@@ -122,6 +205,60 @@ function crearIA(avisarAvance) {
     }
   }
 
+  async function pedir(encargo, peticion) {
+    const fallo = (error) => ({ bien: false, error });
+    if (!encargo.esPeticion(peticion)) return fallo("peticion");
+    if (enCurso) return fallo("ocupado");
+
+    const control = new AbortController();
+    enCurso = control;
+    try {
+      const clave = await leerClave();
+      if (clave === null) return fallo("clave");
+
+      const respuesta = crearCliente(clave).beta.messages.stream(
+        {
+          model: MODELO,
+          max_tokens: 32_000,
+          output_config: { effort: "medium", format: { type: "json_schema", schema: encargo.esquema } },
+          // Si el modelo rechaza una petición por error, la atiende otro
+          betas: ["server-side-fallback-2026-07-01"],
+          fallbacks: "default",
+          system: encargo.instrucciones,
+          messages: [{ role: "user", content: encargo.redactar(peticion) }]
+        },
+        { signal: control.signal }
+      );
+
+      let vistas = 0;
+      respuesta.on("text", (_trozo, texto) => {
+        const llegadas = [...texto.matchAll(encargo.avance)].map((c) => c[1]);
+        if (llegadas.length === vistas) return;
+        vistas = llegadas.length;
+        avisarAvance(llegadas);
+      });
+
+      const mensaje = await respuesta.finalMessage();
+      if (mensaje.stop_reason === "refusal") return fallo("rechazo");
+      if (mensaje.stop_reason === "max_tokens") return fallo("respuesta");
+
+      const texto = mensaje.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+      let lista;
+      try {
+        lista = JSON.parse(texto)[encargo.campo];
+      } catch {
+        return fallo("respuesta");
+      }
+      if (!Array.isArray(lista)) return fallo("respuesta");
+      const { input_tokens: entrada, output_tokens: salida } = mensaje.usage;
+      return { bien: true, lista, uso: { entrada, salida } };
+    } catch (error) {
+      return fallo(control.signal.aborted ? "cancelado" : codigoDe(error));
+    } finally {
+      enCurso = null;
+    }
+  }
+
   return {
     async estado() {
       return { hayClave: (await leerClave()) !== null, sePuedeGuardar: safeStorage.isEncryptionAvailable() };
@@ -147,60 +284,10 @@ function crearIA(avisarAvance) {
 
     borrarClave: () => conReintentos(() => fs.rm(ruta, { force: true })),
 
-    /** Pide una pregunta por letra. Lo que llega se revisa en la interfaz, como al importar. */
-    async pedirPreguntas(peticion) {
-      const fallo = (error) => ({ bien: false, error });
-      if (!esPeticion(peticion)) return fallo("peticion");
-      if (enCurso) return fallo("ocupado");
-
-      const control = new AbortController();
-      enCurso = control;
-      try {
-        const clave = await leerClave();
-        if (clave === null) return fallo("clave");
-
-        const respuesta = crearCliente(clave).beta.messages.stream(
-          {
-            model: MODELO,
-            max_tokens: 32_000,
-            output_config: { effort: "medium", format: { type: "json_schema", schema: ESQUEMA } },
-            // Si el modelo rechaza una petición por error, la atiende otro
-            betas: ["server-side-fallback-2026-07-01"],
-            fallbacks: "default",
-            system: INSTRUCCIONES,
-            messages: [{ role: "user", content: redactar(peticion) }]
-          },
-          { signal: control.signal }
-        );
-
-        let vistas = 0;
-        respuesta.on("text", (_trozo, texto) => {
-          const letras = [...texto.matchAll(/"letra"\s*:\s*"(\p{Lu})"/gu)].map((c) => c[1]);
-          if (letras.length === vistas) return;
-          vistas = letras.length;
-          avisarAvance(letras);
-        });
-
-        const mensaje = await respuesta.finalMessage();
-        if (mensaje.stop_reason === "refusal") return fallo("rechazo");
-        if (mensaje.stop_reason === "max_tokens") return fallo("respuesta");
-
-        const texto = mensaje.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-        let preguntas;
-        try {
-          preguntas = JSON.parse(texto).preguntas;
-        } catch {
-          return fallo("respuesta");
-        }
-        if (!Array.isArray(preguntas)) return fallo("respuesta");
-        const { input_tokens: entrada, output_tokens: salida } = mensaje.usage;
-        return { bien: true, preguntas, uso: { entrada, salida } };
-      } catch (error) {
-        return fallo(control.signal.aborted ? "cancelado" : codigoDe(error));
-      } finally {
-        enCurso = null;
-      }
-    },
+    /** Una pregunta por letra. Lo que llega se revisa en la interfaz, como al importar. */
+    pedirPreguntas: (peticion) => pedir(ENCARGOS.rosco, peticion),
+    /** Un futbolista por puesto. */
+    pedirFutbolistas: (peticion) => pedir(ENCARGOS.futbol, peticion),
 
     cancelar: () => enCurso?.abort(),
     abrirConsola: () => shell.openExternal(CONSOLA)
