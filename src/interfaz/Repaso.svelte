@@ -5,7 +5,7 @@
   import { contar } from "./texto";
 
   interface Props {
-    vista: VistaPublica;
+    vista: Pick<VistaPublica, "rosco" | "repaso">;
     /** Solo letra y respuesta, para que quepa todo sin desplazar la lista. */
     compacto?: boolean;
     titulo?: string;

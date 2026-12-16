@@ -4,7 +4,8 @@
   import { letrasCubiertas, TEMATICA_GENERAL, type Nivel } from "../datos/banco";
   import { LETRAS } from "../datos/letras";
   import type { Pregunta } from "../datos/pregunta";
-  import type { Ajustes } from "./sesion";
+  import { claveDe } from "../datos/puntuaciones";
+  import type { Ajustes, Modo } from "./sesion";
   import { conMayuscula } from "./texto";
 
   interface Props {
@@ -26,6 +27,12 @@
     { valor: "dificil", texto: "Difícil" }
   ];
 
+  const DESCRIPCIONES: Record<Modo, string> = {
+    familiar: "Familiar: alguien lee y controla",
+    individual: "Individual: lees y escribes tú",
+    duelo: "1 contra 1: alguien lee y controla"
+  };
+
   // Copia de trabajo: los ajustes solo cambian al pulsar Jugar
   const elegidos = $state(
     untrack(() => ({
@@ -34,6 +41,13 @@
       tematica: tematicas.includes(ajustes.tematica) ? ajustes.tematica : TEMATICA_GENERAL
     }))
   );
+
+  const NOMBRE_DE: Record<Modo, string> = { familiar: "Concursante", individual: "Jugador", duelo: "Jugador 1" };
+  const duelo = $derived(elegidos.modo === "duelo");
+  const repetido = $derived(
+    duelo && elegidos.nombre.trim() !== "" && claveDe(elegidos.nombre) === claveDe(elegidos.rival)
+  );
+  const faltaNombre = $derived(elegidos.nombre.trim() === "" || (duelo && elegidos.rival.trim() === ""));
 
   const cubiertas = $derived(letrasCubiertas(banco, elegidos.tematica));
 
@@ -45,21 +59,53 @@
 
   function alEnviar(evento: SubmitEvent) {
     evento.preventDefault();
-    jugar($state.snapshot(elegidos));
+    if (!repetido) jugar($state.snapshot(elegidos));
   }
 </script>
+
+{#snippet campoTematica()}
+  <div class="campo">
+    <div class="campo__nombre">
+      <label for="tematica">Temática</label>
+      <button class="enlace" type="button" onclick={crearConIA}>Crear con IA</button>
+    </div>
+    <select class="campo__entrada" id="tematica" bind:value={elegidos.tematica}>
+      {#each tematicas as tematica (tematica)}
+        <option value={tematica}>{conMayuscula(tematica)}</option>
+      {/each}
+    </select>
+  </div>
+{/snippet}
+
+{#snippet campoTiempo()}
+  <div class="campo">
+    <label class="campo__nombre" for="tiempo">
+      Tiempo
+      <span class="campo__valor">{elegidos.segundos} s{duelo ? "" : enMinutos}</span>
+    </label>
+    <input
+      class="campo__deslizador"
+      id="tiempo"
+      type="range"
+      min="30"
+      max="300"
+      step="10"
+      bind:value={elegidos.segundos}
+    />
+  </div>
+{/snippet}
 
 <form class="inicio" autocomplete="off" onsubmit={alEnviar}>
   <header>
     <h1 class="inicio__titulo">El rosco</h1>
     <p class="inicio__modo">
-      {elegidos.modo === "familiar" ? "Familiar: alguien lee y controla" : "Individual: lees y escribes tú"}
+      {DESCRIPCIONES[elegidos.modo]}
     </p>
   </header>
 
   <div class="inicio__fila">
     <div class="campo">
-      <label class="campo__nombre" for="nombre">{elegidos.modo === "familiar" ? "Concursante" : "Jugador"}</label>
+      <label class="campo__nombre" for="nombre">{NOMBRE_DE[elegidos.modo]}</label>
       <input
         class="campo__entrada"
         id="nombre"
@@ -79,21 +125,34 @@
       </datalist>
     </div>
 
-    <div class="campo">
-      <div class="campo__nombre">
-        <label for="tematica">Temática</label>
-        <button class="enlace" type="button" onclick={crearConIA}>Crear con IA</button>
+    {#if duelo}
+      <div class="campo">
+        <label class="campo__nombre" for="rival">Jugador 2</label>
+        <input
+          class="campo__entrada"
+          id="rival"
+          type="text"
+          maxlength="16"
+          list="jugadores"
+          aria-describedby="ayuda-nombre"
+          placeholder="Nombre (opcional)"
+          spellcheck="false"
+          bind:value={elegidos.rival}
+        />
       </div>
-      <select class="campo__entrada" id="tematica" bind:value={elegidos.tematica}>
-        {#each tematicas as tematica (tematica)}
-          <option value={tematica}>{conMayuscula(tematica)}</option>
-        {/each}
-      </select>
-    </div>
+    {:else}
+      {@render campoTematica()}
+    {/if}
   </div>
   <!-- Siempre ocupa su línea, para que nada se mueva al escribir -->
   <p class="campo__ayuda" id="ayuda-nombre">
-    {elegidos.nombre.trim() ? "La partida se guardará en Puntuaciones." : "Sin nombre, la partida no se guarda en Puntuaciones."}
+    {#if repetido}
+      Los dos jugadores no pueden llamarse igual.
+    {:else if faltaNombre}
+      Sin nombre, la partida no se guarda en Puntuaciones.
+    {:else}
+      La partida se guardará en Puntuaciones.
+    {/if}
   </p>
   {#if elegidos.tematica !== TEMATICA_GENERAL && cubiertas < LETRAS.length}
     <p class="campo__ayuda">
@@ -101,21 +160,14 @@
     </p>
   {/if}
 
-  <div class="campo">
-    <label class="campo__nombre" for="tiempo">
-      Tiempo
-      <span class="campo__valor">{elegidos.segundos} s{enMinutos}</span>
-    </label>
-    <input
-      class="campo__deslizador"
-      id="tiempo"
-      type="range"
-      min="30"
-      max="300"
-      step="10"
-      bind:value={elegidos.segundos}
-    />
-  </div>
+  {#if duelo}
+    <div class="inicio__fila">
+      {@render campoTematica()}
+      {@render campoTiempo()}
+    </div>
+  {:else}
+    {@render campoTiempo()}
+  {/if}
 
   <fieldset class="campo">
     <legend class="campo__nombre">Dificultad</legend>
@@ -129,7 +181,7 @@
     </div>
   </fieldset>
 
-  {#if elegidos.modo === "familiar"}
+  {#if elegidos.modo !== "individual"}
     <div class="campo">
       <button class="btn btn--menor" type="button" onclick={alternarPantalla}>
         {#if pantalla.abierta}
@@ -142,9 +194,9 @@
       </button>
       <p class="campo__ayuda">
         {#if pantalla.aparte}
-          El concursante no ve las preguntas. Tú verás siempre la respuesta.
+          El concursante no ve las preguntas ni las respuestas.
         {:else if pantalla.abierta}
-          Llévala a otro monitor para que el concursante no vea las preguntas.
+          Llévala a otro monitor para que el concursante no vea las preguntas ni las respuestas.
         {:else}
           Enseña el rosco sin las preguntas, para la tele o un segundo monitor.
         {/if}
@@ -152,5 +204,5 @@
     </div>
   {/if}
 
-  <button class="btn btn--acierto" type="submit">Jugar</button>
+  <button class="btn btn--acierto" type="submit" disabled={repetido}>Jugar</button>
 </form>

@@ -25,7 +25,8 @@ export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
   ],
   modos: [
     { letra: "F", nombre: "Familiar", detalle: "Alguien lee y controla", color: "#ffc53a", va: { modo: "familiar" } },
-    { letra: "I", nombre: "Individual", detalle: "Lees y escribes tú", color: "#62e0ff", va: { modo: "individual" } }
+    { letra: "I", nombre: "Individual", detalle: "Lees y escribes tú", color: "#62e0ff", va: { modo: "individual" } },
+    { letra: "V", nombre: "1 contra 1", detalle: "Rosco y reloj para cada uno", color: "#ff9f5a", va: { modo: "duelo" } }
   ]
 };
 

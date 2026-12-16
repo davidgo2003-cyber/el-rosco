@@ -37,8 +37,3 @@ const sinModificadores = (tecla: Tecla) => !tecla.ctrlKey && !tecla.metaKey && !
 export function esTeclaSilencio(tecla: Tecla): boolean {
   return tecla.key.toLowerCase() === "m" && sinModificadores(tecla);
 }
-
-/** La respuesta se ve mientras se mantiene pulsada la R. */
-export function esTeclaRespuesta(tecla: Tecla): boolean {
-  return tecla.key.toLowerCase() === "r" && sinModificadores(tecla);
-}

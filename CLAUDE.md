@@ -30,7 +30,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Fase 7 en marcha: bloque 1 (puntuaciones) hecho. Siguiente: bloque 2 (reglas del 1 contra 1) y bloque 3 (sus pantallas). De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Fase 7 (puntuaciones y 1 contra 1) terminada. Siguiente: Fase 8 (modo fútbol), que necesita decisiones de David. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado.** Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra). Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -90,7 +90,7 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 
 - La partida vive en la ventana del presentador. El proceso principal solo reenvía la `VistaPublica` a la del concursante.
 - La definición y la respuesta no salen de la ventana del presentador hasta la fase `fin`. Al añadir un campo a la vista hay que añadirlo en `src/compartido/vista.ts` y en `electron/vista.js`.
-- El presentador ve siempre la respuesta solo si la del concursante está en otro monitor. En el mismo monitor sigue haciendo falta la R.
+- El presentador ve siempre la respuesta de la letra en juego, también con una sola pantalla. Pedido por David: la necesita para saber si el concursante acierta.
 
 ### Preguntas propias
 
@@ -100,6 +100,16 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Windows bloquea a ratos los archivos recién escritos (`EPERM`): cualquier escritura debe reintentarse, como en `conReintentos`.
 - El proceso principal comprueba tipos y tamaños; `validacion.ts`, las reglas del juego.
 - Para probar sin tocar los datos reales, arrancar con otra carpeta (`app.setPath("userData", ...)`).
+
+### 1 contra 1
+
+- En el código, "duelo". `EstadoPartida.duelo` es `null` con un solo concursante. Si no, lleva `turno` (0 o 1) y `rival`, lo del jugador que espera.
+- **El rosco, la letra y el tiempo del estado y de la vista son siempre los de quien tiene el turno.** Así, lo que ya funcionaba con un jugador funciona con dos. Para verlos en su orden: `ladosDe` (motor) y `duelo.jugadores` o `verDesde` (vista).
+- Un jugador ha acabado cuando su `actual` es `null`: rosco completado o tiempo agotado. El otro sigue solo, y fallar o pasar ya no le para el reloj.
+- Al ceder el turno, la partida queda en pausa con motivo `turno`. Deshacer devuelve el turno en pausa, salvo a quien ya no tiene tiempo.
+- `TableroDuelo.svelte` (en las dos ventanas) deja ver un momento la última jugada y después pasa al otro. `Placa.svelte`: marcador de cada jugador. `FinalDuelo.svelte`: ganador y repaso de los dos.
+- El segundo rosco se sortea sin las preguntas del primero. En la revancha empieza el otro jugador.
+- En Puntuaciones se guarda una partida por jugador, con modo `duelo`, el rival y el resultado. No se avisa de récord en el centro: ahí va el ganador.
 
 ### Puntuaciones
 
@@ -145,7 +155,7 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 
 ## Modos de juego
 
-El rosco tiene dos, que se eligen en el menú:
+El rosco tiene tres, que se eligen en el menú:
 
 - **Familiar:** hay presentador y el concursante responde en voz alta. **El concursante no debe ver la definición**: la gracia es que el presentador la lea. Su pantalla solo enseña el rosco, la letra, el tipo de pista, el tiempo y los aciertos.
 - **Individual:** juega una persona sola, sin presentador. Lee la definición en pantalla, escribe la respuesta y el juego la corrige.
@@ -153,8 +163,9 @@ El rosco tiene dos, que se eligen en el menú:
   - Un intento por letra. Intro responde; con la caja vacía, pasa palabra.
   - Sin deshacer ni ver la respuesta. Las letras no son atajos.
   - Usa `ControlesIndividual.svelte`, `Sesion.responder` y `src/datos/correccion.ts`.
+- **1 contra 1:** como el familiar, con dos jugadores por turnos. Ver "1 contra 1" más arriba.
 
-Para que solo el presentador vea las preguntas hay dos vías: una segunda pantalla (Fase 2) o el móvil o tablet del presentador en la red de casa (Fase 9). Con una sola pantalla (Fase 1) no se puede evitar que se vea la definición, solo la respuesta.
+Para que solo el presentador vea las preguntas hay dos vías: una segunda pantalla (Fase 2) o el móvil o tablet del presentador en la red de casa (Fase 9). Con una sola pantalla (Fase 1) el concursante no debe mirar: se ven la definición y la respuesta.
 
 ## Modo familiar
 
@@ -168,7 +179,6 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
 | Pasar palabra (amarillo) | Barra espaciadora |
 | Deshacer | Ctrl+Z |
 | Pausa / reanudar | P |
-| Ver la respuesta | Mantener R |
 | Silenciar | M |
 
 ### Reglas con un solo concursante
@@ -183,7 +193,7 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
 
 ### Interfaz
 
-- **Respuesta privada:** con una sola pantalla está oculta y solo se ve mientras se mantiene pulsado un botón o la tecla R.
+- **Respuesta:** siempre a la vista en la pantalla del presentador.
 - **Letra actual:** pulso suave de escala y brillo dorado que late. Visible desde el sofá, sin molestar.
 - **Cambio de letra:** transición fluida. Respetar `prefers-reduced-motion`.
 - **Últimos 10 s:** el marcador cambia de color y late.
@@ -206,14 +216,14 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
   - Validar el JSON: la respuesta empieza por o contiene la letra, la definición no incluye la respuesta y no hay duplicados. Regenerar solo las letras inválidas.
   - Guardar los roscos generados y recurrir al banco local si no hay conexión.
 - **Fase 6 – Menú inicial e interfaz nueva** (pedido por David). Va después de la IA, que es la prioridad, y antes de los modos nuevos, que necesitan un sitio desde el que elegirse.
-  - **Menú inicial** (hecho): El rosco (Familiar o Individual), Preguntas, Crear con IA y Ajustes. Puntuaciones se añadió en la Fase 7; 1 contra 1 y Fútbol se añaden al menú cuando existan. David eligió mezclar dos prototipos, con una animación de entrada.
+  - **Menú inicial** (hecho): El rosco (Familiar o Individual), Preguntas, Crear con IA y Ajustes. Puntuaciones y 1 contra 1 se añadieron en la Fase 7; Fútbol se añade al menú cuando exista. David eligió mezclar dos prototipos, con una animación de entrada.
   - **Partida** (hecho): tres cámaras a elegir en Ajustes, y luz que cambia con la temática y con el tiempo. David pidió conservar las tres.
   - Debe seguir funcionando con teclado, con `prefers-reduced-motion` y sin dependencias nuevas sin preguntar.
 - **Fase 7 – Puntuaciones y 1 contra 1** (pedido por David):
   - **Puntuaciones** (hecho): guardar cada partida en un archivo local (jugador, fecha, modo, temática, nivel, aciertos, fallos y tiempo restante). Récord de cada jugador y clasificación, separados por modo y nivel para que sean comparables. Aviso de "¡Nuevo récord!" al terminar.
-  - **1 contra 1:** 2 jugadores o equipos con un rosco y un reloj cada uno. Pasar palabra o fallar detiene tu reloj y cede el turno (confirmado por David); con un acierto sigues tú. Gana quien tenga más aciertos; con empate, menos fallos y después más tiempo restante.
-    - Bloque 2: reglas y tests. Si uno acaba, el otro sigue solo. Deshacer devuelve también el turno.
-    - Bloque 3: pantallas. Las mismas letras para los dos, con preguntas distintas. El otro reloj arranca al pulsar "Continuar". Primero solo con presentador (aprobado por David).
+  - **1 contra 1** (hecho, solo con presentador): 2 jugadores o equipos con un rosco y un reloj cada uno. Pasar palabra o fallar detiene tu reloj y cede el turno (confirmado por David); con un acierto sigues tú. Gana quien tenga más aciertos; con empate, menos fallos y después más tiempo restante.
+    - Las mismas letras para los dos, con preguntas distintas. El otro reloj arranca al pulsar "Continuar" (aprobado por David).
+    - Pendiente, si David lo pide: jugarlo sin presentador, escribiendo los dos.
 - **Fase 8 – Modo fútbol** (pedido por David): como el rosco, pero con un once. En lugar de 25 letras en círculo, 11 posiciones sobre un campo propio, cada una con su pregunta y sus colores de acierto, fallo y pendiente.
   - Decidir con David antes de empezar: si cada posición pide adivinar al futbolista que juega ahí o una pregunta cualquiera de fútbol, si se elige la formación (4-3-3, 4-4-2...) y si hay 1 contra 1 por equipos.
   - El motor identifica cada casilla por su letra: habrá que generalizarlo a "casillas" con un nombre.

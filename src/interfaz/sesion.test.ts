@@ -4,7 +4,7 @@ import { BANCO_LOCAL } from "../datos/banco";
 import { crearMotor, type Motor } from "../motor/motor";
 import { crearSesion, type Ajustes, type Sesion } from "./sesion";
 
-const AJUSTES: Ajustes = { modo: "familiar", nombre: " Ana ", segundos: 90, tematica: "general", nivel: "dificil" };
+const AJUSTES: Ajustes = { modo: "familiar", nombre: " Ana ", rival: " Luis ", segundos: 90, tematica: "general", nivel: "dificil" };
 
 let hora: number;
 let motor: Motor;
@@ -18,7 +18,7 @@ beforeEach(() => {
 
 it("aplica los ajustes y no pasa las respuestas al motor", () => {
   sesion.prepararPartida(AJUSTES);
-  expect(get(sesion.ajustes)).toEqual({ ...AJUSTES, nombre: "Ana" });
+  expect(get(sesion.ajustes)).toEqual({ ...AJUSTES, nombre: "Ana", rival: "Luis" });
   expect(get(sesion.preguntas)).toHaveLength(25);
   expect(get(sesion.preguntas).every((p) => p.dificultad >= 2)).toBe(true);
   expect(motor.obtenerEstado()).toMatchObject({ fase: "listo", restanteMs: 90_000 });
@@ -83,4 +83,38 @@ it("una respuesta que llega con el tiempo agotado no cuenta", () => {
   hora = 90_000;
   expect(sesion.responder(get(sesion.preguntas)[0]!.respuesta)).toBeNull();
   expect(motor.obtenerEstado()).toMatchObject({ fase: "fin", motivoFin: "tiempo", historial: [] });
+});
+
+it("en un duelo, cada jugador tiene preguntas distintas para las mismas letras", () => {
+  // Con una sola pregunta propia en la A, el segundo jugador tiene que recibir una de General
+  const propia = { ...BANCO_LOCAL[0]!, id: "mia", tematica: "familia", dificultad: 1 as const };
+  sesion = crearSesion(motor, readable([propia, ...BANCO_LOCAL]), BANCO_LOCAL);
+  sesion.prepararPartida({ ...AJUSTES, modo: "duelo", tematica: "familia" });
+  const primero = get(sesion.preguntas);
+  const segundo = get(sesion.preguntasRival);
+  expect(primero[0]!.id).toBe("mia");
+  expect(segundo.map((p) => p.letra)).toEqual(primero.map((p) => p.letra));
+  expect(segundo.some((p) => primero.some((q) => q.id === p.id))).toBe(false);
+
+  motor.enviar({ tipo: "empezar" });
+  motor.enviar({ tipo: "fallo" });
+  expect(get(sesion.preguntas)).toBe(segundo);
+  expect(get(sesion.preguntasRival)).toBe(primero);
+});
+
+it("en la revancha empieza el otro jugador, y en un duelo nuevo, el primero", () => {
+  const duelo = { ...AJUSTES, modo: "duelo" as const };
+  const empieza = () => motor.obtenerEstado().duelo?.turno;
+  sesion.prepararPartida(duelo);
+  expect(empieza()).toBe(0);
+  sesion.prepararPartida();
+  expect(empieza()).toBe(1);
+  sesion.prepararPartida();
+  expect(empieza()).toBe(0);
+  sesion.prepararPartida();
+  sesion.prepararPartida(duelo);
+  expect(empieza()).toBe(0);
+  sesion.prepararPartida(AJUSTES);
+  expect(motor.obtenerEstado().duelo).toBeNull();
+  expect(get(sesion.preguntasRival)).toEqual([]);
 });

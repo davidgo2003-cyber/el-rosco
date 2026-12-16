@@ -451,17 +451,11 @@ body {
   margin: 0.9em auto 0;
   padding: 0.3em 1em;
   min-width: 11em;
-  border: 1px dashed rgb(98 224 255 / 0.35);
+  border: 2px solid var(--cyan);
   border-radius: 999px;
-  font-size: max(0.9rem, calc(var(--size) * 0.03));
-  color: var(--ink-soft);
-}
-
-.clue__answer[data-visible="true"] {
-  border: 1px solid var(--cyan);
   background: rgb(98 224 255 / 0.15);
-  color: var(--ink);
-  font-weight: 600;
+  font-size: max(1rem, calc(var(--size) * 0.038));
+  font-weight: 700;
 }
 
 /* Marcadores: tiempo y aciertos en las esquinas inferiores */
@@ -579,7 +573,7 @@ body {
 
 .rosco[data-camara="cerca"] .clue__answer {
   margin-inline: 0;
-  font-size: max(0.95rem, calc(var(--size) * 0.038));
+  font-size: max(1.1rem, calc(var(--size) * 0.05));
   text-align: center;
 }
 
@@ -878,6 +872,233 @@ legend.campo__nombre {
   color: var(--gold);
 }
 
+/* ----------------------------------------------------------
+   1 contra 1
+   ---------------------------------------------------------- */
+
+[data-jugador="0"] {
+  --jugador: var(--cyan);
+}
+
+[data-jugador="1"] {
+  --jugador: #ff9f5a;
+}
+
+.game--duelo {
+  overflow-x: clip;
+}
+
+/* El primero a la izquierda y el segundo a la derecha, siempre en su sitio */
+.placas {
+  position: absolute;
+  inset: clamp(0.8rem, 2vw, 1.5rem) clamp(0.8rem, 2vw, 1.5rem) auto;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.placa {
+  --rosco: clamp(4.4rem, 13vh, 8rem);
+  width: min(20vw, 12rem);
+  padding: 0.7rem 0.5rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  border: 2px solid transparent;
+  border-radius: 1.2rem;
+  background: rgb(3 10 42 / 0.6);
+  opacity: 0.75;
+  transition: opacity 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.placa[data-activa="true"] {
+  border-color: var(--jugador);
+  box-shadow: 0 0 24px rgb(from var(--jugador) r g b / 0.45);
+  opacity: 1;
+}
+
+.placa__rosco {
+  position: relative;
+  width: var(--rosco);
+  height: var(--rosco);
+  display: grid;
+  place-items: center;
+}
+
+.placa__punto {
+  --punto: calc(var(--rosco) * 0.1);
+  position: absolute;
+  width: var(--punto);
+  height: var(--punto);
+  border-radius: 50%;
+  background: var(--blue-400);
+  transform: rotate(var(--a)) translateY(calc(var(--rosco) * -0.45));
+  transition: background 0.4s ease;
+}
+
+.placa__punto[data-estado="acierto"] {
+  background: var(--green);
+}
+
+.placa__punto[data-estado="fallo"] {
+  background: var(--red);
+}
+
+.placa__punto[data-actual="true"] {
+  outline: 2px solid var(--gold);
+}
+
+.placa__aciertos {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--rosco) * 0.38);
+  line-height: 1;
+}
+
+.placa__datos {
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+}
+
+.placa__nombre,
+.placa__tiempo {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placa__nombre {
+  font-weight: 700;
+  color: var(--jugador);
+}
+
+.placa__tiempo {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deja sitio al botón de sonido, que solo tiene quien presenta */
+.game:not(.game--concursante) .placas {
+  right: 5rem;
+}
+
+/* En ventanas estrechas no deben tapar las letras */
+@media (max-width: 1000px) {
+  .game:not(.game--concursante) .placa {
+    width: 15vw;
+  }
+}
+
+/* En primer plano, las letras ocupan la izquierda: las dos placas van encima de la definición */
+.game:has([data-camara="cerca"]) .placas {
+  left: 45vw;
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+.game:has([data-camara="cerca"]) .placa {
+  --rosco: clamp(3.4rem, 9vh, 5.5rem);
+  width: auto;
+  flex: 0 1 15rem;
+  min-width: 0;
+  padding: 0.4rem 0.8rem 0.4rem 0.4rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.game:has([data-camara="cerca"]) .placa__datos {
+  width: 100%;
+  text-align: left;
+}
+
+.game--duelo:has([data-camara="cerca"]) {
+  padding-top: clamp(5rem, 13vh, 8rem);
+}
+
+.game--duelo:has([data-camara="cerca"]) .tablero {
+  --size: min(86vw, 54vh, 600px);
+}
+
+.game--duelo:has([data-camara="cerca"]) .counter__label {
+  font-size: max(0.66rem, calc(var(--size) * 0.026));
+}
+
+/* Final del duelo */
+.final {
+  --size: min(100vh - 20rem, 640px);
+  width: min(74rem, 100%);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.6rem, 1.8vh, 1.2rem) clamp(0.8rem, 2vw, 1.6rem);
+}
+
+.game--concursante .final {
+  --size: 76vh;
+}
+
+.final__cabecera {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.final__titulo {
+  margin: 0;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(2rem, 7vh, 4rem);
+  line-height: 1.05;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+
+.final__motivo {
+  margin: 0.2rem 0 0;
+}
+
+.final__jugador {
+  height: var(--size);
+  min-width: 0;
+  padding: clamp(0.6rem, 1.8vh, 1.1rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border: 2px solid rgb(from var(--jugador) r g b / 0.35);
+  border-radius: 1.4rem;
+  background: rgb(3 10 42 / 0.6);
+}
+
+.final__jugador[data-gana="true"] {
+  border-color: var(--gold);
+  box-shadow: 0 0 34px rgb(255 197 58 / 0.4);
+}
+
+.final__nombre {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.8rem;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--jugador);
+}
+
+.final__tiempo {
+  font-family: "Barlow", "Segoe UI", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+
+.final .repaso {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
 .repaso__nota {
   margin: 0;
   text-align: center;
@@ -1110,15 +1331,6 @@ legend.campo__nombre {
   background: rgb(3 10 42 / 0.7);
   color: var(--ink);
   font-size: 1rem;
-}
-
-.btn--respuesta {
-  touch-action: none;
-}
-
-.btn--respuesta[aria-pressed="true"] {
-  border-color: var(--cyan);
-  background: rgb(98 224 255 / 0.25);
 }
 
 .btn--menor .btn__tecla {

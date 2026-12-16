@@ -40,7 +40,7 @@ it("cada jugador sale una vez, con su mejor partida y el nombre de la última", 
     partida({ jugador: "aná", aciertos: 20 }),
     partida({ jugador: "ANA ", aciertos: 25, nivel: "facil" })
   ];
-  expect(clasificar(lista, lista[0]!)).toEqual([{ puesto: 1, jugador: "Ana", mejor: lista[1], partidas: 2 }]);
+  expect(clasificar(lista, lista[0]!)).toEqual([{ puesto: 1, jugador: "Ana", mejor: lista[1], partidas: 2, victorias: 0 }]);
   expect(listarJugadores(lista)).toEqual(["Ana"]);
 });
 

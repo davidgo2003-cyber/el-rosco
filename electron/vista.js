@@ -21,46 +21,70 @@ const esRepaso = (r) => esCasilla(r) && esTexto(r.respuesta, 100) && esTexto(r.d
 const esJugada = (j, letras) =>
   typeof j === "object" && esUnoDe(j.tipo, JUGADAS) && esEntero(j.indice, letras - 1);
 
+const esLado = (l) =>
+  l !== null &&
+  typeof l === "object" &&
+  esTexto(l.nombre, 40) &&
+  esEntero(l.segundos, 3600) &&
+  esLista(l.rosco) &&
+  l.rosco.every(esCasilla) &&
+  (l.actual === null || esEntero(l.actual, l.rosco.length - 1)) &&
+  (l.repaso === null || (esLista(l.repaso) && l.repaso.every(esRepaso)));
+
+const esDuelo = (d) =>
+  typeof d === "object" &&
+  (d.turno === 0 || d.turno === 1) &&
+  typeof d.cambio === "boolean" &&
+  [null, 0, 1, "empate"].includes(d.ganador) &&
+  Array.isArray(d.jugadores) &&
+  d.jugadores.length === 2 &&
+  d.jugadores.every(esLado);
+
+/** Lo que se ve de un jugador. El repaso lleva respuestas: solo pasa con la partida acabada. */
+const copiarLado = ({ nombre, segundos, rosco, actual, repaso }, fase) => ({
+  nombre,
+  segundos,
+  rosco: rosco.map(({ letra, estado }) => ({ letra, estado })),
+  actual,
+  repaso:
+    fase === "fin" && repaso
+      ? repaso.map(({ letra, estado, respuesta, definicion }) => ({ letra, estado, respuesta, definicion }))
+      : null
+});
+
 /** Devuelve una copia limpia de la vista, o null si no es válida. */
 function limpiarVista(dato) {
-  if (dato === null || typeof dato !== "object") return null;
-  const { fase, motivoFin, nombre, tematica, camara, segundos, rosco, actual } = dato;
-  const { tipoPista, jugadas, ultimaJugada, repaso, record } = dato;
+  if (!esLado(dato)) return null;
+  const { fase, motivoFin, tematica, camara, tipoPista, jugadas, ultimaJugada, record, duelo } = dato;
 
   const valida =
     esUnoDe(fase, FASES) &&
     (motivoFin === null || esUnoDe(motivoFin, MOTIVOS)) &&
-    esTexto(nombre, 40) &&
     esTexto(tematica, 100) &&
     esUnoDe(camara, CAMARAS) &&
-    esEntero(segundos, 3600) &&
-    esLista(rosco) &&
-    rosco.every(esCasilla) &&
-    (actual === null || esEntero(actual, rosco.length - 1)) &&
     (tipoPista === null || esUnoDe(tipoPista, TIPOS)) &&
     esEntero(jugadas, 100000) &&
-    (ultimaJugada === null || esJugada(ultimaJugada, rosco.length)) &&
-    (repaso === null || (esLista(repaso) && repaso.every(esRepaso))) &&
-    typeof record === "boolean";
+    (ultimaJugada === null || esJugada(ultimaJugada, dato.rosco.length)) &&
+    typeof record === "boolean" &&
+    (duelo === null || esDuelo(duelo));
   if (!valida) return null;
 
   return {
+    ...copiarLado(dato, fase),
     fase,
     motivoFin,
-    nombre,
     tematica,
     camara,
-    segundos,
-    rosco: rosco.map(({ letra, estado }) => ({ letra, estado })),
-    actual,
     tipoPista: fase === "jugando" ? tipoPista : null,
     jugadas,
     ultimaJugada: ultimaJugada && { tipo: ultimaJugada.tipo, indice: ultimaJugada.indice },
-    repaso:
-      fase === "fin" && repaso
-        ? repaso.map(({ letra, estado, respuesta, definicion }) => ({ letra, estado, respuesta, definicion }))
-        : null,
-    record: fase === "fin" && record
+    record: fase === "fin" && record,
+    duelo: duelo && {
+      turno: duelo.turno,
+      cambio: duelo.cambio,
+      ganador: fase === "fin" ? duelo.ganador : null,
+      jugadores: duelo.jugadores.map((jugador) => copiarLado(jugador, fase))
+    }
   };
 }
 

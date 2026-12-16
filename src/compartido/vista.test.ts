@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { limpiarVista } from "../../electron/vista.js";
 import { BANCO_LOCAL, sortearRosco } from "../datos/banco";
 import { crearMotor } from "../motor/motor";
-import { crearVista } from "./vista";
+import { crearVista, verDesde } from "./vista";
 
 const preguntas = sortearRosco([BANCO_LOCAL]);
 
@@ -68,6 +68,52 @@ describe("vista del concursante", () => {
   });
 });
 
+describe("duelo", () => {
+  const otras = sortearRosco([BANCO_LOCAL.filter((p) => !preguntas.includes(p))]);
+  const letras = preguntas.map((p) => p.letra);
+  const preparar = () => {
+    const motor = crearMotor(() => 0);
+    motor.enviar({ tipo: "configurar", letras, duelo: { empieza: 0 } });
+    motor.enviar({ tipo: "empezar" });
+    return {
+      motor,
+      vista: () => {
+        const estado = motor.obtenerEstado();
+        const [suyas, rival] = estado.duelo?.turno === 1 ? [otras, preguntas] : [preguntas, otras];
+        const [yo, otro] = estado.duelo?.turno === 1 ? ["Luis", "Ana"] : ["Ana", "Luis"];
+        return crearVista(estado, suyas, yo!, undefined, false, { nombre: otro!, preguntas: rival! });
+      }
+    };
+  };
+  const todas = [...preguntas, ...otras];
+  const seEscapaAlgo = (dato: unknown) => todas.some((p) => JSON.stringify(dato).includes(p.definicion));
+
+  it("enseña a los dos en su orden y no lleva definiciones hasta el final", () => {
+    const { motor, vista } = preparar();
+    motor.enviar({ tipo: "fallo" });
+    const v = vista();
+    expect(v).toMatchObject({ nombre: "Luis", duelo: { turno: 1, cambio: true, ganador: null } });
+    expect(v.duelo?.jugadores.map((j) => j.nombre)).toEqual(["Ana", "Luis"]);
+    expect(seEscapaAlgo(v)).toBe(false);
+    expect(limpiarVista(v)).toEqual(v);
+    const deAna = verDesde(v, 0);
+    expect(deAna.nombre).toBe("Ana");
+    expect(deAna.rosco[0]?.estado).toBe("fallo");
+    expect(verDesde(v, 1)).toBe(v);
+
+    for (let i = 0; i < 200; i++) motor.enviar({ tipo: i % 2 ? "fallo" : "reanudar" });
+    const final = vista();
+    expect(final).toMatchObject({ fase: "fin", duelo: { ganador: "empate" } });
+    expect(final.duelo?.jugadores.map((j) => j.repaso?.[0]?.respuesta)).toEqual([
+      preguntas[0]?.respuesta,
+      otras[0]?.respuesta
+    ]);
+    expect(limpiarVista(final)).toEqual(final);
+    // Con la partida en marcha, el proceso principal no deja pasar el repaso de ninguno
+    expect(seEscapaAlgo(limpiarVista({ ...final, fase: "pausa" }))).toBe(false);
+  });
+});
+
 describe("revisión en el proceso principal", () => {
   const jugando = () => {
     const { motor, vista } = preparar();
@@ -108,7 +154,9 @@ describe("revisión en el proceso principal", () => {
       { ultimaJugada: { tipo: "acierto", indice: 25 } },
       { ultimaJugada: undefined },
       { repaso: "todo" },
-      { record: "sí" }
+      { record: "sí" },
+      { duelo: undefined },
+      { duelo: { turno: 2 } }
     ];
     for (const error of errores) expect(limpiarVista({ ...jugando(), ...error }), JSON.stringify(error)).toBeNull();
     for (const nada of [null, undefined, "hola", []]) expect(limpiarVista(nada)).toBeNull();

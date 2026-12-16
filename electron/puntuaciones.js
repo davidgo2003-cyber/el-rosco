@@ -6,23 +6,30 @@ const LETRAS = 25;
 
 const esEntero = (valor, minimo, maximo) => Number.isInteger(valor) && valor >= minimo && valor <= maximo;
 
+const esDuelo = (d) =>
+  d !== null && typeof d === "object" && esTexto(d.rival, 40) && ["gana", "pierde", "empata"].includes(d.resultado);
+
 /** Copia solo los campos conocidos de una partida, o devuelve null si alguno no es válido. */
 function copiarPuntuacion(p) {
   if (p === null || typeof p !== "object") return null;
-  const { id, jugador, fecha, modo, tematica, nivel, segundos, aciertos, fallos, restanteMs } = p;
+  const { id, jugador, fecha, modo, tematica, nivel, segundos, aciertos, fallos, restanteMs, duelo } = p;
   const valida =
     esTexto(id, 100) &&
     esTexto(jugador, 40) &&
     esTexto(fecha, 30) &&
     !Number.isNaN(Date.parse(fecha)) &&
-    ["familiar", "individual"].includes(modo) &&
+    ["familiar", "individual", "duelo"].includes(modo) &&
     esTexto(tematica, 60) &&
     ["facil", "mezclado", "dificil"].includes(nivel) &&
     esEntero(segundos, 1, 3600) &&
     esEntero(aciertos, 0, LETRAS) &&
     esEntero(fallos, 0, LETRAS - aciertos) &&
-    esEntero(restanteMs, 0, segundos * 1000);
-  return valida ? { id, jugador, fecha, modo, tematica, nivel, segundos, aciertos, fallos, restanteMs } : null;
+    esEntero(restanteMs, 0, segundos * 1000) &&
+    (duelo === undefined || esDuelo(duelo));
+  if (!valida) return null;
+
+  const copia = { id, jugador, fecha, modo, tematica, nivel, segundos, aciertos, fallos, restanteMs };
+  return duelo ? { ...copia, duelo: { rival: duelo.rival, resultado: duelo.resultado } } : copia;
 }
 
 /** Devuelve una copia limpia de las puntuaciones, o null si no son válidas. */

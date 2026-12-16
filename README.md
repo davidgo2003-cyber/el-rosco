@@ -28,6 +28,7 @@ Atajos: `F11` pantalla completa, `Esc` para salir de ella, `F12` herramientas de
 
 - **Familiar:** una persona lee las definiciones y controla el rosco; el concursante responde en voz alta.
 - **Individual:** lees la definición, escribes la respuesta y el juego la corrige. No importan las tildes, las mayúsculas ni el artículo. `Intro` responde y, con la caja vacía, pasa palabra.
+- **1 contra 1:** dos jugadores, con un rosco y un reloj cada uno, y alguien que lee y controla. Con un acierto sigues; si fallas o pasas palabra, tu reloj se para y le toca al otro, que empieza al pulsar "Continuar". Los dos tienen las mismas letras con preguntas distintas. Gana quien tenga más aciertos; con empate, menos fallos, y después más tiempo. En la revancha empieza el otro.
 
 ## Tus preguntas
 
@@ -47,7 +48,6 @@ Si escribes un nombre antes de jugar, la partida se guarda al terminar. En **Pun
 | Pasar palabra | `Espacio` |
 | Deshacer | `Ctrl+Z` |
 | Pausa / continuar | `P` |
-| Ver la respuesta | Mantener `R` |
 | Silenciar | `M` o el botón del altavoz |
 
 ## Jugar con dos pantallas
@@ -109,5 +109,5 @@ Crea en la carpeta `dist/`:
 - Pantalla para preparar la partida: concursante, tiempo, temática y dificultad.
 - 250 preguntas propias (10 por letra) y un rosco aleatorio en cada partida.
 - Pantalla del concursante: una segunda ventana con el rosco y la letra en grande, sin preguntas ni respuestas.
-- Respuesta oculta: el presentador la ve mientras mantiene pulsada la `R`.
+- El presentador ve siempre la respuesta correcta. Si el concursante puede ver esa pantalla, conviene abrir la suya en otro monitor.
 - Pantalla final con los resultados y las respuestas falladas o pendientes para repasar.

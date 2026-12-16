@@ -19,8 +19,10 @@
   /** Partidas que se dibujan como mucho a la derecha. */
   const MAX_FILAS = 100;
   const NIVELES = { facil: "Fácil", mezclado: "Mezclado", dificil: "Difícil" };
+  const MODOS = { familiar: "Familiar", individual: "Individual", duelo: "1 contra 1" };
+  const RESULTADOS = { gana: "ganó a", pierde: "perdió contra", empata: "empató con" };
   const enTexto = ({ modo, nivel, segundos }: Categoria) =>
-    `${conMayuscula(modo)} · ${NIVELES[nivel]} · ${segundos} s`;
+    `${MODOS[modo]} · ${NIVELES[nivel]} · ${segundos} s`;
 
   const fecha = new Intl.DateTimeFormat("es", { day: "numeric", month: "short", year: "numeric" });
   const hora = new Intl.DateTimeFormat("es", { hour: "2-digit", minute: "2-digit" });
@@ -109,7 +111,9 @@
                 <span class="fila__texto">
                   <strong>{p.jugador}</strong>
                   <span class="fila__definicion">
-                    {contar(p.mejor.fallos, "fallo")}{sobra(p.mejor)} · {contar(p.partidas, "partida")}
+                    {contar(p.mejor.fallos, "fallo")}{sobra(p.mejor)} · {contar(p.partidas, "partida")}{categoria.modo === "duelo"
+                      ? ` · ${contar(p.victorias, "victoria")}`
+                      : ""}
                   </span>
                 </span>
                 <span class="fila__aciertos">
@@ -133,7 +137,9 @@
                   {puesto ? "" : `${p.jugador}: `}{contar(p.aciertos, "acierto")}, {contar(p.fallos, "fallo")}
                 </strong>
                 <span class="fila__definicion">
-                  {fecha.format(dia)}, {hora.format(dia)} · {conMayuscula(p.tematica)}
+                  {fecha.format(dia)}, {hora.format(dia)} · {conMayuscula(p.tematica)}{p.duelo
+                    ? ` · ${RESULTADOS[p.duelo.resultado]} ${p.duelo.rival}`
+                    : ""}
                 </span>
               </span>
               {#if borrando === p.id}

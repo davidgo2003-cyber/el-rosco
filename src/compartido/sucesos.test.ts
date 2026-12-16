@@ -87,3 +87,24 @@ it("no avisa de nada al recibir la primera vista", () => {
   enviar("empezar", "acierto");
   expect(detectarSucesos(null, crearVista(motor.obtenerEstado(), [], ""))).toEqual([]);
 });
+
+it("en un duelo, cambiar de turno no es un tic, y agotar el tiempo avisa aunque siga el otro", () => {
+  const letras = LETRAS.slice(0, 2);
+  let previa: VistaPublica | null = null;
+  sucesos = [];
+  motor = crearMotor(() => hora);
+  motor.suscribir((estado) => {
+    const vista = crearVista(estado, [], "", undefined, false, { nombre: "", preguntas: [] });
+    sucesos.push(...detectarSucesos(previa, vista));
+    previa = vista;
+  });
+  motor.enviar({ tipo: "configurar", letras, configuracion: { duracionMs: 5000 }, duelo: { empieza: 0 } });
+  enviar("empezar");
+  hora += 4900;
+  enviar("tick", "fallo", "reanudar", "pasar");
+  expect(sucesos.map((s) => s.tipo)).toEqual(["empezar", "tic", "fallo", "pasar"]);
+  enviar("reanudar");
+  hora += 200;
+  enviar("tick");
+  expect(sucesos.slice(4)).toEqual([{ tipo: "tiempo" }]);
+});

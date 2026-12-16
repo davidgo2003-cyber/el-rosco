@@ -21,7 +21,11 @@ export function detectarSucesos(antes: VistaPublica | null, ahora: VistaPublica)
   if (antes.fase === "jugando") {
     if (ahora.ultimaJugada && ahora.jugadas > antes.jugadas) sucesos.push({ ...ahora.ultimaJugada });
 
-    if (ahora.fase === "fin") {
+    const cambiaTurno = antes.duelo?.turno !== ahora.duelo?.turno;
+    if (cambiaTurno) {
+      // Sin jugada de por medio, es que se le ha acabado el tiempo
+      if (ahora.duelo?.cambio && ahora.jugadas === antes.jugadas) sucesos.push({ tipo: "tiempo" });
+    } else if (ahora.fase === "fin") {
       if (ahora.motivoFin === "tiempo") sucesos.push({ tipo: "tiempo" });
       else sucesos.push({ tipo: "completado", pleno: ahora.rosco.every((c) => c.estado === "acierto") });
     } else if (ahora.segundos < antes.segundos && ahora.segundos <= SEGUNDOS_AVISO) {

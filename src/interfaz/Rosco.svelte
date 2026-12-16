@@ -5,17 +5,20 @@
   import { contarLetras } from "../motor/partida";
   import type { EstadoLetra } from "../motor/tipos";
   import { caminoCorto, movimientoReducido } from "./movimiento";
+  import { contar } from "./texto";
 
   interface Props {
     vista: VistaPublica;
     /** Solo para quien presenta o juega en esta misma pantalla. */
     definicion?: string | undefined;
-    /** Solo para quien presenta: sin ella no se dibuja la caja de la respuesta. */
-    respuesta?: { texto: string; visible: boolean } | null;
+    /** Solo para quien presenta: la ve siempre, para saber si el concursante acierta. */
+    respuesta?: string | undefined;
     /** Pantalla del concursante: la letra ocupa el sitio de la definición. */
     enGrande?: boolean;
+    /** En un duelo: ya ha cedido el turno y se ve un momento cómo ha quedado. */
+    despedida?: boolean;
   }
-  const { vista, definicion = "", respuesta = null, enGrande = false }: Props = $props();
+  const { vista, definicion = "", respuesta, enGrande = false, despedida = false }: Props = $props();
 
   const NOMBRES: Record<EstadoLetra, string> = {
     pendiente: "pendiente",
@@ -31,6 +34,12 @@
 
   const titulo = $derived.by(() => {
     if (vista.fase === "listo") return vista.nombre ? `¿Todo listo, ${vista.nombre}?` : "¿Todo listo?";
+    if (despedida) {
+      if (vista.segundos === 0) return "¡Tiempo!";
+      if (vista.actual === null) return "¡Rosco completado!";
+      return vista.ultimaJugada?.tipo === "fallo" ? "Fallo" : "Pasa palabra";
+    }
+    if (vista.duelo?.cambio) return `Turno de ${vista.nombre}`;
     if (vista.fase === "pausa") return "En pausa";
     if (vista.record) return "¡Nuevo récord!";
     if (vista.fase === "fin") return vista.motivoFin === "tiempo" ? "¡Tiempo!" : "¡Rosco completado!";
@@ -43,9 +52,10 @@
     if (vista.fase === "listo") {
       return enGrande ? "El tiempo está a punto de empezar." : "Pulsa Empezar para poner el tiempo en marcha.";
     }
+    if (despedida) return `${vista.nombre}: ${contar(total.acierto, "acierto")}`;
     if (vista.fase === "pausa") return `Al continuar, sigue la letra ${letra}.`;
     if (vista.fase === "fin") {
-      const aciertos = `${total.acierto} ${total.acierto === 1 ? "acierto" : "aciertos"}`;
+      const aciertos = contar(total.acierto, "acierto");
       return vista.nombre ? `${vista.nombre}: ${aciertos}` : aciertos;
     }
     return definicion;
@@ -59,6 +69,8 @@
   let giro = $state(0);
   let atencion = $state(0);
   $effect.pre(() => {
+    // La cámara se queda en la letra que acaba de jugar
+    if (despedida) return;
     const angulo = (vista.actual ?? 0) * paso;
     giro = caminoCorto(giro, camara === "cerca" ? 90 - angulo : 0);
     atencion = caminoCorto(atencion, angulo);
@@ -147,7 +159,7 @@
             bind:this={discos[i]}
             style:--i={i}
             data-estado={casilla.estado}
-            aria-current={i === vista.actual ? "true" : undefined}
+            aria-current={i === vista.actual && !despedida ? "true" : undefined}
           >
             {casilla.letra}<span class="visually-hidden">, {NOMBRES[casilla.estado]}</span>
           </span>
@@ -166,10 +178,7 @@
       {/if}
     </div>
     {#if vista.fase === "jugando" && respuesta}
-      <!-- La respuesta no está en la página mientras está oculta -->
-      <p class="clue__answer" data-visible={respuesta.visible}>
-        {respuesta.visible ? respuesta.texto : "Respuesta oculta"}
-      </p>
+      <p class="clue__answer"><span class="visually-hidden">Respuesta: </span>{respuesta}</p>
     {/if}
   </div>
 

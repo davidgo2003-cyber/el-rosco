@@ -1,8 +1,8 @@
 import type { Nivel } from "./banco";
 import { normalizar } from "./validacion";
 
-/** Familiar: alguien presenta. Individual: se lee y se escribe en la misma pantalla. */
-export type Modo = "familiar" | "individual";
+/** Familiar: alguien presenta. Individual: se lee y se escribe en la misma pantalla. Duelo: 1 contra 1, con presentador. */
+export type Modo = "familiar" | "individual" | "duelo";
 
 /** Una partida terminada. */
 export interface Puntuacion {
@@ -18,6 +18,8 @@ export interface Puntuacion {
   aciertos: number;
   fallos: number;
   restanteMs: number;
+  /** Solo en un duelo. */
+  duelo?: { rival: string; resultado: "gana" | "pierde" | "empata" };
 }
 
 /** Solo se comparan partidas con las mismas condiciones. */
@@ -29,6 +31,8 @@ export interface Puesto {
   jugador: string;
   mejor: Puntuacion;
   partidas: number;
+  /** Duelos ganados. */
+  victorias: number;
 }
 
 export interface Logro {
@@ -103,7 +107,8 @@ export function clasificar(lista: readonly Puntuacion[], categoria: Categoria): 
       puesto: 0,
       jugador: nombres.get(clave)!,
       mejor: [...suyas].sort(comparar)[0]!,
-      partidas: suyas.length
+      partidas: suyas.length,
+      victorias: suyas.filter((p) => p.duelo?.resultado === "gana").length
     }))
     .sort((a, b) => comparar(a.mejor, b.mejor) || a.mejor.fecha.localeCompare(b.mejor.fecha));
   puestos.forEach((p, i) => {

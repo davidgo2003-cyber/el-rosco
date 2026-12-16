@@ -12,7 +12,7 @@ import { crearMotor } from "../motor/motor";
 import { crearMarcador } from "./marcador";
 import type { Ajustes } from "./sesion";
 
-const AJUSTES: Ajustes = { modo: "familiar", nombre: "Ana", segundos: 150, tematica: "general", nivel: "mezclado" };
+const AJUSTES: Ajustes = { modo: "familiar", nombre: "Ana", rival: "", segundos: 150, tematica: "general", nivel: "mezclado" };
 let carpeta: string;
 
 beforeEach(async () => void (carpeta = await mkdtemp(join(tmpdir(), "rosco-"))));
@@ -33,7 +33,7 @@ async function abrir() {
     motor.enviar({ tipo: "empezar" });
     for (const tipo of jugadas) motor.enviar({ tipo });
   };
-  const anotada = () => vi.waitFor(() => expect(get(marcador.anotacion)).not.toBeNull());
+  const anotada = () => vi.waitFor(() => expect(get(marcador.anotaciones)).not.toEqual([]));
   return { motor, ajustes, marcador, jugar, anotada };
 }
 
@@ -41,11 +41,11 @@ it("apunta las partidas terminadas y las conserva al volver a abrir", async () =
   const { marcador, jugar, anotada, motor } = await abrir();
   jugar("acierto", "fallo");
   await anotada();
-  expect(get(marcador.anotacion)).toEqual({ tipo: "primera", mejor: 1 });
+  expect(get(marcador.anotaciones)).toEqual([{ tipo: "primera", mejor: 1 }]);
   jugar("acierto", "acierto");
-  expect(get(marcador.anotacion)).toBeNull();
+  expect(get(marcador.anotaciones)).toEqual([]);
   await anotada();
-  expect(get(marcador.anotacion)).toEqual({ tipo: "record", mejor: 2 });
+  expect(get(marcador.anotaciones)).toEqual([{ tipo: "record", mejor: 2 }]);
 
   // Una partida abandonada no cuenta
   motor.enviar({ tipo: "configurar", letras: ["A"] });
@@ -62,7 +62,7 @@ it("al deshacer el final, la partida se corrige en vez de apuntarse dos veces", 
   jugar("acierto", "acierto");
   await anotada();
   motor.enviar({ tipo: "deshacer" });
-  expect(get(marcador.anotacion)).toBeNull();
+  expect(get(marcador.anotaciones)).toEqual([]);
   await vi.waitFor(() => expect(get(marcador.partidas)).toEqual([]));
   motor.enviar({ tipo: "reanudar" });
   motor.enviar({ tipo: "fallo" });
@@ -71,11 +71,37 @@ it("al deshacer el final, la partida se corrige en vez de apuntarse dos veces", 
 });
 
 it("sin nombre no apunta nada", async () => {
-  const { marcador, jugar, ajustes } = await abrir();
+  const { marcador, jugar, ajustes, anotada } = await abrir();
   ajustes.set({ ...AJUSTES, nombre: "" });
   jugar("acierto");
-  expect(get(marcador.anotacion)).toEqual({ tipo: "sin-nombre" });
+  await anotada();
+  expect(get(marcador.anotaciones)).toEqual([{ tipo: "sin-nombre" }]);
   expect(get(marcador.partidas)).toEqual([]);
+});
+
+it("en un duelo apunta a los dos, con quién ha ganado, y al deshacer quita a los dos", async () => {
+  const { marcador, motor, ajustes, anotada } = await abrir();
+  ajustes.set({ ...AJUSTES, modo: "duelo", rival: "Luis" });
+  motor.enviar({ tipo: "configurar", letras: ["A"], duelo: { empieza: 1 } });
+  for (const tipo of ["empezar", "acierto", "reanudar", "fallo"] as const) motor.enviar({ tipo });
+  await anotada();
+  expect(get(marcador.anotaciones).map((a) => a.tipo)).toEqual(["primera", "primera"]);
+  const partidas = [...get(marcador.partidas)].sort((a, b) => a.jugador.localeCompare(b.jugador));
+  expect(partidas).toMatchObject([
+    { jugador: "Ana", aciertos: 0, duelo: { rival: "Luis", resultado: "pierde" } },
+    { jugador: "Luis", aciertos: 1, duelo: { rival: "Ana", resultado: "gana" } }
+  ]);
+  const otra = await abrir();
+  expect(get(otra.marcador.partidas)).toEqual(get(marcador.partidas));
+
+  motor.enviar({ tipo: "deshacer" });
+  await vi.waitFor(() => expect(get(marcador.partidas)).toEqual([]));
+  ajustes.set({ ...AJUSTES, modo: "duelo" });
+  motor.enviar({ tipo: "reanudar" });
+  motor.enviar({ tipo: "acierto" });
+  await anotada();
+  expect(get(marcador.anotaciones).map((a) => a.tipo)).toEqual(["primera", "sin-nombre"]);
+  expect(get(marcador.partidas)).toMatchObject([{ duelo: { rival: "Jugador 2", resultado: "empata" } }]);
 });
 
 it("avisa si no se puede guardar", async () => {
@@ -87,7 +113,7 @@ it("avisa si no se puede guardar", async () => {
   motor.enviar({ tipo: "configurar", letras: ["A"] });
   motor.enviar({ tipo: "empezar" });
   motor.enviar({ tipo: "acierto" });
-  await vi.waitFor(() => expect(get(marcador.anotacion)).toEqual({ tipo: "error" }));
+  await vi.waitFor(() => expect(get(marcador.anotaciones)).toEqual([{ tipo: "error" }]));
   expect(get(marcador.partidas)).toEqual([]);
 });
 
@@ -97,7 +123,7 @@ it("el proceso principal rechaza puntuaciones mal formadas", async () => {
   await anotada();
   const buena = get(marcador.partidas)[0]!;
   expect(limpiarPuntuaciones({ partidas: [{ ...buena, raro: 1 }], otro: 1 })).toEqual({ partidas: [buena] });
-  const errores = [{ aciertos: 26 }, { fallos: 25 }, { jugador: "" }, { fecha: "ayer" }, { modo: "x" }, { restanteMs: 1e9 }];
+  const errores = [{ aciertos: 26 }, { fallos: 25 }, { jugador: "" }, { fecha: "ayer" }, { modo: "x" }, { restanteMs: 1e9 }, { duelo: { rival: "", resultado: "gana" } }];
   for (const error of errores) expect(limpiarPuntuaciones({ partidas: [{ ...buena, ...error }] })).toBeNull();
   for (const nada of [null, {}, { partidas: "x" }]) expect(limpiarPuntuaciones(nada)).toBeNull();
 });

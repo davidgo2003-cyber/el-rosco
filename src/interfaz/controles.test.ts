@@ -3,7 +3,7 @@ import { LETRAS } from "../datos/letras";
 import { crearMotor } from "../motor/motor";
 import type { Fase } from "../motor/tipos";
 import { conectarReloj } from "./reloj";
-import { accionDeTecla, esTeclaRespuesta, esTeclaSilencio } from "./teclado";
+import { accionDeTecla, esTeclaSilencio } from "./teclado";
 
 describe("teclado", () => {
   const pulsar = (key: string, fase: Fase, extra = {}) =>
@@ -33,11 +33,11 @@ describe("teclado", () => {
     expect(pulsar("z", "jugando", { ctrlKey: true, altKey: true })).toBeUndefined();
   });
 
-  it("R y M no son jugadas ni funcionan con Ctrl", () => {
+  it("la M no es una jugada ni funciona con Ctrl", () => {
     const tecla = (key: string, ctrlKey = false) => ({ key, ctrlKey, metaKey: false, altKey: false });
-    expect([esTeclaRespuesta(tecla("R")), esTeclaSilencio(tecla("M"))]).toEqual([true, true]);
-    expect([esTeclaRespuesta(tecla("r", true)), esTeclaSilencio(tecla("m", true))]).toEqual([false, false]);
-    expect([pulsar("r", "jugando"), pulsar("m", "jugando")]).toEqual([undefined, undefined]);
+    expect(esTeclaSilencio(tecla("M"))).toBe(true);
+    expect(esTeclaSilencio(tecla("m", true))).toBe(false);
+    expect(pulsar("m", "jugando")).toBeUndefined();
   });
 
   it("no juega fuera de la partida ni con Ctrl pulsado", () => {

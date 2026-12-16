@@ -2,10 +2,10 @@ import { derived, get, readonly, writable, type Readable } from "svelte/store";
 import type { PuentePresentador } from "../compartido/puente";
 import { anotar, logroDe, quitar, type Logro, type Puntuacion } from "../datos/puntuaciones";
 import type { Motor } from "../motor/motor";
-import { contarLetras } from "../motor/partida";
-import type { EstadoPartida } from "../motor/tipos";
+import { contarLetras, ganadorDe, ladosDe } from "../motor/partida";
+import type { EstadoPartida, Lado } from "../motor/tipos";
 import { crearArchivo } from "./archivo";
-import type { Ajustes } from "./sesion";
+import { nombresDe, type Ajustes } from "./sesion";
 
 /** Qué ha pasado con la partida que acaba de terminar. */
 export type Anotacion = Logro | { tipo: "sin-nombre" } | { tipo: "error" };
@@ -14,8 +14,8 @@ export type Anotacion = Logro | { tipo: "sin-nombre" } | { tipo: "error" };
 export interface Marcador {
   /** Todas las partidas, primero las más recientes. */
   partidas: Readable<readonly Puntuacion[]>;
-  /** null mientras no haya una partida terminada y apuntada. */
-  anotacion: Readable<Anotacion | null>;
+  /** Una por jugador, en su orden. Vacía mientras no haya una partida terminada y apuntada. */
+  anotaciones: Readable<readonly Anotacion[]>;
   aviso: Readable<string>;
   cargar(): Promise<void>;
   /** Devuelve false si no se ha podido guardar el cambio. */
@@ -37,7 +37,7 @@ export function crearMarcador(motor: Motor, ajustes: Readable<Ajustes>, puente: 
     puente: puente && { leer: puente.leerPuntuaciones, guardar: puente.guardarPuntuaciones },
     avisos: AVISOS
   });
-  const anotacion = writable<Anotacion | null>(null);
+  const anotaciones = writable<readonly Anotacion[]>([]);
   const borrar = (id: string) => archivo.cambiar(({ partidas }) => ({ partidas: quitar(partidas, id) }));
 
   let fase = motor.obtenerEstado().fase;
@@ -46,32 +46,48 @@ export function crearMarcador(motor: Motor, ajustes: Readable<Ajustes>, puente: 
   /** Sube en cada cambio, para descartar el aviso de un guardado que llega tarde. */
   let vez = 0;
 
-  async function apuntar(estado: EstadoPartida) {
-    const { nombre, modo, tematica, nivel, segundos } = get(ajustes);
-    if (nombre === "") return anotacion.set({ tipo: "sin-nombre" });
-
-    const { acierto, fallo } = contarLetras(estado.rosco);
-    const nueva: Puntuacion = {
-      id,
-      jugador: nombre,
-      fecha: new Date().toISOString(),
-      modo,
-      tematica,
-      nivel,
-      segundos,
-      aciertos: acierto,
-      fallos: fallo,
-      restanteMs: Math.round(estado.restanteMs)
+  /** Las partidas que hay que guardar: una, o una por jugador en un duelo. null si falta el nombre. */
+  function partidasDe(estado: EstadoPartida): (Puntuacion | null)[] {
+    const elegidos = get(ajustes);
+    const { modo, tematica, nivel, segundos } = elegidos;
+    const fecha = new Date().toISOString();
+    const crear = (lado: Lado, jugador: string, n: number, duelo?: Puntuacion["duelo"]): Puntuacion | null => {
+      if (jugador === "") return null;
+      const { acierto, fallo } = contarLetras(lado.rosco);
+      const restanteMs = Math.round(lado.restanteMs);
+      const comun = { id: `${id}-${n}`, jugador, fecha, modo, tematica, nivel, segundos, restanteMs };
+      return { ...comun, aciertos: acierto, fallos: fallo, ...(duelo && { duelo }) };
     };
-    const mia = vez;
-    let logro: Logro | undefined;
-    const bien = await archivo
-      .cambiar(({ partidas }) => {
-        logro = logroDe(partidas, nueva);
-        return { partidas: anotar(partidas, nueva) };
+
+    const lados = ladosDe(estado);
+    if (!lados) return [crear(estado, elegidos.nombre, 0)];
+    const ganador = ganadorDe(estado);
+    const nombres = nombresDe(elegidos);
+    return lados.map((lado, n) =>
+      crear(lado, n === 0 ? elegidos.nombre : elegidos.rival, n, {
+        rival: nombres[1 - n]!,
+        resultado: ganador === "empate" ? "empata" : ganador === n ? "gana" : "pierde"
       })
-      .catch(() => false);
-    if (mia === vez) anotacion.set(bien && logro ? logro : { tipo: "error" });
+    );
+  }
+
+  async function apuntar(estado: EstadoPartida) {
+    const nuevas = partidasDe(estado);
+    const mia = vez;
+    let resultado: Anotacion[] = [];
+    const bien =
+      nuevas.every((nueva) => nueva === null) ||
+      (await archivo
+        .cambiar(({ partidas }) => {
+          resultado = nuevas.map((nueva) => (nueva ? logroDe(partidas, nueva) : { tipo: "sin-nombre" }));
+          return { partidas: nuevas.reduce<Puntuacion[]>((lista, p) => (p ? anotar(lista, p) : lista), partidas) };
+        })
+        .catch(() => false));
+    if (mia !== vez) return;
+    if (resultado.length === 0 || !bien) {
+      resultado = nuevas.map((nueva) => ({ tipo: nueva ? "error" : "sin-nombre" }));
+    }
+    anotaciones.set(resultado);
   }
 
   motor.suscribir((estado) => {
@@ -79,16 +95,20 @@ export function crearMarcador(motor: Motor, ajustes: Readable<Ajustes>, puente: 
     fase = estado.fase;
     if (fase === antes) return;
     vez++;
-    anotacion.set(null);
+    anotaciones.set([]);
     if (fase === "listo") id = crypto.randomUUID();
     if (fase === "fin") void apuntar(estado);
     // Se ha deshecho la última jugada: la partida ya no está terminada
-    else if (antes === "fin" && fase === "pausa") void borrar(id).catch(() => false);
+    else if (antes === "fin" && fase === "pausa") {
+      void archivo
+        .cambiar(({ partidas }) => ({ partidas: partidas.filter((p) => !p.id.startsWith(`${id}-`)) }))
+        .catch(() => false);
+    }
   });
 
   return {
     partidas: derived(archivo.datos, ({ partidas }) => partidas),
-    anotacion: readonly(anotacion),
+    anotaciones: readonly(anotaciones),
     aviso: archivo.aviso,
     cargar: archivo.cargar,
     borrar

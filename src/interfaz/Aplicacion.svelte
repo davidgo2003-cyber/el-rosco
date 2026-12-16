@@ -26,17 +26,18 @@
   import { confetiPara } from "./celebracion";
   import type { Marcador } from "./marcador";
   import { crearSonidos } from "./sonidos";
-  import type { Ajustes, Modo, Sesion } from "./sesion";
+  import { nombresDe, type Ajustes, type Modo, type Sesion } from "./sesion";
+  import TableroDuelo from "./TableroDuelo.svelte";
 
   const { sesion, biblioteca, marcador }: { sesion: Sesion; biblioteca: Biblioteca; marcador: Marcador } = $props();
 
   // La sesión no cambia mientras la app está abierta
   // svelte-ignore state_referenced_locally
-  const { motor, preguntas, ajustes, tematicas } = sesion;
+  const { motor, preguntas, preguntasRival, ajustes, tematicas } = sesion;
   // svelte-ignore state_referenced_locally
   const { banco } = biblioteca;
   // svelte-ignore state_referenced_locally
-  const { partidas: puntuaciones, anotacion } = marcador;
+  const { partidas: puntuaciones, anotaciones } = marcador;
 
   const partida = readable(motor.obtenerEstado(), (avisar) => motor.suscribir(avisar));
 
@@ -88,15 +89,16 @@
   let camara = $state(leerCamara());
   $effect(() => guardarCamara(camara));
 
-  const vista = $derived(
-    crearVista(
-      $partida,
-      $preguntas,
-      $ajustes.nombre,
-      { tematica: $ajustes.tematica, camara },
-      $anotacion?.tipo === "record"
-    )
-  );
+  const vista = $derived.by(() => {
+    const ambiente = { tematica: $ajustes.tematica, camara };
+    if (!$partida.duelo) {
+      return crearVista($partida, $preguntas, $ajustes.nombre, ambiente, $anotaciones[0]?.tipo === "record");
+    }
+    const nombres = nombresDe($ajustes);
+    const { turno } = $partida.duelo;
+    const rival = { nombre: nombres[1 - turno]!, preguntas: $preguntasRival };
+    return crearVista($partida, $preguntas, nombres[turno], ambiente, false, rival);
+  });
   const enTexto = $derived(JSON.stringify(vista));
   $effect(() => window.presentador?.publicar(JSON.parse(enTexto)));
 
@@ -134,23 +136,13 @@
     if (pantalla.abierta) window.presentador?.cerrarPantalla();
     else window.presentador?.abrirPantalla();
   }
-
-  // Guarda de qué pregunta se está viendo la respuesta: al cambiar de letra se oculta sola
-  let destapada = $state.raw<string | null>(null);
-  const respuestaVisible = $derived(
-    $partida.fase === "jugando" && pregunta !== null && (pantalla.aparte || destapada === pregunta.id)
-  );
-
-  function verRespuesta(ver: boolean) {
-    destapada = ver && $partida.fase === "jugando" && pregunta ? pregunta.id : null;
-  }
 </script>
 
 <svelte:window onkeydown={alPulsarTecla} />
 
 <Escenario {vista} />
 
-<main class="game" class:game--individual={individual}>
+<main class="game" class:game--individual={individual} class:game--duelo={$partida.duelo}>
   {#if $partida.fase === "configuracion"}
     <Menu estado={estadoMenu} {elegir} sonar={sonidos.tocar} />
     {#if seccion.nombre === "puntuaciones"}
@@ -186,16 +178,17 @@
       />
     {/if}
   {:else}
-    <div class="tablero" data-final={$partida.fase === "fin"}>
-      <Rosco
-        {vista}
-        definicion={pregunta?.definicion}
-        respuesta={pregunta && !individual ? { texto: pregunta.respuesta, visible: respuestaVisible } : null}
-      />
-      {#if vista.repaso}
-        <Repaso {vista} anotacion={$anotacion} titulo={individual ? "Para repasar" : undefined} />
-      {/if}
-    </div>
+    {@const respuesta = individual ? undefined : pregunta?.respuesta}
+    {#if vista.duelo}
+      <TableroDuelo {vista} definicion={pregunta?.definicion} {respuesta} anotaciones={$anotaciones} />
+    {:else}
+      <div class="tablero" data-final={$partida.fase === "fin"}>
+        <Rosco {vista} definicion={pregunta?.definicion} {respuesta} />
+        {#if vista.repaso}
+          <Repaso {vista} anotacion={$anotaciones[0] ?? null} titulo={individual ? "Para repasar" : undefined} />
+        {/if}
+      </div>
+    {/if}
     {#if individual}
       <ControlesIndividual
         partida={$partida}
@@ -208,9 +201,6 @@
         partida={$partida}
         enviar={motor.enviar}
         jugarOtraVez={() => sesion.prepararPartida()}
-        {respuestaVisible}
-        {verRespuesta}
-        respuestaFija={pantalla.aparte}
         pantallaAbierta={pantalla.abierta}
         {alternarPantalla}
         {alternarSilencio}
