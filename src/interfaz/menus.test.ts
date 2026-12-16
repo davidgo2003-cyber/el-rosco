@@ -8,12 +8,16 @@ it.each(Object.entries(OPCIONES))("las opciones de %s usan letras distintas que 
   expect(letras.every((l) => LETRAS.includes(l))).toBe(true);
 });
 
-it("Navidad solo está en el menú principal y en su temporada, con una letra libre", () => {
-  expect(opcionesDe("menu", false)).toBe(OPCIONES.menu);
-  const letras = opcionesDe("menu", true).map((o) => o.letra);
-  expect(letras).toContain("N");
-  expect(new Set(letras).size).toBe(OPCIONES.menu.length + 1);
-  expect(opcionesDe("modos", true)).toBe(OPCIONES.modos);
+it("el menú principal no crece: los juegos van en submenús", () => {
+  expect(OPCIONES.menu).toHaveLength(4);
+});
+
+it("las campanadas solo están entre los juegos y en su temporada, con una letra libre", () => {
+  expect(opcionesDe("jugar", false)).toBe(OPCIONES.jugar);
+  const letras = opcionesDe("jugar", true).map((o) => o.letra);
+  expect(letras).toContain("C");
+  expect(new Set(letras).size).toBe(OPCIONES.jugar.length + 1);
+  expect(opcionesDe("menu", true)).toBe(OPCIONES.menu);
 });
 
 it("gira por el camino más corto y deja la letra en su sitio", () => {

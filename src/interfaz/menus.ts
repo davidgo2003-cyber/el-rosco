@@ -2,12 +2,11 @@ import { LETRAS, type Letra } from "../datos/letras";
 import { caminoCorto } from "./movimiento";
 import type { Juego, Modo } from "./sesion";
 
-export type Nivel = "menu" | "modos" | "futbol";
+/** El principal y sus submenús. "taller" es el de las preguntas. */
+export type Nivel = "menu" | "jugar" | "modos" | "futbol" | "taller";
 export type Destino =
-  | "modos"
-  | "futbol"
-  | "campanadas"
-  | "puntuaciones" | "preguntas" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
+  | Exclude<Nivel, "menu">
+  | "campanadas" | "puntuaciones" | "preguntas" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
 
 export interface Opcion {
   /** Ficha que la representa. No se puede repetir dentro del mismo nivel. */
@@ -19,23 +18,32 @@ export interface Opcion {
 }
 
 /** Solo se ve en Navidad, o con su decorado puesto. */
-const NAVIDAD: Opcion = {
-  letra: "N",
-  nombre: "Navidad",
-  detalle: "Doce campanadas: cada acierto, una uva",
+const CAMPANADAS: Opcion = {
+  letra: "C",
+  nombre: "Doce campanadas",
+  detalle: "Cada acierto, una uva",
   color: "#dfe9ff",
   va: "campanadas"
 };
 
-/** Para añadir un juego basta con una opción más, con una letra libre. */
+/**
+ * El menú principal no debe crecer: un juego nuevo va en "jugar" o en un submenú suyo,
+ * con una letra libre dentro de ese nivel.
+ */
 export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
   menu: [
-    { letra: "R", nombre: "El rosco", detalle: "25 letras contra el reloj", color: "#ffc53a", va: "modos" },
-    { letra: "F", nombre: "Fútbol", detalle: "Adivina un once, del portero al delantero", color: "#4fd8c0", va: "futbol" },
+    { letra: "J", nombre: "Jugar", detalle: "Elige un juego y reúne a la familia", color: "#ffc53a", va: "jugar" },
+    { letra: "P", nombre: "Preguntas", detalle: "Las tuyas, o creadas con IA", color: "#62e0ff", va: "taller" },
     { letra: "U", nombre: "Puntuaciones", detalle: "Récords y clasificación", color: "#7be495", va: "puntuaciones" },
-    { letra: "P", nombre: "Preguntas", detalle: "Crea, corrige y comparte las tuyas", color: "#62e0ff", va: "preguntas" },
-    { letra: "C", nombre: "Crear con IA", detalle: "Un rosco o un once sobre tu tema", color: "#b79bff", va: "ia" },
     { letra: "A", nombre: "Ajustes", detalle: "Tema visual, cámara y sonido", color: "#ff9f5a", va: "ajustes" }
+  ],
+  jugar: [
+    { letra: "R", nombre: "El rosco", detalle: "25 letras contra el reloj", color: "#ffc53a", va: "modos" },
+    { letra: "F", nombre: "Fútbol", detalle: "Adivina un once, del portero al delantero", color: "#4fd8c0", va: "futbol" }
+  ],
+  taller: [
+    { letra: "P", nombre: "Mis preguntas", detalle: "Crea, corrige y comparte", color: "#62e0ff", va: "preguntas" },
+    { letra: "C", nombre: "Crear con IA", detalle: "Un rosco o un once sobre tu tema", color: "#b79bff", va: "ia" }
   ],
   modos: [
     { letra: "F", nombre: "Familiar", detalle: "Alguien lee y controla", color: "#ffc53a", va: { juego: "rosco", modo: "familiar" } },
@@ -49,20 +57,29 @@ export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
   ]
 };
 
-/** Las opciones de un nivel. La de Navidad va detrás de los demás juegos. */
+/** Cómo se llama cada nivel para el lector de pantalla. */
+export const NOMBRE_NIVEL: Record<Nivel, string> = {
+  menu: "Menú principal",
+  jugar: "Elige un juego",
+  modos: "Modo del rosco",
+  futbol: "Modo de fútbol",
+  taller: "Preguntas"
+};
+
+/** Las opciones de un nivel. Las campanadas van detrás de los demás juegos. */
 export function opcionesDe(nivel: Nivel, esNavidad: boolean): readonly Opcion[] {
   const opciones = OPCIONES[nivel];
-  return nivel === "menu" && esNavidad ? opciones.toSpliced(2, 0, NAVIDAD) : opciones;
+  return nivel === "jugar" && esNavidad ? [...opciones, CAMPANADAS] : opciones;
 }
 
 export const PASO = 360 / LETRAS.length;
 
-/** Hacia dónde mira la letra elegida: a la derecha en el menú y arriba en los modos. */
-const LADO: Record<Nivel, number> = { menu: 90, modos: 0, futbol: 0 };
+/** Hacia dónde mira la letra elegida: a la derecha en el menú principal y arriba en los demás. */
+const ladoDe = (nivel: Nivel) => (nivel === "menu" ? 90 : 0);
 
 /** Grados que debe tener el rosco para enseñar una letra, girando por el camino más corto. */
 export function girarHasta(giro: number, nivel: Nivel, letra: Letra): number {
-  return caminoCorto(giro, LADO[nivel] - LETRAS.indexOf(letra) * PASO);
+  return caminoCorto(giro, ladoDe(nivel) - LETRAS.indexOf(letra) * PASO);
 }
 
 /** Qué opción queda elegida al pulsar una tecla, o null si no es una tecla de movimiento. */

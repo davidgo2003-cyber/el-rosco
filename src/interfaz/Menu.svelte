@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick } from "svelte";
   import { LETRAS, type Letra } from "../datos/letras";
-  import { girarHasta, moverConTecla, OPCIONES, opcionesDe, PASO, type Destino, type Nivel } from "./menus";
+  import { girarHasta, moverConTecla, NOMBRE_NIVEL, OPCIONES, opcionesDe, PASO, type Destino, type Nivel } from "./menus";
   import { movimientoReducido } from "./movimiento";
   import type { Efecto } from "./sonidos";
 
@@ -21,11 +21,9 @@
   // Al ocultarse conserva el último nivel, para fundirse sin dar un salto
   let nivel = $state<Nivel>("menu");
   // Se guarda la letra, porque el menú puede ganar o perder una opción
-  const letras = $state<Record<Nivel, Letra>>({
-    menu: OPCIONES.menu[0]!.letra,
-    modos: OPCIONES.modos[0]!.letra,
-    futbol: OPCIONES.futbol[0]!.letra
-  });
+  const letras = $state(
+    Object.fromEntries(Object.entries(OPCIONES).map(([n, suyas]) => [n, suyas[0]!.letra])) as Record<Nivel, Letra>
+  );
   let giro = $state(0);
 
   $effect.pre(() => {
@@ -33,7 +31,7 @@
   });
 
   // La lista sigue ahí, oculta, en los demás niveles
-  const enMenu = $derived(opcionesDe("menu", esNavidad));
+  const enMenu = $derived(OPCIONES.menu);
   const opciones = $derived(opcionesDe(nivel, esNavidad));
   const elegida = $derived(Math.max(0, opciones.findIndex((o) => o.letra === letras[nivel])));
   const opcion = $derived(opciones[elegida]!);
@@ -132,7 +130,7 @@
   data-estado={estado}
   data-nivel={nivel === "menu" ? "menu" : "modos"}
   inert={!activo}
-  aria-label={nivel === "menu" ? "Menú principal" : nivel === "futbol" ? "Modo de fútbol" : "Modo del rosco"}
+  aria-label={NOMBRE_NIVEL[nivel]}
   style:--menu-color={opcion.color}
   style:--menu-giro="{giro}deg"
   style:--menu-x={raton.x}

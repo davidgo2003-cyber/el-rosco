@@ -37,12 +37,20 @@ Como el rosco, pero con un once sobre el campo: 11 posiciones y, en cada una, un
 - Formaciones 4-3-3, 4-4-2 y 3-5-2, y 90 segundos por partida, que se pueden cambiar.
 - Modos familiar, individual y 1 contra 1, con los mismos controles que el rosco. Al escribir basta con el apellido.
 - En el 1 contra 1, cada jugador tiene su once y su reloj: la misma formación con futbolistas distintos.
-- Futbolistas propios creados con IA: en **Crear con IA** eliges un tema, revisas los 13 que escribe y corriges o quitas los que estén mal. Después salen en "Futbolistas" al preparar la partida. Los puestos que falten se completan con los del juego.
+- Futbolistas propios creados con IA: en **Preguntas → Crear con IA** eliges un tema, revisas los 13 que escribe y corriges o quitas los que estén mal. Después salen en "Futbolistas" al preparar la partida. Los puestos que falten se completan con los del juego.
 - 124 futbolistas, sobre todo desde los años 90. No hay escudos, fotos ni colores de equipos.
+
+## Doce campanadas
+
+Está en **Jugar** del 1 de diciembre al 6 de enero, o todo el año con el tema visual de Navidad. Suenan los cuartos y llegan 12 preguntas rápidas, una por campanada. Cada acierto a tiempo es una uva.
+
+- Alguien lee y controla con las mismas teclas del modo familiar: acierto, fallo, pausa y silenciar. `Ctrl+Z` corrige la última uva. Aquí no se pasa palabra.
+- De 5 a 20 segundos por pregunta, 10 si no se cambia.
+- La pantalla del concursante enseña las uvas, el reloj y la letra, nunca la pregunta.
 
 ## Tus preguntas
 
-La opción **Preguntas** del menú abre el editor. Puedes crear temáticas con pocas letras: las que falten se completan con General. Las preguntas se guardan en tu ordenador, aparte del juego, y se pueden exportar a un archivo para compartirlas.
+En **Preguntas → Mis preguntas** está el editor. Puedes crear temáticas con pocas letras: las que falten se completan con General. Las preguntas se guardan en tu ordenador, aparte del juego, y se pueden exportar a un archivo para compartirlas.
 
 ## Puntuaciones
 
@@ -65,7 +73,7 @@ El botón **Estadísticas** enseña, para cada jugador y juego, su porcentaje de
 ## Jugar con dos pantallas
 
 1. Conecta la tele o el segundo monitor y, en Windows, elige **Extender** (Win+P). Con "Duplicar" se verían las preguntas.
-2. En el menú, elige **El rosco** y **Familiar**, y pulsa **Abrir pantalla del concursante en el otro monitor**.
+2. En el menú, elige **Jugar**, **El rosco** y **Familiar**, y pulsa **Abrir pantalla del concursante en el otro monitor**.
 
 Sin segundo monitor se abre como una ventana normal.
 
@@ -114,14 +122,15 @@ Crea en la carpeta `dist/`:
 - Controles con botones y teclado, tiempo en marcha, letra actual animada y aviso en los últimos 10 segundos.
 - Modos familiar, individual y 1 contra 1.
 - Modo fútbol: un once por adivinar, con tres formaciones.
+- Doce campanadas: preguntas rápidas para Nochevieja.
 - Editor de preguntas: crear, corregir, ocultar, importar y exportar, con temáticas propias.
 - Roscos y onces de fútbol creados con IA sobre la temática que elijas. Es lo único que usa internet y necesita una clave propia de la [API de Claude](https://platform.claude.com), de pago por uso; se guarda cifrada en el ordenador.
-- Cinco temas visuales, que se eligen en Ajustes: Plató, Teatro, Espacio, Retro y Día. La pantalla del concursante usa el mismo.
+- Seis temas visuales, que se eligen en Ajustes: Plató, Teatro, Espacio, Retro, Día y Navidad, con nieve, guirnalda y paisaje. La pantalla del concursante usa el mismo.
 - Tres cámaras para la partida, que se eligen en Ajustes: clásica, se inclina y primer plano. La luz cambia con la temática y se vuelve roja al acabarse el tiempo.
 - Sonidos propios, animaciones en cada jugada y confeti al completar el rosco. El silencio se recuerda.
-- Animación de entrada, menú principal y elección de modo, con sonido. La animación se salta con cualquier tecla y se puede quitar en Ajustes.
+- Animación de entrada, menú principal y submenús, con sonido. La animación se salta con cualquier tecla y se puede quitar en Ajustes.
 - Pantalla para preparar la partida: concursante, tiempo, temática y dificultad.
-- 250 preguntas propias (10 por letra) y un rosco aleatorio en cada partida.
+- 250 preguntas propias (10 por letra), 100 más de Navidad y un rosco aleatorio en cada partida.
 - Pantalla del concursante: una segunda ventana con el rosco y la letra en grande, sin preguntas ni respuestas.
 - El presentador ve siempre la respuesta correcta. Si el concursante puede ver esa pantalla, conviene abrir la suya en otro monitor.
 - Pantalla final con los resultados y las respuestas falladas o pendientes para repasar.

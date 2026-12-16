@@ -33,7 +33,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Estado actual
 
-**Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hechos: bloques 1 (suelo), 2 (decorado de Navidad), 3 (preguntas de Navidad) y 4 (doce campanadas). Falta el 5, amigo invisible. La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
+**Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hechos: bloques 1 (suelo), 2 (decorado de Navidad), 3 (preguntas de Navidad), 4 (doce campanadas) y 5 (submenús). Faltan el repaso y el instalador 0.10.0, que no se genera hasta que David lo pida. La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
 El modo familiar está completo: inicio, partida y final con repaso. El banco local tiene 250 preguntas de temática "general" (10 por letra) y 100 de "navidad" (4 por letra: 2 fáciles y 2 más difíciles). Ninguna respuesta se repite entre las dos. Cada rosco es aleatorio y no repite preguntas hasta que han salido todas las de esa letra; después usa las más antiguas. Se recuerda al cerrar la app (`localStorage`).
 
@@ -175,13 +175,14 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Al resolver una pregunta suena su campanada y se ve ya la siguiente, pero su tiempo no corre hasta 2,5 s después (4 s en la primera, con los cuartos). Mientras tanto no se puede marcar.
 - Ctrl+Z corrige solo la última uva y no toca el tiempo.
 - La uva pendiente es del color de las letras, no verde: el verde es acierto. No se guarda en Puntuaciones.
-- La opción «Navidad» (N) del menú sale en temporada o con el decorado puesto (`opcionesDe`). Ahora lleva directa a las campanadas; con el amigo invisible será un nivel con dos opciones.
+- La opción «Doce campanadas» (C) sale en Jugar en temporada o con el decorado puesto (`opcionesDe`).
 
 ### Entrada y menús
 
-- `Aplicacion.svelte` guarda en `seccion` qué pantalla se ve: entrada → menú → modos (del rosco o del fútbol) → preparar la partida (`Inicio.svelte`), Preguntas, Crear con IA o Ajustes.
+- `Aplicacion.svelte` guarda en `seccion` qué pantalla se ve: entrada → menú → submenús → preparar la partida (`Inicio.svelte`) o la pantalla que toque. `ANTERIOR` dice a dónde se vuelve.
 - Menú principal: primer plano del rosco y lista. Elección de modo: el rosco entero. Es el mismo `Menu.svelte` con la cámara en otro sitio.
-- **No sobrecargar el menú** (pedido por David): los juegos nuevos van en submenús, no como una opción más del principal.
+- **No sobrecargar el menú** (pedido por David): el principal se queda en Jugar, Preguntas, Puntuaciones y Ajustes, y un test lo comprueba. Los juegos nuevos van en "jugar" o en un submenú suyo. Los minijuegos tendrán el suyo cuando haya más de uno: un submenú con una sola opción sobra.
+- Niveles (`Nivel` en `menus.ts`): `menu`, `jugar`, `modos` (rosco), `futbol` y `taller` (preguntas).
 - Para añadir un juego: una opción en `menus.ts` con una letra libre. No poner opciones que todavía no hagan nada.
 - Con un clic basta: si la opción no era la elegida, primero gira y después entra. También flechas, rueda, la letra de la opción e Intro. Puntuaciones usa la U, porque la P es de Preguntas.
 - Esc vuelve atrás y solo lo atiende `Aplicacion.svelte`. En pantalla completa, el proceso principal lo usa para salir de ella y no llega a la página.
@@ -323,7 +324,7 @@ Pedido por David. Cada fase se planifica por bloques y no se programa hasta que 
   2. **Decorado `navidad`** (hecho)**:** nieve suave (más al completar el rosco), guirnalda de luces cálidas alrededor del rosco que se acelera en los últimos 10 s, y paleta azul noche, dorado, blanco y burdeos. Nada de rojo ni verde vivos en la decoración. Cascabeles y campanas por código. Opcional: proponer activarlo al abrir la app entre el 1 de diciembre y el 6 de enero.
   3. **Temática «Navidad»** (hecha, sin fútbol) en el banco local: preguntas originales sobre tradiciones, comida, invierno y cultura navideña, con al menos 2 por letra y nivel. Un tema navideño de fútbol, solo si cada dato se contrasta con una fuente.
   4. **Doce campanadas** (hecho)**:** 12 preguntas rápidas, una por campanada, con cuenta atrás que suena a reloj; cada acierto es una uva. Funciona con presentador.
-  5. **Amigo invisible:** sorteo con exclusiones; cada persona ve su asignación en la pantalla del presentador y la oculta antes de pasar al siguiente. Nada sale en la pantalla del concursante.
+  5. **Submenús** (hecho). El amigo invisible se hizo y David lo descartó: no volver a proponerlo.
 - **Fase 11 – Equipos y minijuegos:**
   - Perfiles y equipos con color y avatar.
   - Pulsadores con teclas y mandos (Gamepad API).

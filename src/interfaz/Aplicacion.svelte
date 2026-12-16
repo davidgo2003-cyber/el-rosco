@@ -19,7 +19,7 @@
   import Estadisticas from "./Estadisticas.svelte";
   import Escenario from "./Escenario.svelte";
   import Menu from "./Menu.svelte";
-  import type { Destino } from "./menus";
+  import { OPCIONES, type Destino, type Nivel } from "./menus";
   import { movimientoReducido } from "./movimiento";
   import * as preferencias from "./preferencias";
   import Preguntas from "./Preguntas.svelte";
@@ -61,7 +61,7 @@
   let viendoEntrada = $state(preferencias.leerEntrada() && !movimientoReducido());
   $effect(() => preferencias.guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | "menu" | "modos" | "futbol" | "campanadas" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes";
+  type Nombre = "entrada" | Nivel | "campanadas" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
   let seccion = $state.raw<{ nombre: Nombre; tematica?: string; jugador?: string; desde?: Nombre }>({
@@ -70,9 +70,10 @@
   let juego = $state<Juego>("rosco");
   let modo = $state<Modo>("familiar");
 
+  const esNivel = (nombre: Nombre): nombre is Nivel => nombre in OPCIONES;
   const estadoMenu = $derived.by(() => {
     const { nombre } = seccion;
-    return nombre === "entrada" || nombre === "menu" || nombre === "modos" || nombre === "futbol" ? nombre : "oculto";
+    return nombre === "entrada" || esNivel(nombre) ? nombre : "oculto";
   });
   const ir = (nombre: Nombre) => (seccion = { nombre });
 
@@ -89,9 +90,11 @@
 
   // Pantallas con botón de volver arriba. Las demás tienen el suyo.
   const ANTERIOR = $derived<Partial<Record<Nombre, Nombre>>>({
-    modos: "menu",
-    futbol: "menu",
-    campanadas: "menu",
+    jugar: "menu",
+    taller: "menu",
+    modos: "jugar",
+    futbol: "jugar",
+    campanadas: "jugar",
     inicio: juego === "futbol" ? "futbol" : "modos",
     ajustes: "menu"
   });
@@ -207,13 +210,13 @@
     {:else if seccion.nombre === "estadisticas"}
       <Estadisticas partidas={$puntuaciones} inicial={seccion.jugador} volver={() => ir("puntuaciones")} />
     {:else if seccion.nombre === "preguntas"}
-      <Preguntas {biblioteca} inicial={seccion.tematica} volver={() => ir("menu")} />
+      <Preguntas {biblioteca} inicial={seccion.tematica} volver={() => ir("taller")} />
     {:else if seccion.nombre === "ia"}
       <CrearConIA
         {biblioteca}
         {vestuario}
         inicial={seccion.desde === "inicio" ? juego : "rosco"}
-        volver={() => ir(seccion.desde ?? "menu")}
+        volver={() => ir(seccion.desde ?? "taller")}
         jugar={(tematica, elegido) => {
           juego = elegido;
           seccion = { nombre: "inicio", tematica };
