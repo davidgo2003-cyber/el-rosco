@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { VistaPublica } from "../compartido/vista";
-  import { colorDeTematica, tensionDe } from "./ambiente";
+  import { COLOR_FUTBOL, colorDeTematica, tensionDe } from "./ambiente";
 
   /** Sin partida, o con la cámara fija, la luz no cambia. */
   const { vista = null }: { vista?: VistaPublica | null } = $props();
@@ -14,7 +14,7 @@
   class="stage"
   aria-hidden="true"
   data-viva={viva}
-  style:--tema={viva && vista ? colorDeTematica(vista.tematica) : undefined}
+  style:--tema={viva && vista ? (vista.formacion ? COLOR_FUTBOL : colorDeTematica(vista.tematica)) : undefined}
   style:--tension={tension}
 >
   <div class="stage__rays"></div>

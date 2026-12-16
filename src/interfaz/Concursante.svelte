@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { VistaPublica } from "../compartido/vista";
+  import Campo from "./Campo.svelte";
   import { confetiPara } from "./celebracion";
   import Confeti from "./Confeti.svelte";
   import Escenario from "./Escenario.svelte";
@@ -23,7 +24,11 @@
     <TableroDuelo {vista} enGrande />
   {:else}
     <div class="tablero" data-final={vista.fase === "fin"}>
-      <Rosco {vista} enGrande />
+      {#if vista.formacion}
+        <Campo {vista} formacion={vista.formacion} enGrande />
+      {:else}
+        <Rosco {vista} enGrande />
+      {/if}
       {#if vista.repaso}
         <Repaso {vista} compacto />
       {/if}

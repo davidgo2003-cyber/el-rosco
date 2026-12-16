@@ -1,5 +1,5 @@
-import type { Letra } from "../datos/letras";
-import type { Pregunta, TipoPregunta } from "../datos/pregunta";
+import type { Casilla, Formacion } from "../datos/formaciones";
+import type { Ficha, TipoPregunta } from "../datos/pregunta";
 import { TEMATICA_GENERAL } from "../datos/tematica";
 import { ganadorDe, segundosRestantes, turnoDe } from "../motor/partida";
 import type {
@@ -22,10 +22,12 @@ export type Camara = (typeof CAMARAS)[number];
 export interface Ambiente {
   tematica: string;
   camara: Camara;
+  /** Solo en el fútbol: dónde va cada posición. null en el rosco. */
+  formacion?: Formacion | null;
 }
 
 export interface ItemRepaso {
-  letra: Letra;
+  letra: Casilla;
   estado: Exclude<EstadoLetra, "acierto">;
   respuesta: string;
   definicion: string;
@@ -56,7 +58,7 @@ export interface DueloVista {
  * Al añadir un campo, hay que añadirlo también en electron/vista.js.
  * En un duelo, los datos de LadoVista son los de quien tiene el turno.
  */
-export interface VistaPublica extends Ambiente, LadoVista {
+export interface VistaPublica extends Required<Ambiente>, LadoVista {
   fase: Fase;
   motivoFin: MotivoFin | null;
   /** Solo mientras se juega. */
@@ -72,18 +74,18 @@ export interface VistaPublica extends Ambiente, LadoVista {
 
 export function crearVista(
   partida: EstadoPartida,
-  preguntas: readonly Pregunta[],
+  preguntas: readonly Ficha[],
   nombre: string,
-  { tematica, camara }: Ambiente = { tematica: TEMATICA_GENERAL, camara: "fija" },
+  { tematica, camara, formacion = null }: Ambiente = { tematica: TEMATICA_GENERAL, camara: "fija" },
   record = false,
   /** El jugador de un duelo que no tiene el turno. */
-  rival: { nombre: string; preguntas: readonly Pregunta[] } | null = null
+  rival: { nombre: string; preguntas: readonly Ficha[] } | null = null
 ): VistaPublica {
   const { fase, actual, historial } = partida;
   const ultima = historial.at(-1);
   const turno = turnoDe(partida);
 
-  const verLadoDe = (lado: Lado, suyo: string, suyas: readonly Pregunta[]): LadoVista => ({
+  const verLadoDe = (lado: Lado, suyo: string, suyas: readonly Ficha[]): LadoVista => ({
     nombre: suyo,
     segundos: segundosRestantes(lado),
     rosco: lado.rosco.map(({ letra, estado }) => ({ letra, estado })),
@@ -99,6 +101,7 @@ export function crearVista(
     motivoFin: partida.motivoFin,
     tematica,
     camara,
+    formacion,
     tipoPista: fase === "jugando" && actual !== null ? (preguntas[actual]?.tipo ?? null) : null,
     jugadas: historial.length,
     ultimaJugada: ultima ? { tipo: ultima.tipo, indice: ultima.indice } : null,
@@ -118,7 +121,7 @@ export function verDesde(vista: VistaPublica, jugador: Turno): VistaPublica {
   return duelo && duelo.turno !== jugador ? { ...vista, ...duelo.jugadores[jugador], tipoPista: null } : vista;
 }
 
-function crearRepaso(lado: Lado, preguntas: readonly Pregunta[]): ItemRepaso[] {
+function crearRepaso(lado: Lado, preguntas: readonly Ficha[]): ItemRepaso[] {
   return lado.rosco.flatMap(({ letra, estado }, i) => {
     const pregunta = preguntas[i];
     if (estado === "acierto" || !pregunta) return [];

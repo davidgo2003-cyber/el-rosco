@@ -1,4 +1,4 @@
-import type { Letra } from "../datos/letras";
+import type { Casilla } from "../datos/formaciones";
 
 export type Fase = "configuracion" | "listo" | "jugando" | "pausa" | "fin";
 export type EstadoLetra = "pendiente" | "acierto" | "fallo";
@@ -14,7 +14,8 @@ export interface Configuracion {
 }
 
 export interface CasillaRosco {
-  readonly letra: Letra;
+  /** Una letra en el rosco o una posición en el fútbol. No se repite. */
+  readonly letra: Casilla;
   readonly estado: EstadoLetra;
 }
 
@@ -60,7 +61,7 @@ export interface EstadoPartida extends Lado {
 export type Accion =
   | {
       tipo: "configurar";
-      letras: readonly Letra[];
+      letras: readonly Casilla[];
       configuracion?: Partial<Configuracion>;
       /** Para jugar 1 contra 1. Los dos tienen las mismas letras y el mismo tiempo. */
       duelo?: { empieza: Turno };

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { VistaPublica } from "../compartido/vista";
+  import { esPosicion, type Casilla } from "../datos/formaciones";
   import { contarLetras } from "../motor/partida";
   import type { Anotacion } from "./marcador";
   import { contar } from "./texto";
@@ -16,6 +17,10 @@
 
   const total = $derived(contarLetras(vista.rosco));
   const porRepasar = $derived(vista.repaso ?? []);
+
+  // En el fútbol se ve el número de la camiseta
+  const ficha = (casilla: Casilla) =>
+    esPosicion(casilla) ? vista.rosco.findIndex((c) => c.letra === casilla) + 1 : casilla;
 
   const nota = $derived.by(() => {
     switch (anotacion?.tipo) {
@@ -50,7 +55,7 @@
     <ul class="repaso__lista" class:repaso__lista--compacta={compacto}>
       {#each porRepasar as { letra, estado, respuesta, definicion } (letra)}
         <li class="repaso__item" data-tono={estado}>
-          <span class="repaso__letra" aria-hidden="true">{letra}</span>
+          <span class="repaso__letra" aria-hidden="true">{ficha(letra)}</span>
           <div>
             <p class="repaso__respuesta">
               {respuesta}<span class="visually-hidden">

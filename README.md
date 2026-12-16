@@ -30,13 +30,21 @@ Atajos: `F11` pantalla completa, `Esc` para salir de ella, `F12` herramientas de
 - **Individual:** lees la definición, escribes la respuesta y el juego la corrige. No importan las tildes, las mayúsculas ni el artículo. `Intro` responde y, con la caja vacía, pasa palabra.
 - **1 contra 1:** dos jugadores, con un rosco y un reloj cada uno, y alguien que lee y controla. Con un acierto sigues; si fallas o pasas palabra, tu reloj se para y le toca al otro, que empieza al pulsar "Continuar". Los dos tienen las mismas letras con preguntas distintas. Gana quien tenga más aciertos; con empate, menos fallos, y después más tiempo. En la revancha empieza el otro.
 
+## Fútbol
+
+Como el rosco, pero con un once sobre el campo: 11 posiciones y, en cada una, una pista para adivinar a un futbolista. Se empieza por la portería y se acaba en la delantera, y las posiciones que pasas vuelven en la siguiente vuelta.
+
+- Formaciones 4-3-3, 4-4-2 y 3-5-2, y 90 segundos por partida, que se pueden cambiar.
+- Modos familiar e individual, con los mismos controles que el rosco. Al escribir basta con el apellido.
+- 137 futbolistas, hombres y mujeres, sobre todo desde los años 90. No hay escudos, fotos ni colores de equipos.
+
 ## Tus preguntas
 
 La opción **Preguntas** del menú abre el editor. Puedes crear temáticas con pocas letras: las que falten se completan con General. Las preguntas se guardan en tu ordenador, aparte del juego, y se pueden exportar a un archivo para compartirlas.
 
 ## Puntuaciones
 
-Si escribes un nombre antes de jugar, la partida se guarda al terminar. En **Puntuaciones** están la clasificación y las partidas de cada jugador. Solo se comparan partidas del mismo modo, dificultad y tiempo. Ganan más aciertos; con empate, menos fallos, y después más tiempo restante.
+Si escribes un nombre antes de jugar, la partida se guarda al terminar. En **Puntuaciones** están la clasificación y las partidas de cada jugador. Solo se comparan partidas del mismo juego, modo, dificultad y tiempo. Ganan más aciertos; con empate, menos fallos, y después más tiempo restante.
 
 ## Controles del modo familiar
 
@@ -100,7 +108,8 @@ Crea en la carpeta `dist/`:
 - Motor de juego con turnos, vueltas, tiempo, pausa y deshacer, con tests.
 - El rosco y los marcadores se dibujan a partir del motor.
 - Controles con botones y teclado, tiempo en marcha, letra actual animada y aviso en los últimos 10 segundos.
-- Modos familiar e individual.
+- Modos familiar, individual y 1 contra 1.
+- Modo fútbol: un once por adivinar, con tres formaciones.
 - Editor de preguntas: crear, corregir, ocultar, importar y exportar, con temáticas propias.
 - Roscos creados con IA sobre la temática que elijas. Es lo único que usa internet y necesita una clave propia de la [API de Claude](https://platform.claude.com), de pago por uso; se guarda cifrada en el ordenador.
 - Tres cámaras para la partida, que se eligen en Ajustes: clásica, se inclina y primer plano. La luz cambia con la temática y se vuelve roja al acabarse el tiempo.

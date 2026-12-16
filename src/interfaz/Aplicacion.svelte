@@ -5,6 +5,7 @@
   import { detectarSucesos } from "../compartido/sucesos";
   import { crearVista, type VistaPublica } from "../compartido/vista";
   import AjustesJuego from "./Ajustes.svelte";
+  import Campo from "./Campo.svelte";
   import BotonSonido from "./BotonSonido.svelte";
   import Confeti from "./Confeti.svelte";
   import CrearConIA from "./CrearConIA.svelte";
@@ -26,7 +27,7 @@
   import { confetiPara } from "./celebracion";
   import type { Marcador } from "./marcador";
   import { crearSonidos } from "./sonidos";
-  import { nombresDe, type Ajustes, type Modo, type Sesion } from "./sesion";
+  import { nombresDe, SEGUNDOS, type Ajustes, type Juego, type Modo, type Sesion } from "./sesion";
   import TableroDuelo from "./TableroDuelo.svelte";
 
   const { sesion, biblioteca, marcador }: { sesion: Sesion; biblioteca: Biblioteca; marcador: Marcador } = $props();
@@ -46,22 +47,24 @@
   let viendoEntrada = $state(leerEntrada() && !movimientoReducido());
   $effect(() => guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | "menu" | "modos" | "inicio" | "puntuaciones" | "preguntas" | "ia" | "ajustes";
+  type Nombre = "entrada" | "menu" | "modos" | "futbol" | "inicio" | "puntuaciones" | "preguntas" | "ia" | "ajustes";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
   let seccion = $state.raw<{ nombre: Nombre; tematica?: string; desde?: Nombre }>({
     nombre: untrack(() => viendoEntrada) ? "entrada" : "menu"
   });
+  let juego = $state<Juego>("rosco");
   let modo = $state<Modo>("familiar");
 
-  const estadoMenu = $derived(
-    seccion.nombre === "entrada" || seccion.nombre === "menu" || seccion.nombre === "modos" ? seccion.nombre : "oculto"
-  );
+  const estadoMenu = $derived.by(() => {
+    const { nombre } = seccion;
+    return nombre === "entrada" || nombre === "menu" || nombre === "modos" || nombre === "futbol" ? nombre : "oculto";
+  });
   const ir = (nombre: Nombre) => (seccion = { nombre });
 
   function elegir(destino: Destino) {
     if (typeof destino === "string") return ir(destino);
-    modo = destino.modo;
+    ({ juego, modo } = destino);
     ir("inicio");
   }
 
@@ -71,7 +74,12 @@
   }
 
   // Pantallas con botón de volver arriba. Las demás tienen el suyo.
-  const ANTERIOR: Partial<Record<Nombre, Nombre>> = { modos: "menu", inicio: "modos", ajustes: "menu" };
+  const ANTERIOR = $derived<Partial<Record<Nombre, Nombre>>>({
+    modos: "menu",
+    futbol: "menu",
+    inicio: juego === "futbol" ? "futbol" : "modos",
+    ajustes: "menu"
+  });
   const anterior = $derived($partida.fase === "configuracion" ? ANTERIOR[seccion.nombre] : undefined);
 
   function alPulsarTecla(evento: KeyboardEvent) {
@@ -90,7 +98,8 @@
   $effect(() => guardarCamara(camara));
 
   const vista = $derived.by(() => {
-    const ambiente = { tematica: $ajustes.tematica, camara };
+    const formacion = $ajustes.juego === "futbol" ? $ajustes.formacion : null;
+    const ambiente = { tematica: formacion ?? $ajustes.tematica, camara, formacion };
     if (!$partida.duelo) {
       return crearVista($partida, $preguntas, $ajustes.nombre, ambiente, $anotaciones[0]?.tipo === "record");
     }
@@ -153,7 +162,10 @@
       <CrearConIA
         {biblioteca}
         volver={() => ir(seccion.desde ?? "menu")}
-        jugar={(tematica) => (seccion = { nombre: "inicio", tematica })}
+        jugar={(tematica) => {
+          juego = "rosco";
+          seccion = { nombre: "inicio", tematica };
+        }}
         revisar={(tematica) => (seccion = { nombre: "preguntas", tematica })}
       />
     {:else if seccion.nombre === "ajustes"}
@@ -167,7 +179,13 @@
       />
     {:else if seccion.nombre === "inicio"}
       <Inicio
-        ajustes={{ ...$ajustes, modo, tematica: seccion.tematica ?? $ajustes.tematica }}
+        ajustes={{
+          ...$ajustes,
+          juego,
+          modo,
+          tematica: seccion.tematica ?? $ajustes.tematica,
+          segundos: juego === $ajustes.juego ? $ajustes.segundos : SEGUNDOS[juego]
+        }}
         tematicas={$tematicas}
         banco={$banco}
         jugadores={listarJugadores($puntuaciones)}
@@ -183,7 +201,11 @@
       <TableroDuelo {vista} definicion={pregunta?.definicion} {respuesta} anotaciones={$anotaciones} />
     {:else}
       <div class="tablero" data-final={$partida.fase === "fin"}>
-        <Rosco {vista} definicion={pregunta?.definicion} {respuesta} />
+        {#if vista.formacion}
+          <Campo {vista} formacion={vista.formacion} definicion={pregunta?.definicion} {respuesta} />
+        {:else}
+          <Rosco {vista} definicion={pregunta?.definicion} {respuesta} />
+        {/if}
         {#if vista.repaso}
           <Repaso {vista} anotacion={$anotaciones[0] ?? null} titulo={individual ? "Para repasar" : undefined} />
         {/if}

@@ -9,6 +9,7 @@ import { conectarReloj } from "./reloj";
 import { crearSesion } from "./sesion";
 import "./estilos/fuentes.css";
 import "./estilos/estilos.css";
+import "./estilos/futbol.css";
 import "./estilos/preguntas.css";
 import "./estilos/menu.css";
 

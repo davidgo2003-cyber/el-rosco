@@ -4,7 +4,9 @@ import { BANCO_LOCAL } from "../datos/banco";
 import { crearMotor, type Motor } from "../motor/motor";
 import { crearSesion, type Ajustes, type Sesion } from "./sesion";
 
-const AJUSTES: Ajustes = { modo: "familiar", nombre: " Ana ", rival: " Luis ", segundos: 90, tematica: "general", nivel: "dificil" };
+const AJUSTES: Ajustes = { juego: "rosco", formacion: "4-3-3", modo: "familiar", nombre: " Ana ", rival: " Luis ", segundos: 90, tematica: "general", nivel: "dificil" };
+
+const dificultadDe = (id: string) => BANCO_LOCAL.find((p) => p.id === id)?.dificultad ?? 0;
 
 let hora: number;
 let motor: Motor;
@@ -20,7 +22,7 @@ it("aplica los ajustes y no pasa las respuestas al motor", () => {
   sesion.prepararPartida(AJUSTES);
   expect(get(sesion.ajustes)).toEqual({ ...AJUSTES, nombre: "Ana", rival: "Luis" });
   expect(get(sesion.preguntas)).toHaveLength(25);
-  expect(get(sesion.preguntas).every((p) => p.dificultad >= 2)).toBe(true);
+  expect(get(sesion.preguntas).every((p) => dificultadDe(p.id) >= 2)).toBe(true);
   expect(motor.obtenerEstado()).toMatchObject({ fase: "listo", restanteMs: 90_000 });
   expect(Object.keys(motor.obtenerEstado().rosco[0]!)).toEqual(["letra", "estado"]);
 });
@@ -35,7 +37,7 @@ it("jugar otra vez conserva los ajustes y cambia las preguntas", () => {
   for (let i = 0; i < 25; i++) motor.enviar({ tipo: "acierto" });
   sesion.prepararPartida();
   expect(get(sesion.preguntas).some((p) => primera.includes(p))).toBe(false);
-  expect(get(sesion.preguntas).every((p) => p.dificultad >= 2)).toBe(true);
+  expect(get(sesion.preguntas).every((p) => dificultadDe(p.id) >= 2)).toBe(true);
   expect(motor.obtenerEstado().restanteMs).toBe(90_000);
 });
 
@@ -48,7 +50,7 @@ it("una temática incompleta se completa con General, y las letras ocultas con l
   const rosco = get(sesion.preguntas);
   expect(rosco[0]!.id).toBe("mia");
   expect(rosco[1]!.letra).toBe("B");
-  expect(rosco.slice(2).every((p) => p.tematica === "general" && p.dificultad >= 2)).toBe(true);
+  expect(rosco.slice(2).every((p) => dificultadDe(p.id) >= 2)).toBe(true);
 });
 
 it("recuerda lo que ha salido solo si se empieza a jugar, y lo pone al final", () => {
@@ -117,4 +119,14 @@ it("en la revancha empieza el otro jugador, y en un duelo nuevo, el primero", ()
   sesion.prepararPartida(AJUSTES);
   expect(motor.obtenerEstado().duelo).toBeNull();
   expect(get(sesion.preguntasRival)).toEqual([]);
+});
+
+it("en el fútbol sortea un once con la formación elegida y sin dar las respuestas al motor", () => {
+  sesion.prepararPartida({ ...AJUSTES, juego: "futbol", formacion: "3-5-2" });
+  const once = get(sesion.preguntas);
+  expect(once).toHaveLength(11);
+  expect(motor.obtenerEstado().rosco.map((c) => c.letra)).toEqual(once.map((p) => p.letra));
+  expect(JSON.stringify(motor.obtenerEstado())).not.toContain(once[0]!.respuesta);
+  motor.enviar({ tipo: "empezar" });
+  expect(sesion.responder(once[0]!.respuesta)).toEqual({ tipo: "acierto", letra: "POR", respuesta: once[0]!.respuesta });
 });

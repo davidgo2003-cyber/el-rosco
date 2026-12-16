@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
+  import { esPosicion } from "../datos/formaciones";
   import type { Accion, EstadoPartida } from "../motor/tipos";
   import type { Resultado } from "./sesion";
 
@@ -60,7 +61,7 @@
     {#if aviso?.tipo === "acierto"}
       ¡Correcto! {aviso.respuesta}
     {:else if aviso?.tipo === "fallo"}
-      La {aviso.letra} era: <strong>{aviso.respuesta}</strong>
+      {esPosicion(aviso.letra) ? "Era" : `La ${aviso.letra} era`}: <strong>{aviso.respuesta}</strong>
     {/if}
   </p>
 

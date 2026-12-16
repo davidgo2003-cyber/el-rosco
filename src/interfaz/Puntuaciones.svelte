@@ -21,8 +21,8 @@
   const NIVELES = { facil: "Fácil", mezclado: "Mezclado", dificil: "Difícil" };
   const MODOS = { familiar: "Familiar", individual: "Individual", duelo: "1 contra 1" };
   const RESULTADOS = { gana: "ganó a", pierde: "perdió contra", empata: "empató con" };
-  const enTexto = ({ modo, nivel, segundos }: Categoria) =>
-    `${MODOS[modo]} · ${NIVELES[nivel]} · ${segundos} s`;
+  const enTexto = ({ juego, modo, nivel, segundos }: Categoria) =>
+    `${juego ? "Fútbol · " : ""}${MODOS[modo]} · ${NIVELES[nivel]} · ${segundos} s`;
 
   const fecha = new Intl.DateTimeFormat("es", { day: "numeric", month: "short", year: "numeric" });
   const hora = new Intl.DateTimeFormat("es", { hour: "2-digit", minute: "2-digit" });
@@ -75,7 +75,7 @@
   {:else}
     <div class="editor__cuerpo">
       <div class="editor__lista">
-        <label class="visually-hidden" for="categoria">Modo, dificultad y tiempo</label>
+        <label class="visually-hidden" for="categoria">Juego, modo, dificultad y tiempo</label>
         <select
           class="campo__entrada"
           id="categoria"

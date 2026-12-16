@@ -12,12 +12,13 @@ const esDuelo = (d) =>
 /** Copia solo los campos conocidos de una partida, o devuelve null si alguno no es válido. */
 function copiarPuntuacion(p) {
   if (p === null || typeof p !== "object") return null;
-  const { id, jugador, fecha, modo, tematica, nivel, segundos, aciertos, fallos, restanteMs, duelo } = p;
+  const { id, jugador, fecha, juego, modo, tematica, nivel, segundos, aciertos, fallos, restanteMs, duelo } = p;
   const valida =
     esTexto(id, 100) &&
     esTexto(jugador, 40) &&
     esTexto(fecha, 30) &&
     !Number.isNaN(Date.parse(fecha)) &&
+    (juego === undefined || juego === "futbol") &&
     ["familiar", "individual", "duelo"].includes(modo) &&
     esTexto(tematica, 60) &&
     ["facil", "mezclado", "dificil"].includes(nivel) &&
@@ -29,6 +30,7 @@ function copiarPuntuacion(p) {
   if (!valida) return null;
 
   const copia = { id, jugador, fecha, modo, tematica, nivel, segundos, aciertos, fallos, restanteMs };
+  if (juego) copia.juego = juego;
   return duelo ? { ...copia, duelo: { rival: duelo.rival, resultado: duelo.resultado } } : copia;
 }
 

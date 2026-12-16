@@ -7,13 +7,15 @@ const TIPOS = ["empieza", "contiene"];
 const JUGADAS = ["acierto", "fallo", "pasar"];
 const MOTIVOS = ["completado", "tiempo"];
 const CAMARAS = ["fija", "inclina", "cerca"];
+const FORMACIONES = ["4-3-3", "4-4-2", "3-5-2"];
 const MAX_LETRAS = 25;
 
 const esUnoDe = (valor, lista) => typeof valor === "string" && lista.includes(valor);
 const esTexto = (valor, maximo) => typeof valor === "string" && valor.length <= maximo;
 const esEntero = (valor, maximo) => Number.isInteger(valor) && valor >= 0 && valor <= maximo;
 const esLista = (valor) => Array.isArray(valor) && valor.length <= MAX_LETRAS;
-const esLetra = (valor) => typeof valor === "string" && /^\p{Lu}$/u.test(valor);
+// Una letra del rosco o las siglas de una posición de fútbol
+const esLetra = (valor) => typeof valor === "string" && /^\p{Lu}{1,3}$/u.test(valor);
 
 const esCasilla = (c) => c !== null && typeof c === "object" && esLetra(c.letra) && esUnoDe(c.estado, ESTADOS);
 const esRepaso = (r) => esCasilla(r) && esTexto(r.respuesta, 100) && esTexto(r.definicion, 400);
@@ -55,13 +57,14 @@ const copiarLado = ({ nombre, segundos, rosco, actual, repaso }, fase) => ({
 /** Devuelve una copia limpia de la vista, o null si no es válida. */
 function limpiarVista(dato) {
   if (!esLado(dato)) return null;
-  const { fase, motivoFin, tematica, camara, tipoPista, jugadas, ultimaJugada, record, duelo } = dato;
+  const { fase, motivoFin, tematica, camara, formacion, tipoPista, jugadas, ultimaJugada, record, duelo } = dato;
 
   const valida =
     esUnoDe(fase, FASES) &&
     (motivoFin === null || esUnoDe(motivoFin, MOTIVOS)) &&
     esTexto(tematica, 100) &&
     esUnoDe(camara, CAMARAS) &&
+    (formacion === null || esUnoDe(formacion, FORMACIONES)) &&
     (tipoPista === null || esUnoDe(tipoPista, TIPOS)) &&
     esEntero(jugadas, 100000) &&
     (ultimaJugada === null || esJugada(ultimaJugada, dato.rosco.length)) &&
@@ -75,6 +78,7 @@ function limpiarVista(dato) {
     motivoFin,
     tematica,
     camara,
+    formacion,
     tipoPista: fase === "jugando" ? tipoPista : null,
     jugadas,
     ultimaJugada: ultimaJugada && { tipo: ultimaJugada.tipo, indice: ultimaJugada.indice },

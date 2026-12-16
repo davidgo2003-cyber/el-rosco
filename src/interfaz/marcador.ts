@@ -49,14 +49,16 @@ export function crearMarcador(motor: Motor, ajustes: Readable<Ajustes>, puente: 
   /** Las partidas que hay que guardar: una, o una por jugador en un duelo. null si falta el nombre. */
   function partidasDe(estado: EstadoPartida): (Puntuacion | null)[] {
     const elegidos = get(ajustes);
-    const { modo, tematica, nivel, segundos } = elegidos;
+    const { modo, nivel, segundos } = elegidos;
+    const futbol = elegidos.juego === "futbol";
+    const tematica = futbol ? elegidos.formacion : elegidos.tematica;
     const fecha = new Date().toISOString();
     const crear = (lado: Lado, jugador: string, n: number, duelo?: Puntuacion["duelo"]): Puntuacion | null => {
       if (jugador === "") return null;
       const { acierto, fallo } = contarLetras(lado.rosco);
       const restanteMs = Math.round(lado.restanteMs);
       const comun = { id: `${id}-${n}`, jugador, fecha, modo, tematica, nivel, segundos, restanteMs };
-      return { ...comun, aciertos: acierto, fallos: fallo, ...(duelo && { duelo }) };
+      return { ...comun, ...(futbol && { juego: "futbol" }), aciertos: acierto, fallos: fallo, ...(duelo && { duelo }) };
     };
 
     const lados = ladosDe(estado);

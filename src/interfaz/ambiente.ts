@@ -3,6 +3,7 @@ import type { VistaPublica } from "../compartido/vista";
 import { TEMATICA_GENERAL } from "../datos/tematica";
 
 const COLOR_GENERAL = "#0f3bb0";
+export const COLOR_FUTBOL = "#08705c";
 /** Sin rojos: ese color avisa de que se acaba el tiempo. */
 const COLORES = ["#6a1fb8", "#08705c", "#a04a08", "#8f1a78", "#0b6590", "#4f6a0c"];
 

@@ -12,7 +12,7 @@ import { crearMotor } from "../motor/motor";
 import { crearMarcador } from "./marcador";
 import type { Ajustes } from "./sesion";
 
-const AJUSTES: Ajustes = { modo: "familiar", nombre: "Ana", rival: "", segundos: 150, tematica: "general", nivel: "mezclado" };
+const AJUSTES: Ajustes = { juego: "rosco", formacion: "4-3-3", modo: "familiar", nombre: "Ana", rival: "", segundos: 150, tematica: "general", nivel: "mezclado" };
 let carpeta: string;
 
 beforeEach(async () => void (carpeta = await mkdtemp(join(tmpdir(), "rosco-"))));
@@ -126,4 +126,16 @@ it("el proceso principal rechaza puntuaciones mal formadas", async () => {
   const errores = [{ aciertos: 26 }, { fallos: 25 }, { jugador: "" }, { fecha: "ayer" }, { modo: "x" }, { restanteMs: 1e9 }, { duelo: { rival: "", resultado: "gana" } }];
   for (const error of errores) expect(limpiarPuntuaciones({ partidas: [{ ...buena, ...error }] })).toBeNull();
   for (const nada of [null, {}, { partidas: "x" }]) expect(limpiarPuntuaciones(nada)).toBeNull();
+});
+
+it("el fútbol se guarda aparte del rosco, con su formación", async () => {
+  const { marcador, jugar, ajustes, anotada } = await abrir();
+  jugar("acierto", "acierto");
+  await anotada();
+  ajustes.set({ ...AJUSTES, juego: "futbol", formacion: "4-4-2" });
+  jugar("acierto");
+  await anotada();
+  expect(get(marcador.anotaciones)).toMatchObject([{ tipo: "primera" }]);
+  expect(get(marcador.partidas)[0]).toMatchObject({ juego: "futbol", tematica: "4-4-2" });
+  expect(get((await abrir()).marcador.partidas)).toEqual(get(marcador.partidas));
 });

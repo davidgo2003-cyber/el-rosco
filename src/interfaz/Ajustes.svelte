@@ -12,9 +12,9 @@
   let { silencio, alternarSilencio, entrada, alternarEntrada, verEntrada, camara = $bindable() }: Props = $props();
 
   const CAMARAS: { valor: Camara; texto: string; detalle: string }[] = [
-    { valor: "fija", texto: "Clásica", detalle: "El rosco quieto, como siempre" },
-    { valor: "inclina", texto: "Se inclina", detalle: "El rosco entero se mueve hacia la letra" },
-    { valor: "cerca", texto: "Primer plano", detalle: "La letra y la definición en grande" }
+    { valor: "fija", texto: "Clásica", detalle: "El tablero quieto, como siempre" },
+    { valor: "inclina", texto: "Se inclina", detalle: "El tablero entero se mueve hacia la jugada" },
+    { valor: "cerca", texto: "Primer plano", detalle: "La letra o el futbolista, muy de cerca" }
   ];
 
   const puente = window.presentador;

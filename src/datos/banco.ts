@@ -66,27 +66,36 @@ export function gruposPara(banco: readonly Pregunta[], { tematica, nivel }: Filt
 }
 
 /**
+ * Elige una al azar, mejor si todavía no ha salido. Si ya han salido todas, de la mitad más antigua.
+ * @param vistas ids que ya han salido, del más antiguo al más reciente
+ * @param azar número entre 0 (incluido) y 1 (sin incluir)
+ */
+export function elegirAlAzar<T extends { id: string }>(
+  candidatas: readonly T[],
+  vistas: readonly string[],
+  azar: () => number
+): T | undefined {
+  const turno = new Map(vistas.map((id, i) => [id, i]));
+  const nuevas = candidatas.filter((p) => !turno.has(p.id));
+  const antiguas = candidatas
+    .toSorted((a, b) => (turno.get(a.id) ?? -1) - (turno.get(b.id) ?? -1))
+    .slice(0, Math.ceil(candidatas.length / 2));
+  const opciones = nuevas.length > 0 ? nuevas : antiguas;
+  return opciones[Math.floor(azar() * opciones.length)];
+}
+
+/**
  * Elige al azar una pregunta por letra, en el orden del rosco.
  * @param grupos para cada letra se usa el primer grupo que la tenga
- * @param vistas ids que ya han salido, del más antiguo al más reciente. Si en una letra
- *   han salido todas, se elige entre la mitad más antigua
- * @param azar número entre 0 (incluido) y 1 (sin incluir)
  */
 export function sortearRosco(
   grupos: readonly (readonly Pregunta[])[],
   vistas: readonly string[] = [],
   azar: () => number = Math.random
 ): Pregunta[] {
-  const turno = new Map(vistas.map((id, i) => [id, i]));
-
   return LETRAS.map((letra) => {
     const candidatas = grupos.map((g) => g.filter((p) => p.letra === letra)).find((g) => g.length > 0) ?? [];
-    const nuevas = candidatas.filter((p) => !turno.has(p.id));
-    const antiguas = candidatas
-      .toSorted((a, b) => (turno.get(a.id) ?? -1) - (turno.get(b.id) ?? -1))
-      .slice(0, Math.ceil(candidatas.length / 2));
-    const opciones = nuevas.length > 0 ? nuevas : antiguas;
-    const elegida = opciones[Math.floor(azar() * opciones.length)];
+    const elegida = elegirAlAzar(candidatas, vistas, azar);
     if (!elegida) throw new Error(`No hay preguntas para la letra ${letra}`);
     return elegida;
   });

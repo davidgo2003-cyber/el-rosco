@@ -3,6 +3,7 @@
   import type { EstadoPantalla } from "../compartido/puente";
   import { letrasCubiertas, TEMATICA_GENERAL, type Nivel } from "../datos/banco";
   import { LETRAS } from "../datos/letras";
+  import { LISTA_FORMACIONES } from "../datos/formaciones";
   import type { Pregunta } from "../datos/pregunta";
   import { claveDe } from "../datos/puntuaciones";
   import type { Ajustes, Modo } from "./sesion";
@@ -43,6 +44,7 @@
   );
 
   const NOMBRE_DE: Record<Modo, string> = { familiar: "Concursante", individual: "Jugador", duelo: "Jugador 1" };
+  const futbol = $derived(elegidos.juego === "futbol");
   const duelo = $derived(elegidos.modo === "duelo");
   const repetido = $derived(
     duelo && elegidos.nombre.trim() !== "" && claveDe(elegidos.nombre) === claveDe(elegidos.rival)
@@ -62,6 +64,20 @@
     if (!repetido) jugar($state.snapshot(elegidos));
   }
 </script>
+
+{#snippet campoFormacion()}
+  <fieldset class="campo">
+    <legend class="campo__nombre">Formación</legend>
+    <div class="opciones opciones--juntas">
+      {#each LISTA_FORMACIONES as formacion (formacion)}
+        <label class="opcion">
+          <input class="visually-hidden" type="radio" value={formacion} bind:group={elegidos.formacion} />
+          {formacion}
+        </label>
+      {/each}
+    </div>
+  </fieldset>
+{/snippet}
 
 {#snippet campoTematica()}
   <div class="campo">
@@ -97,7 +113,7 @@
 
 <form class="inicio" autocomplete="off" onsubmit={alEnviar}>
   <header>
-    <h1 class="inicio__titulo">El rosco</h1>
+    <h1 class="inicio__titulo">{futbol ? "Fútbol" : "El rosco"}</h1>
     <p class="inicio__modo">
       {DESCRIPCIONES[elegidos.modo]}
     </p>
@@ -140,6 +156,8 @@
           bind:value={elegidos.rival}
         />
       </div>
+    {:else if futbol}
+      {@render campoFormacion()}
     {:else}
       {@render campoTematica()}
     {/if}
@@ -154,7 +172,7 @@
       La partida se guardará en Puntuaciones.
     {/if}
   </p>
-  {#if elegidos.tematica !== TEMATICA_GENERAL && cubiertas < LETRAS.length}
+  {#if !futbol && elegidos.tematica !== TEMATICA_GENERAL && cubiertas < LETRAS.length}
     <p class="campo__ayuda">
       Esta temática tiene {cubiertas} de {LETRAS.length} letras. Las demás saldrán de General.
     </p>
@@ -198,7 +216,7 @@
         {:else if pantalla.abierta}
           Llévala a otro monitor para que el concursante no vea las preguntas ni las respuestas.
         {:else}
-          Enseña el rosco sin las preguntas, para la tele o un segundo monitor.
+          Enseña el {futbol ? "campo sin las pistas" : "rosco sin las preguntas"}, para la tele o un segundo monitor.
         {/if}
       </p>
     </div>

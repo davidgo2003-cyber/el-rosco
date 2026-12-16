@@ -15,14 +15,14 @@
 
   const ESPERA = 850;
 
-  const activo = $derived(estado === "menu" || estado === "modos");
+  const activo = $derived(estado !== "entrada" && estado !== "oculto");
   // Al ocultarse conserva el último nivel, para fundirse sin dar un salto
   let nivel = $state<Nivel>("menu");
-  const elegidas = $state<Record<Nivel, number>>({ menu: 0, modos: 0 });
+  const elegidas = $state<Record<Nivel, number>>({ menu: 0, modos: 0, futbol: 0 });
   let giro = $state(0);
 
   $effect.pre(() => {
-    if (estado === "menu" || estado === "modos") nivel = estado;
+    if (estado !== "entrada" && estado !== "oculto") nivel = estado;
   });
 
   const opciones = $derived(OPCIONES[nivel]);
@@ -120,9 +120,9 @@
 <section
   class="menu"
   data-estado={estado}
-  data-nivel={nivel}
+  data-nivel={nivel === "menu" ? "menu" : "modos"}
   inert={!activo}
-  aria-label={nivel === "menu" ? "Menú principal" : "Modo de juego"}
+  aria-label={nivel === "menu" ? "Menú principal" : nivel === "futbol" ? "Modo de fútbol" : "Modo del rosco"}
   style:--menu-color={opcion.color}
   style:--menu-giro="{giro}deg"
   style:--menu-x={raton.x}
@@ -147,7 +147,7 @@
             class="menu__disco"
             type="button"
             disabled={!suya}
-            tabindex={nivel === "modos" && suya === opcion ? 0 : -1}
+            tabindex={nivel !== "menu" && suya === opcion ? 0 : -1}
             aria-label={suya && `${suya.nombre}: ${suya.detalle}`}
             aria-hidden={!suya}
             onclick={() => n !== undefined && pulsar(n)}
@@ -182,6 +182,6 @@
   </ul>
 
   <p class="menu__ayuda">
-    Flechas para moverte, Intro para entrar{nivel === "modos" ? ", Esc para volver" : ""}
+    Flechas para moverte, Intro para entrar{nivel !== "menu" ? ", Esc para volver" : ""}
   </p>
 </section>

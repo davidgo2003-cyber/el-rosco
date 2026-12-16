@@ -4,13 +4,18 @@ import { normalizar } from "./validacion";
 /** Familiar: alguien presenta. Individual: se lee y se escribe en la misma pantalla. Duelo: 1 contra 1, con presentador. */
 export type Modo = "familiar" | "individual" | "duelo";
 
+export type Juego = "rosco" | "futbol";
+
 /** Una partida terminada. */
 export interface Puntuacion {
   id: string;
   jugador: string;
   /** En formato ISO. */
   fecha: string;
+  /** Sin él, es del rosco: las primeras partidas guardadas no lo llevan. */
+  juego?: "futbol";
   modo: Modo;
+  /** En el fútbol, la formación. */
   tematica: string;
   nivel: Nivel;
   /** Tiempo elegido para la partida. */
@@ -23,7 +28,7 @@ export interface Puntuacion {
 }
 
 /** Solo se comparan partidas con las mismas condiciones. */
-export type Categoria = Pick<Puntuacion, "modo" | "nivel" | "segundos">;
+export type Categoria = Pick<Puntuacion, "juego" | "modo" | "nivel" | "segundos">;
 
 export interface Puesto {
   /** Dos jugadores empatados comparten puesto. */
@@ -47,7 +52,8 @@ export const MAX_PUNTUACIONES = 5000;
 /** "Ana", "ana" y " Aná " son la misma persona. */
 export const claveDe = (jugador: string) => normalizar(jugador).replace(/\s+/g, " ");
 
-export const claveCategoria = ({ modo, nivel, segundos }: Categoria) => `${modo}/${nivel}/${segundos}`;
+export const claveCategoria = ({ juego, modo, nivel, segundos }: Categoria) =>
+  `${juego ?? "rosco"}/${modo}/${nivel}/${segundos}`;
 
 /** Negativo si la primera es mejor: más aciertos, después menos fallos y después más tiempo. */
 export function comparar(a: Puntuacion, b: Puntuacion): number {
@@ -86,8 +92,8 @@ export function listarJugadores(lista: readonly Puntuacion[]): string[] {
 /** Categorías con alguna partida, primero la última que se ha jugado. */
 export function listarCategorias(lista: readonly Puntuacion[]): Categoria[] {
   const vistas = new Map<string, Categoria>();
-  for (const { modo, nivel, segundos } of lista) {
-    const categoria = { modo, nivel, segundos };
+  for (const { juego, modo, nivel, segundos } of lista) {
+    const categoria: Categoria = { ...(juego && { juego }), modo, nivel, segundos };
     if (!vistas.has(claveCategoria(categoria))) vistas.set(claveCategoria(categoria), categoria);
   }
   return [...vistas.values()];

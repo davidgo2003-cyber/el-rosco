@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sortearOnce } from "../datos/futbol";
 import { limpiarVista } from "../../electron/vista.js";
 import { BANCO_LOCAL, sortearRosco } from "../datos/banco";
 import { crearMotor } from "../motor/motor";
@@ -156,9 +157,28 @@ describe("revisión en el proceso principal", () => {
       { repaso: "todo" },
       { record: "sí" },
       { duelo: undefined },
+      { formacion: "2-2-2" },
       { duelo: { turno: 2 } }
     ];
     for (const error of errores) expect(limpiarVista({ ...jugando(), ...error }), JSON.stringify(error)).toBeNull();
     for (const nada of [null, undefined, "hola", []]) expect(limpiarVista(nada)).toBeNull();
   });
+});
+
+it("en el fútbol lleva la formación, y la pista y el nombre solo al final", () => {
+  const once = sortearOnce("4-3-3", "facil");
+  const motor = crearMotor(() => 0);
+  const ambiente = { tematica: "4-3-3", camara: "cerca", formacion: "4-3-3" } as const;
+  const vista = () => crearVista(motor.obtenerEstado(), once, "Ana", ambiente);
+  motor.enviar({ tipo: "configurar", letras: once.map((f) => f.letra) });
+  motor.enviar({ tipo: "empezar" });
+  for (const ficha of once) {
+    const limpia = limpiarVista(vista());
+    expect(limpia).toEqual(vista());
+    expect(limpia).toMatchObject({ formacion: "4-3-3", tipoPista: null });
+    expect(JSON.stringify(limpia)).not.toContain(ficha.definicion);
+    expect(JSON.stringify(limpia)).not.toContain(ficha.respuesta);
+    motor.enviar({ tipo: "fallo" });
+  }
+  expect(limpiarVista(vista())?.repaso).toHaveLength(11);
 });

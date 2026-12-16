@@ -1,0 +1,254 @@
+/* ==========================================================
+   Modo fútbol: el campo, las camisetas y los textos
+   ========================================================== */
+
+.cancha {
+  /* Alto del campo. --size lo pone .tablero, según la pantalla. */
+  --alto: min(var(--size), 39vw);
+  width: min(94vw, 82rem);
+  display: grid;
+  grid-template: "vista textos textos" 1fr "vista tiempo aciertos" auto / auto auto 1fr;
+  gap: calc(var(--alto) * 0.05) clamp(1rem, 2vw, 2rem);
+}
+
+.cancha__vista {
+  grid-area: vista;
+  position: relative;
+  height: var(--alto);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid rgb(98 224 255 / 0.3);
+  border-radius: calc(var(--alto) * 0.05);
+  background: linear-gradient(#0a1c4e, #04103a 30%, #030a2a);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.4);
+}
+
+/* La cámara se acerca a la posición en juego sin salirse nunca del dibujo */
+.cancha__plano {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: var(--x) var(--y);
+  transition:
+    scale 1s cubic-bezier(0.65, 0, 0.2, 1),
+    transform-origin 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.cancha[data-plano="inclina"] .cancha__plano {
+  scale: 1.2;
+}
+
+.cancha[data-plano="cerca"] .cancha__plano {
+  scale: 1.7;
+}
+
+.cancha__cesped {
+  fill: #0a4a50;
+}
+
+.cancha__franja {
+  fill: #0d5759;
+}
+
+.cancha__linea {
+  fill: none;
+  stroke: rgb(190 245 255 / 0.6);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+/* Camisetas */
+.camiseta {
+  --color: var(--blue-600);
+  --borde: rgb(255 255 255 / 0.9);
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  scale: 1;
+  transition: scale 0.4s ease;
+  animation: pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.camiseta[data-estado="acierto"] {
+  --color: #1fb556;
+}
+
+.camiseta[data-estado="fallo"] {
+  --color: var(--red);
+}
+
+.camiseta[data-actual="true"] {
+  --borde: var(--gold);
+  scale: 1.25;
+}
+
+.camiseta__cuerpo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.camiseta path {
+  fill: var(--color);
+  stroke: var(--borde);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  transition: fill 0.3s ease, stroke 0.3s ease;
+}
+
+.camiseta text {
+  fill: #fff;
+  font: 600 9px "Fredoka", "Segoe UI", system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.camiseta__suelo {
+  fill: rgb(0 0 0 / 0.35);
+}
+
+.camiseta[data-actual="true"] .camiseta__suelo {
+  fill: var(--gold);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: foco-suelo 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes foco-suelo {
+  from {
+    opacity: 0.45;
+  }
+
+  to {
+    opacity: 0.95;
+    scale: 1.35;
+  }
+}
+
+/* Textos y marcadores, a la derecha */
+.cancha__textos {
+  grid-area: textos;
+  align-self: end;
+  min-width: 0;
+}
+
+.cancha .clue__hint {
+  font-size: calc(var(--alto) * 0.088);
+}
+
+.cancha .clue__text {
+  margin: 0.5em 0 0;
+  max-width: 34ch;
+  font-size: max(1rem, calc(var(--alto) * 0.052));
+  line-height: 1.3;
+}
+
+.cancha .clue__answer {
+  width: fit-content;
+  margin-inline: 0;
+  font-size: max(1.1rem, calc(var(--alto) * 0.052));
+  text-align: center;
+}
+
+.cancha .counter {
+  position: static;
+  width: calc(var(--alto) * 0.22);
+}
+
+.cancha .counter--time {
+  grid-area: tiempo;
+}
+
+.cancha .counter--hits {
+  grid-area: aciertos;
+}
+
+.cancha .counter__value {
+  font-size: calc(var(--alto) * 0.085);
+}
+
+.cancha[data-fase="pausa"] .counter--time {
+  animation-play-state: paused;
+}
+
+/* Pantalla del concursante: el campo arriba y debajo la posición en grande */
+.cancha[data-grande="true"] {
+  --alto: min(calc(var(--size) * 0.8), 62vw);
+  width: auto;
+  grid-template: "vista vista vista" auto "tiempo textos aciertos" auto / auto 1fr auto;
+  align-items: center;
+}
+
+.cancha[data-grande="true"] .cancha__textos {
+  align-self: center;
+  text-align: center;
+}
+
+.cancha[data-grande="true"] .clue__text {
+  margin-inline: auto;
+}
+
+.cancha[data-grande="true"] .counter {
+  width: calc(var(--alto) * 0.2);
+}
+
+/* Final: el campo a la izquierda y el repaso a la derecha, que ya lleva los totales */
+.cancha[data-fase="fin"] {
+  --alto: calc(var(--size) * 0.75);
+  width: auto;
+  grid-template: "textos" auto "vista" auto / auto;
+}
+
+.cancha[data-fase="fin"] .cancha__textos {
+  text-align: center;
+}
+
+.cancha[data-fase="fin"] .clue__text {
+  margin-inline: auto;
+}
+
+.cancha[data-fase="fin"] .counter {
+  display: none;
+}
+
+/* Son once como mucho: caben más grandes que las letras del rosco */
+.cancha + .repaso .repaso__lista--compacta {
+  columns: 1;
+}
+
+.cancha + .repaso .repaso__lista--compacta .repaso__item {
+  gap: 0.6em;
+  padding-block: 0.12em;
+  font-size: calc(var(--size) * 0.042);
+}
+
+.cancha + .repaso .repaso__lista--compacta .repaso__letra {
+  width: 1.5em;
+  height: 1.5em;
+  font-size: 0.85em;
+}
+
+.cancha + .repaso .repaso__lista--compacta .repaso__respuesta {
+  font-size: 1em;
+}
+
+/* Elegir la formación, al lado del nombre */
+.opciones--juntas {
+  gap: 0.35rem;
+}
+
+.opciones--juntas .opcion {
+  padding-inline: 0.2rem;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cancha__plano,
+  .camiseta {
+    transition: none;
+    animation: none;
+  }
+
+  .camiseta[data-actual="true"] .camiseta__suelo {
+    animation: none;
+    opacity: 0.8;
+  }
+}

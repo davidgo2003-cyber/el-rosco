@@ -1,3 +1,4 @@
+import type { Casilla } from "./formaciones";
 import type { Letra } from "./letras";
 
 export type TipoPregunta = "empieza" | "contiene";
@@ -14,4 +15,15 @@ export interface Pregunta {
   alternativas: string[];
   dificultad: Dificultad;
   tematica: string;
+}
+
+/** Lo que hace falta para jugar una casilla, sea del rosco o del fútbol. Una Pregunta también vale. */
+export interface Ficha {
+  id: string;
+  letra: Casilla;
+  /** null en el fútbol. */
+  tipo: TipoPregunta | null;
+  definicion: string;
+  respuesta: string;
+  alternativas: string[];
 }
