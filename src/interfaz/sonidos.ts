@@ -20,7 +20,10 @@ export type Efecto =
   | { tipo: "pulso"; jugador: number }
   // El árbol
   | { tipo: "adornos"; cuantos: number }
-  | { tipo: "caida" };
+  | { tipo: "caida" }
+  // La Subasta
+  | { tipo: "puja"; cantidad: number }
+  | { tipo: "martillo" };
 
 interface Nota {
   /** Frecuencia en hercios; con dos valores, se desliza de uno a otro. */
@@ -130,6 +133,17 @@ function notasDe(suceso: Suceso | Efecto): Nota[] {
       ).flat();
     case "caida":
       return [SOL_AGUDO, MI_AGUDO, DO_AGUDO].flatMap((hz, i) => campana(hz * 1.5, 0.75 + i * 0.12, 0.25, 0.1));
+    case "puja": {
+      // Cuanto más se puja, más aguda
+      const hz = ESCALA[Math.max(0, Math.min(suceso.cantidad - 1, ESCALA.length - 1))]!;
+      return [{ hz, dura: 0.09, volumen: 0.18, onda: "triangle" }, ...campana(hz, 0.06, 0.35, 0.14)];
+    }
+    case "martillo":
+      // Dos golpes de mazo sobre madera
+      return [0, 0.22].flatMap((en) => [
+        { hz: [220, 90], en, dura: 0.12, volumen: 0.45, onda: "triangle" as const },
+        { hz: 1800, en, dura: 0.05, volumen: 0.2, onda: "ruido" as const }
+      ]);
     case "final":
       return notasDe({ tipo: "completado", pleno: suceso.pleno }).map((nota) => ({
         ...nota,

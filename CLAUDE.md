@@ -42,12 +42,14 @@ Pedido por David el 17 de diciembre de 2026: pasar toda la batería en cada camb
 
 - **Mientras se desarrolla un bloque:** solo los tests de lo nuevo o lo modificado, con `npx vitest run <archivos>` (o `-t "<nombre>"`). Cada cosa nueva lleva sus propios tests.
 - **No ejecutar `npm test` completo ni `npm run tipos` en cada bloque.**
-- **Puntos de control:** al cerrar una parte grande (un juego nuevo terminado, una fase o antes de un instalador) se prueba todo: `npm test`, `npm run tipos`, `npm start` y una revisión manual con David. Lo que falle ahí se arregla antes de seguir.
+- **Punto de control de un juego nuevo:** solo lo de ese juego: sus tests, `npm run tipos` y probarlo con `npm start`. **Nada de repasar todos los modos ni todos los decorados** (pedido por David).
+- **Batería completa** (`npm test`, `npm run tipos`, `npm start` y revisión con David) solo al cerrar una etapa o antes de un instalador. Lo que falle ahí se arregla antes de seguir.
 - Avisar a David al llegar a un punto de control, para que decida si se hace en ese momento.
+- **Ser decidido** (pedido por David): tomar las decisiones de detalle y contarlas, en vez de preguntar. Preguntar solo lo que cambia su idea de un juego; commits, pushes y dependencias siguen necesitando su permiso.
 
 ## Estado actual
 
-**Orden nuevo desde el 17 de diciembre de 2026 (ver «Camino de la V1.0»): primero la Etapa A (terminar los juegos y lo pendiente) y al final la Etapa B (el gran rediseño de la interfaz y la Noche de concurso).** Pendiente de prueba real: Mecha corta y Pulsadores con varios móviles, el segundo monitor y la IA con una clave real.
+**Orden nuevo desde el 17 de diciembre de 2026 (ver «Camino de la V1.0»): primero la Etapa A (terminar los juegos y lo pendiente) y al final la Etapa B (el gran rediseño de la interfaz y la Noche de concurso).** La Subasta (ver su apartado): hecha y probada con la app (sus tests, tipos y una partida simulada con las dos pantallas). Falta que David la pruebe. Pendiente de prueba real: Mecha corta y Pulsadores con varios móviles, el segundo monitor y la IA con una clave real.
 
 **En marcha: «Mecha corta», el juego de la bomba (ver su apartado). Bloques 1 (reglas), 2 (conexión de los móviles) y 3 (partida y sonidos) hechos; falta el 4: una partida con varios móviles reales, que hasta ahora solo se ha simulado. David la hará el fin de semana del 19 de diciembre de 2026.**
 
@@ -255,6 +257,18 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - `Pulsadores.svelte` (presentador), `MesaPulsadores.svelte` (las dos ventanas), `PulsadorMovil.svelte` (móvil), `pulsos.ts` (sonidos: cada jugador tiene su nota) y `pulsadores.css`.
 - Quien no tiene perfil recibe un avatar y un color libres (`repartirCaras`, también en el árbol). No se guarda en Puntuaciones.
 
+### La Subasta
+
+- Etapa A. Idea de David: se elige un tema (por ejemplo, «películas de Disney») y se puja en voz alta cuántas se es capaz de decir: 1, 2, 5, 10... Quien gana la puja las dice; si llega, gana lo pujado y, si no, lo pierde.
+- **Reglas** (`motor/subasta.ts`): de 2 a 4 equipos o jugadores con presentador. Rondas (3 a 15) y segundos de la prueba (20 a 120) ajustables. Cada puja tiene que subir y no puede pasar de las respuestas que tiene el tema (`maximo`). Mientras se puja no corre el reloj. `adjudicar` empieza la prueba; cada `acierto` lleva la respuesta y las repetidas no cuentan. Al llegar a la cifra se para el reloj. Se puede quedar en negativo.
+- Quien abre la puja va rotando (`abre`). Con empate, otra ronda solo entre los empatados. Ctrl+Z (`corregir`) deshace la última puja o respuesta y vuelve en pausa.
+- **Lo que se puja se ve en las dos pantallas:** el presentador lo apunta y la pantalla grande enseña cada puja con su avatar. La lista de respuestas válidas solo la ve el presentador; la pantalla grande ve las que se van diciendo y, al acabar la ronda, las que faltaron.
+- **Temas** (`datos/subastas.json`, revisados por `datos/subasta.ts`): cada uno con al menos 15 respuestas; la primera forma de cada una es la que se enseña y las demás son alternativas (apellidos, nombres en otra lengua). Sin respuestas repetidas dentro de un tema (un test lo comprueba). Temáticas: General y Navidad. `Sesion.sacarTema` sortea sin repetir en la partida y recuerda los vistos con la misma memoria que las preguntas. «Otro tema» (`cambiarTema`) solo antes de la primera puja.
+- El presentador escribe lo que dicen (sin tildes, mayúsculas ni artículo) o lo toca en la lista. Lo que no está en la lista se puede «dar por buena».
+- `Subasta.svelte` (presentador), `MesaSubasta.svelte` (las dos ventanas; los atriles son los de Pulsadores), `compartido/subasta.ts` (vista; **no importa los temas**), `mazos.ts` (sonidos: `puja` y `martillo`) y `subasta.css`. La vista se revisa en `electron/minijuegos.js`.
+- Teclas: Intro empieza, continúa y pasa al siguiente tema; P pausa (fuera de los campos de texto); Ctrl+Z corrige.
+- No se guarda en Puntuaciones.
+
 ### Entrada y menús
 
 - `Aplicacion.svelte` guarda en `seccion` qué pantalla se ve: entrada → menú → submenús → preparar la partida (`Inicio.svelte`) o la pantalla que toque. `ANTERIOR` dice a dónde se vuelve.
@@ -421,7 +435,7 @@ Fuera de la V1.0 porque David no los eligió: Tanda de penaltis, Letra a letra c
 Del 16 de diciembre de 2026. **Todos se juegan también por separado**, no solo dentro de la Noche de concurso. No programar ninguno hasta que apruebe sus reglas.
 
 - **Pulsadores:** hecho (ver su apartado).
-- **La Subasta:** se puja por cuántas respuestas se es capaz de dar.
+- **La Subasta:** hecha (ver su apartado).
 - **Desactiva la Bomba:** superar bombas con preguntas cada vez más difíciles. No es «Mecha corta», que va por turnos y vidas.
 - **Enigma:** descifrar códigos, palabras y mensajes secretos.
 - **La Intro Imposible:** reconocer canciones por un fragmento. (P: con la música que tenga el usuario en su ordenador y melodías de dominio público hechas por código. Nunca canciones con derechos dentro de la app ni del repositorio.)

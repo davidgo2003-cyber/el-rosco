@@ -8,6 +8,7 @@ import "./estilos/futbol.css";
 import "./estilos/campanadas.css";
 import "./estilos/mecha.css";
 import "./estilos/pulsadores.css";
+import "./estilos/subasta.css";
 import "./estilos/grupo.css";
 import "./estilos/arbol.css";
 

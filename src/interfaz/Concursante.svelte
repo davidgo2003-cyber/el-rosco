@@ -9,6 +9,7 @@
   import Quien from "./Quien.svelte";
   import MesaMecha from "./MesaMecha.svelte";
   import MesaPulsadores from "./MesaPulsadores.svelte";
+  import MesaSubasta from "./MesaSubasta.svelte";
   import SalaMoviles from "./SalaMoviles.svelte";
   import Escenario from "./Escenario.svelte";
   import Repaso from "./Repaso.svelte";
@@ -40,6 +41,8 @@
       <h1 class="inicio__titulo">{vista.minijuego === "mecha" ? "Mecha corta" : "Pulsadores"}</h1>
       {#if vista.sala}<SalaMoviles sala={vista.sala} />{/if}
     </div>
+  {:else if esMinijuego(vista) && vista.minijuego === "subasta"}
+    <MesaSubasta {vista} />
   {:else if esMinijuego(vista) && vista.minijuego === "arbol"}
     <MesaArbol {vista} />
   {:else if esMinijuego(vista) && vista.minijuego === "campanadas"}

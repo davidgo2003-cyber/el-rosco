@@ -16,6 +16,7 @@ import "./estilos/futbol.css";
 import "./estilos/campanadas.css";
 import "./estilos/mecha.css";
 import "./estilos/pulsadores.css";
+import "./estilos/subasta.css";
 import "./estilos/preguntas.css";
 import "./estilos/menu.css";
 import "./estilos/estadisticas.css";

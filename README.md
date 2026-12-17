@@ -54,6 +54,12 @@ De 2 a 8 jugadores y un presentador. Cada uno entra con su móvil, como en Mecha
 
 El presentador lee la pregunta y abre los pulsadores con la barra espaciadora. El primero que pulsa tiene 8 segundos para contestar en voz alta. Si falla, pierde un punto y la pregunta queda para los demás. Está en **Jugar → Pulsadores**.
 
+## La Subasta
+
+De 2 a 4 jugadores o equipos y un presentador. Sale un tema, por ejemplo «películas de Pixar», y se puja en voz alta cuántas se es capaz de decir. El presentador apunta cada puja y la pantalla grande la enseña. Quien gana la puja tiene que decirlas antes de que se acabe el tiempo: si llega, gana lo pujado, y si no, lo pierde.
+
+El presentador ve la lista de respuestas válidas: puede escribir lo que dicen o tocarlo en la lista, y dar por buena una que no esté. Las rondas (de 3 a 15) y el tiempo (de 20 a 120 segundos) se eligen antes de empezar. Hay 41 temas, 5 de ellos de Navidad. Está en **Jugar → La Subasta**.
+
 ## Mecha corta
 
 De 2 a 12 jugadores, cada uno con su móvil en el wifi de casa. No hay que instalar nada: se apunta con la cámara al código QR de la pantalla.
@@ -139,6 +145,7 @@ Crea en la carpeta `dist/`:
 - Doce campanadas: preguntas rápidas para Nochevieja.
 - Mecha corta: el juego de la bomba, con los móviles.
 - Pulsadores: el más rápido contesta.
+- La Subasta: puja cuántas sabes decir de un tema, y dilas.
 - Editor de preguntas: crear, corregir, ocultar, importar y exportar, con temáticas propias.
 - Roscos y onces de fútbol creados con IA sobre la temática que elijas. Es lo único que usa internet y necesita una clave propia de la [API de Claude](https://platform.claude.com), de pago por uso; se guarda cifrada en el ordenador.
 - Seis temas visuales, que se eligen en Ajustes: Plató, Teatro, Espacio, Retro, Día y Navidad, con nieve, guirnalda y paisaje. La pantalla del concursante usa el mismo.

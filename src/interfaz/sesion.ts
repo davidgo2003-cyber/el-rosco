@@ -1,6 +1,7 @@
 import { derived, get, readable, readonly, writable, type Readable } from "svelte/store";
 import { gruposPara, listarTematicas, sortearRapidas, sortearRosco, TEMATICA_GENERAL, type Filtro } from "../datos/banco";
 import { opcionesPara, sortearReto } from "../datos/retos";
+import { sortearTema, TEMAS_SUBASTA, type TemaSubasta } from "../datos/subasta";
 import { esCorrecta } from "../datos/correccion";
 import type { Casilla, Formacion } from "../datos/formaciones";
 import { sortearOnce } from "../datos/futbol";
@@ -74,6 +75,8 @@ export interface Sesion {
   sacarTarjeta(reto: Reto, filtro: Filtro, usadas: readonly string[]): Tarjeta;
   /** Recuerda que estas preguntas ya han salido. */
   apuntarVistas(ids: readonly string[]): void;
+  /** Un tema de La Subasta que no sea ninguno de los usados, y lo apunta como visto. */
+  sacarTema(tematica: string, usados: readonly string[]): TemaSubasta;
 }
 
 /** Recuerdo de las preguntas que ya han salido, aunque se cierre la app. */
@@ -148,6 +151,12 @@ export function crearSesion(
       const pregunta = sortearReto(get(banco).length > 60 ? get(banco) : todas, reto, filtro, usadas, vistas);
       apuntarVistas([pregunta.id]);
       return { pregunta, opciones: reto === "opciones" ? opcionesPara(pregunta, todas) : null };
+    },
+
+    sacarTema(tematica, usados) {
+      const tema = sortearTema(TEMAS_SUBASTA, tematica, usados, vistas);
+      apuntarVistas([tema.id]);
+      return tema;
     },
 
     prepararPartida(nuevos) {

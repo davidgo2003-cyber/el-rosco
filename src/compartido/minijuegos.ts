@@ -7,6 +7,7 @@ import type { Cara } from "../datos/grupo";
 import type { VistaArbol } from "./arbol";
 import type { FaseMecha, PartidaMecha } from "./mecha";
 import type { FasePulsadores, PartidaPulsadores } from "./pulsadores";
+import type { VistaSubasta } from "./subasta";
 import type { JugadorMovil } from "./moviles";
 import type { Decorado, VistaPublica } from "./vista";
 
@@ -56,7 +57,7 @@ export interface VistaPulsadores {
 }
 
 /** Para añadir un minijuego, se suma aquí su vista. */
-export type VistaMinijuego = VistaCampanadas | VistaMecha | VistaArbol | VistaPulsadores;
+export type VistaMinijuego = VistaCampanadas | VistaMecha | VistaArbol | VistaPulsadores | VistaSubasta;
 
 /** Todo lo que puede llegar a la pantalla del concursante. */
 export type VistaPantalla = VistaPublica | VistaMinijuego;

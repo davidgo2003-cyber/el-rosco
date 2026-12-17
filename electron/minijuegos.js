@@ -305,8 +305,72 @@ function limpiarEnvioPulsadores({ fase, ids, decorado, partida }) {
   return valido ? { juego: "pulsadores", fase, ids: [...ids], decorado, partida: limpia } : null;
 }
 
+const PASOS_SUBASTA = ["pujando", "prueba", "resultado"];
+const MAX_SUBASTA = 4;
+const MAX_LISTA = 80;
+const MAX_PUJAS_VISTA = 12;
+
+const esPostor = (j) =>
+  j !== null && typeof j === "object" && esTexto(j.nombre, 16) && j.cara !== null && esCara(j.cara) && esEntero(j.puntos, -9999, 9999);
+
+function limpiarSubasta(dato) {
+  const { fase, jugadores, ronda, rondas, desempate, tema, maximo, abre, paso, pujas, dichas } = dato;
+  const { segundos, duracion, ultima, faltan, empatados, ganadores } = dato;
+  if (!Array.isArray(jugadores) || jugadores.length < MIN_JUGADORES || jugadores.length > MAX_SUBASTA) return null;
+  if (!jugadores.every(esPostor)) return null;
+  const esSitio = (sitio) => esEntero(sitio, 0, jugadores.length - 1);
+  const esSitios = (lista) => Array.isArray(lista) && lista.length <= jugadores.length && lista.every(esSitio);
+  const esLista = (lista) => Array.isArray(lista) && lista.length <= MAX_LISTA && lista.every((r) => esTexto(r, 100));
+  const valida =
+    FASES_MECHA.includes(fase) &&
+    esEntero(ronda, 0, 999) &&
+    esEntero(rondas, 1, 99) &&
+    typeof desempate === "boolean" &&
+    esTexto(tema, 100) &&
+    esEntero(maximo, 1, MAX_LISTA) &&
+    esSitio(abre) &&
+    PASOS_SUBASTA.includes(paso) &&
+    Array.isArray(pujas) &&
+    pujas.length <= MAX_PUJAS_VISTA &&
+    pujas.every((p) => p !== null && typeof p === "object" && esSitio(p.jugador) && esEntero(p.cantidad, 1, maximo)) &&
+    esLista(dichas) &&
+    esEntero(segundos, 0, 120) &&
+    esEntero(duracion, 1, 120) &&
+    (ultima === null ||
+      (typeof ultima === "object" &&
+        esSitio(ultima.jugador) &&
+        esEntero(ultima.puntos, -MAX_LISTA, MAX_LISTA) &&
+        typeof ultima.logrado === "boolean")) &&
+    (faltan === null || esLista(faltan)) &&
+    (empatados === null || esSitios(empatados)) &&
+    (ganadores === null || esSitios(ganadores));
+  if (!valida) return null;
+
+  return {
+    fase,
+    jugadores: jugadores.map(({ nombre, cara, puntos }) => ({ nombre, cara: copiarCara(cara), puntos })),
+    ronda,
+    rondas,
+    desempate,
+    tema,
+    maximo,
+    abre,
+    paso,
+    pujas: pujas.map(({ jugador, cantidad }) => ({ jugador, cantidad })),
+    dichas: [...dichas],
+    segundos,
+    duracion,
+    ultima: paso === "resultado" && ultima ? { jugador: ultima.jugador, puntos: ultima.puntos, logrado: ultima.logrado } : null,
+    // La lista de respuestas: solo pasa con la prueba acabada
+    faltan: paso === "resultado" && faltan ? [...faltan] : null,
+    empatados: empatados && [...empatados],
+    ganadores: fase === "fin" && ganadores ? [...ganadores] : null
+  };
+}
+
 const LIMPIAR = new Map([
   ["arbol", limpiarArbol],
+  ["subasta", limpiarSubasta],
   ["campanadas", limpiarCampanadas],
   ["mecha", limpiarConSala(limpiarPartidaMecha)],
   ["pulsadores", limpiarConSala(limpiarPartidaPulsadores)]

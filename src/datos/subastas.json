@@ -1,0 +1,455 @@
+[
+  {
+    "id": "su-001",
+    "tema": "Películas de animación de Disney",
+    "tematica": "general",
+    "respuestas": [
+      ["Blancanieves y los siete enanitos", "Blancanieves"], "Pinocho", "Dumbo", "Bambi", "Cenicienta",
+      ["Alicia en el país de las maravillas", "Alicia"], "Peter Pan", "La dama y el vagabundo", "La bella durmiente",
+      ["101 dálmatas", "Ciento un dálmatas"], ["Merlín el encantador", "Merlín"], "El libro de la selva", "Los aristogatos",
+      "Robin Hood", "Los rescatadores", "Tod y Toby", "La sirenita", "La bella y la bestia", "Aladdín", "El rey león",
+      "Pocahontas", "El jorobado de Notre Dame", "Hércules", "Mulán", "Tarzán", "Lilo y Stitch", "Tiana y el sapo",
+      "Enredados", "Frozen", "Rompe Ralph", "Big Hero 6", "Zootrópolis", "Vaiana", "Encanto"
+    ]
+  },
+  {
+    "id": "su-002",
+    "tema": "Películas de Pixar",
+    "tematica": "general",
+    "respuestas": [
+      "Toy Story", "Bichos", ["Monstruos S.A.", "Monstruos SA"], "Buscando a Nemo", "Los Increíbles", "Cars",
+      "Ratatouille", ["WALL·E", "Wall-e", "Walle"], "Up", "Brave", "Del revés", "El viaje de Arlo", "Coco", "Onward",
+      "Soul", "Luca", "Red", "Lightyear", "Elemental", "Buscando a Dory", "Monstruos University"
+    ]
+  },
+  {
+    "id": "su-003",
+    "tema": "Países de Europa",
+    "tematica": "general",
+    "respuestas": [
+      "España", "Portugal", "Francia", "Italia", "Alemania", "Reino Unido", "Irlanda", "Bélgica",
+      ["Países Bajos", "Holanda"], "Luxemburgo", "Suiza", "Austria", "Dinamarca", "Noruega", "Suecia", "Finlandia",
+      "Islandia", "Polonia", ["Chequia", "República Checa"], "Eslovaquia", "Hungría", "Eslovenia", "Croacia", "Serbia",
+      "Bosnia y Herzegovina", "Montenegro", ["Macedonia del Norte", "Macedonia"], "Albania", "Grecia", "Bulgaria",
+      "Rumanía", "Moldavia", "Ucrania", "Bielorrusia", "Lituania", "Letonia", "Estonia", "Rusia", "Andorra", "Mónaco",
+      "San Marino", ["Vaticano", "Ciudad del Vaticano"], "Malta", "Liechtenstein", "Chipre"
+    ]
+  },
+  {
+    "id": "su-004",
+    "tema": "Capitales de Europa",
+    "tematica": "general",
+    "respuestas": [
+      "Madrid", "Lisboa", "París", "Roma", "Berlín", "Londres", "Dublín", "Bruselas", "Ámsterdam", "Luxemburgo",
+      "Berna", "Viena", "Copenhague", "Oslo", "Estocolmo", "Helsinki", "Reikiavik", "Varsovia", "Praga", "Bratislava",
+      "Budapest", "Liubliana", "Zagreb", "Belgrado", "Sarajevo", "Podgorica", "Skopie", "Tirana", "Atenas", "Sofía",
+      "Bucarest", "Chisináu", "Kiev", "Minsk", "Vilna", "Riga", "Tallin", "Moscú", "Andorra la Vieja", "Mónaco",
+      "San Marino", "La Valeta", "Nicosia", "Vaduz"
+    ]
+  },
+  {
+    "id": "su-005",
+    "tema": "Países de América",
+    "tematica": "general",
+    "respuestas": [
+      "Canadá", ["Estados Unidos", "EE. UU.", "EEUU"], "México", "Guatemala", "Belice", "Honduras", "El Salvador",
+      "Nicaragua", "Costa Rica", "Panamá", "Cuba", "Jamaica", "Haití", "República Dominicana", "Bahamas", "Colombia",
+      "Venezuela", "Guyana", "Surinam", "Ecuador", "Perú", "Bolivia", "Brasil", "Paraguay", "Chile", "Argentina",
+      "Uruguay", "Trinidad y Tobago", "Barbados", "Granada", "Dominica", "Santa Lucía", "Antigua y Barbuda",
+      "San Vicente y las Granadinas", "San Cristóbal y Nieves"
+    ]
+  },
+  {
+    "id": "su-006",
+    "tema": "Comunidades y ciudades autónomas de España",
+    "tematica": "general",
+    "respuestas": [
+      "Andalucía", "Aragón", ["Asturias", "Principado de Asturias"], ["Islas Baleares", "Baleares"], "Canarias",
+      "Cantabria", "Castilla y León", "Castilla-La Mancha", "Cataluña", "Comunidad Valenciana", "Extremadura", "Galicia",
+      ["Comunidad de Madrid", "Madrid"], ["Región de Murcia", "Murcia"], "Navarra", "País Vasco", "La Rioja", "Ceuta",
+      "Melilla"
+    ]
+  },
+  {
+    "id": "su-007",
+    "tema": "Provincias de España",
+    "tematica": "general",
+    "respuestas": [
+      ["A Coruña", "La Coruña"], ["Álava", "Araba"], "Albacete", "Alicante", "Almería", "Asturias", "Ávila", "Badajoz",
+      "Barcelona", "Burgos", "Cáceres", "Cádiz", "Cantabria", "Castellón", "Ciudad Real", "Córdoba", "Cuenca",
+      ["Girona", "Gerona"], "Granada", "Guadalajara", ["Gipuzkoa", "Guipúzcoa"], "Huelva", "Huesca",
+      ["Islas Baleares", "Baleares"], "Jaén", "La Rioja", "Las Palmas", "León", ["Lleida", "Lérida"], "Lugo", "Madrid",
+      "Málaga", "Murcia", "Navarra", ["Ourense", "Orense"], "Palencia", "Pontevedra", "Salamanca",
+      "Santa Cruz de Tenerife", "Segovia", "Sevilla", "Soria", "Tarragona", "Teruel", "Toledo", "Valencia", "Valladolid",
+      ["Bizkaia", "Vizcaya"], "Zamora", "Zaragoza"
+    ]
+  },
+  {
+    "id": "su-008",
+    "tema": "Ríos de España",
+    "tematica": "general",
+    "respuestas": [
+      "Ebro", "Tajo", "Duero", "Guadiana", "Guadalquivir", "Miño", "Júcar", "Segura", "Turia", "Genil", "Jarama",
+      "Manzanares", "Pisuerga", "Esla", "Sil", "Nalón", "Bidasoa", "Llobregat", "Ter", "Segre", "Cinca", "Alberche",
+      "Tormes", "Henares", "Tiétar", "Alagón", "Guadalete", "Odiel", "Tinto", "Nervión", "Narcea", "Ulla", "Navia"
+    ]
+  },
+  {
+    "id": "su-009",
+    "tema": "Animales de la granja",
+    "tematica": "general",
+    "respuestas": [
+      "Vaca", "Toro", "Buey", "Ternero", "Cerdo", "Gallina", "Gallo", "Pollito", "Oveja", "Carnero", "Cordero", "Cabra",
+      "Caballo", "Yegua", "Burro", "Mula", "Pato", "Oca", "Pavo", "Conejo", "Codorniz", "Perro", "Gato", "Abeja"
+    ]
+  },
+  {
+    "id": "su-010",
+    "tema": "Animales de la sabana africana",
+    "tematica": "general",
+    "respuestas": [
+      "León", "Elefante", "Jirafa", "Cebra", "Hipopótamo", "Rinoceronte", "Guepardo", "Leopardo", "Hiena", "Ñu",
+      "Búfalo", "Gacela", "Impala", "Avestruz", "Suricata", "Facóquero", "Chacal", "Licaón", "Babuino", "Buitre",
+      "Cocodrilo", "Antílope", "Marabú", "Mangosta", "Serval", "Kudú"
+    ]
+  },
+  {
+    "id": "su-011",
+    "tema": "Frutas",
+    "tematica": "general",
+    "respuestas": [
+      "Manzana", "Pera", "Plátano", "Naranja", "Mandarina", "Limón", "Fresa", "Uva", "Melón", "Sandía", "Piña", "Kiwi",
+      "Mango", "Melocotón", "Albaricoque", "Ciruela", "Cereza", "Higo", "Granada", "Frambuesa", "Mora", "Arándano",
+      "Papaya", "Coco", "Aguacate", "Níspero", "Caqui", "Chirimoya", "Lima", "Pomelo", "Maracuyá", "Nectarina",
+      "Membrillo", "Guayaba", "Lichi"
+    ]
+  },
+  {
+    "id": "su-012",
+    "tema": "Verduras y hortalizas",
+    "tematica": "general",
+    "respuestas": [
+      "Lechuga", "Tomate", "Zanahoria", "Cebolla", "Ajo", "Pimiento", "Pepino", "Calabacín", "Berenjena", "Espinaca",
+      "Acelga", "Brócoli", "Coliflor", ["Repollo", "Col"], "Alcachofa", "Espárrago", "Puerro", "Apio", "Calabaza",
+      "Judía verde", "Guisante", "Haba", "Remolacha", "Rábano", "Nabo", "Patata", "Boniato", "Lombarda", "Endibia",
+      "Escarola", "Maíz", "Coles de Bruselas", "Cardo", "Borraja", "Rúcula"
+    ]
+  },
+  {
+    "id": "su-013",
+    "tema": "Colores",
+    "tematica": "general",
+    "respuestas": [
+      "Rojo", "Azul", "Verde", "Amarillo", "Naranja", ["Morado", "Púrpura"], "Rosa", "Blanco", "Negro", "Gris", "Marrón",
+      "Violeta", "Turquesa", "Celeste", "Granate", "Beis", "Lila", "Fucsia", "Dorado", "Plateado", "Magenta", "Cian",
+      "Ocre", "Añil", "Burdeos", "Salmón", "Caqui", "Crema", "Coral", "Esmeralda", "Malva", "Carmesí", "Índigo"
+    ]
+  },
+  {
+    "id": "su-014",
+    "tema": "Instrumentos musicales",
+    "tematica": "general",
+    "respuestas": [
+      "Guitarra", "Piano", "Violín", "Viola", ["Violonchelo", "Chelo"], "Contrabajo", "Arpa", "Flauta", "Clarinete",
+      "Oboe", "Fagot", "Saxofón", "Trompeta", "Trombón", "Tuba", "Trompa", "Batería", "Tambor", "Timbal", "Xilófono",
+      "Castañuelas", "Pandereta", "Acordeón", "Armónica", "Gaita", "Ukelele", "Banjo", "Mandolina", "Órgano",
+      "Triángulo", "Bandurria", "Laúd", "Maracas", "Platillos", "Sintetizador"
+    ]
+  },
+  {
+    "id": "su-015",
+    "tema": "Deportes olímpicos",
+    "tematica": "general",
+    "respuestas": [
+      "Atletismo", "Natación", "Gimnasia", "Fútbol", "Baloncesto", "Balonmano", "Voleibol", "Tenis", "Tenis de mesa",
+      "Bádminton", "Ciclismo", "Boxeo", "Judo", "Taekwondo", "Lucha", "Esgrima", "Tiro con arco", "Halterofilia", "Remo",
+      "Piragüismo", "Vela", "Hípica", "Triatlón", "Pentatlón moderno", "Waterpolo", "Golf", "Rugby", "Hockey", "Surf",
+      "Escalada", "Esquí", "Snowboard", "Patinaje", "Curling", "Biatlón"
+    ]
+  },
+  {
+    "id": "su-016",
+    "tema": "Huesos del cuerpo humano",
+    "tematica": "general",
+    "respuestas": [
+      "Fémur", "Tibia", "Peroné", "Rótula", "Húmero", "Cúbito", "Radio", "Clavícula", ["Escápula", "Omóplato"],
+      "Esternón", "Costilla", "Vértebra", "Cráneo", "Mandíbula", "Sacro", "Coxis", "Falange", "Metacarpo", "Metatarso",
+      "Calcáneo", "Astrágalo", "Hioides", "Parietal", "Frontal", "Occipital", "Temporal", "Esfenoides", "Etmoides",
+      "Estribo", "Yunque", "Martillo", "Ilion", "Isquion", "Pubis"
+    ]
+  },
+  {
+    "id": "su-017",
+    "tema": "Profesiones",
+    "tematica": "general",
+    "respuestas": [
+      "Médico", "Enfermero", "Maestro", "Profesor", "Bombero", "Policía", "Abogado", "Juez", "Arquitecto", "Ingeniero",
+      "Carpintero", "Fontanero", "Electricista", "Panadero", "Cocinero", "Camarero", "Peluquero", "Mecánico", "Piloto",
+      "Veterinario", "Dentista", "Farmacéutico", "Periodista", "Actor", "Músico", "Pintor", "Albañil", "Agricultor",
+      "Pescador", "Cartero", "Taxista", "Carnicero", "Jardinero", "Astronauta", "Científico", "Programador",
+      "Psicólogo", "Fisioterapeuta", "Bibliotecario", "Sastre", "Cerrajero", "Socorrista"
+    ]
+  },
+  {
+    "id": "su-018",
+    "tema": "Prendas de ropa y calzado",
+    "tematica": "general",
+    "respuestas": [
+      "Camisa", "Camiseta", "Pantalón", "Falda", "Vestido", "Jersey", "Chaqueta", "Abrigo", "Calcetines", "Zapatos",
+      "Zapatillas", "Botas", "Bufanda", "Guantes", "Gorro", "Sombrero", "Gorra", "Corbata", "Cinturón", "Pijama", "Bata",
+      "Chándal", "Sudadera", "Chaleco", "Blusa", "Vaqueros", "Bañador", "Bikini", "Sandalias", "Chanclas", "Leotardos",
+      "Medias", "Mallas", "Calzoncillos", "Impermeable", "Polo", "Cazadora", "Gabardina", "Anorak", "Boina"
+    ]
+  },
+  {
+    "id": "su-019",
+    "tema": "Partes del cuerpo",
+    "tematica": "general",
+    "respuestas": [
+      "Cabeza", "Cuello", "Hombro", "Brazo", "Codo", "Muñeca", "Mano", "Dedo", "Uña", "Pecho", "Espalda",
+      ["Barriga", "Tripa", "Abdomen"], "Cintura", "Cadera", "Pierna", "Rodilla", "Tobillo", "Pie", "Talón", "Ojo", "Oreja",
+      "Nariz", "Boca", "Labio", "Diente", "Lengua", "Frente", "Ceja", "Pestaña", "Mejilla", "Barbilla", "Pelo", "Ombligo",
+      "Muslo", "Pantorrilla", "Nuca"
+    ]
+  },
+  {
+    "id": "su-020",
+    "tema": "Muebles",
+    "tematica": "general",
+    "respuestas": [
+      "Mesa", "Silla", "Sofá", "Armario", "Cama", "Estantería", "Cómoda", "Mesilla", "Escritorio", "Aparador", "Butaca",
+      "Sillón", "Taburete", "Banco", "Librería", "Vitrina", "Perchero", "Zapatero", "Mecedora", "Litera", "Baúl",
+      "Tocador", "Diván", "Puf", "Cajonera"
+    ]
+  },
+  {
+    "id": "su-021",
+    "tema": "Razas de perro",
+    "tematica": "general",
+    "respuestas": [
+      "Pastor alemán", "Labrador", "Golden retriever", "Caniche", "Chihuahua", "Bulldog", "Dálmata", "Beagle", "Bóxer",
+      "Dóberman", "Rottweiler", ["Husky siberiano", "Husky"], ["Yorkshire", "Yorkshire terrier"], ["Teckel", "Perro salchicha"],
+      "Galgo", "Podenco", "Mastín", "San Bernardo", "Gran danés", "Border collie", "Carlino", "Schnauzer", "Cocker",
+      "Pomerania", "Bichón maltés", "Shih tzu", "Setter", "Chow chow", "Akita", "Samoyedo"
+    ]
+  },
+  {
+    "id": "su-022",
+    "tema": "Personajes de cuentos clásicos",
+    "tematica": "general",
+    "respuestas": [
+      "Caperucita Roja", "Blancanieves", "Cenicienta", "Pinocho", "Peter Pan", "Hansel", "Gretel", "Pulgarcito",
+      "El Gato con Botas", "Rapunzel", "La Bella Durmiente", "Ricitos de Oro", "El Patito Feo", "Aladino", "Alí Babá",
+      "Simbad", "La Sirenita", "El Soldadito de Plomo", "Garbancito", "Rumpelstiltskin", "El Flautista de Hamelín",
+      "Pulgarcita", "Wendy", "Campanilla", "El Capitán Garfio", "El Lobo Feroz", "Los Tres Cerditos", "Gepeto"
+    ]
+  },
+  {
+    "id": "su-023",
+    "tema": "Pintores españoles",
+    "tematica": "general",
+    "respuestas": [
+      "Velázquez", "Goya", "Picasso", "Dalí", "Miró", ["El Greco", "Greco"], "Murillo", "Zurbarán", "Sorolla", "Ribera",
+      "Juan Gris", ["Tàpies", "Tapies"], "Zuloaga", "Fortuny", ["Julio Romero de Torres", "Romero de Torres"], "Rusiñol", ["Ramon Casas", "Ramón Casas"], "María Blanchard",
+      "Maruja Mallo", "Antonio López", ["Miquel Barceló", "Barceló"], "Remedios Varo", ["Gutiérrez Solana", "Solana"], ["Federico de Madrazo", "Madrazo"],
+      "Sánchez Coello", ["Pedro Berruguete", "Berruguete"], "Valdés Leal"
+    ]
+  },
+  {
+    "id": "su-024",
+    "tema": "Escritores en español",
+    "tematica": "general",
+    "respuestas": [
+      ["Cervantes", "Miguel de Cervantes"], ["Lope de Vega", "Lope"], "Quevedo", "Góngora", ["Calderón de la Barca", "Calderón"], ["García Lorca", "Lorca", "Federico García Lorca"], ["Antonio Machado", "Machado"],
+      "Bécquer", ["Galdós", "Pérez Galdós", "Benito Pérez Galdós"], "Unamuno", "Clarín", ["Emilia Pardo Bazán", "Pardo Bazán"], "Rosalía de Castro", "Juan Ramón Jiménez",
+      ["Miguel Delibes", "Delibes"], ["Camilo José Cela", "Cela"], ["García Márquez", "Gabriel García Márquez", "Gabo"], ["Vargas Llosa", "Mario Vargas Llosa"], "Borges", "Cortázar", ["Neruda", "Pablo Neruda"],
+      "Gabriela Mistral", "Octavio Paz", ["Isabel Allende", "Allende"], ["Carmen Martín Gaite", "Martín Gaite"], ["Ana María Matute", "Matute"], ["Juan Rulfo", "Rulfo"],
+      ["Mario Benedetti", "Benedetti"], "Sor Juana Inés de la Cruz", ["Pérez-Reverte", "Arturo Pérez-Reverte"]
+    ]
+  },
+  {
+    "id": "su-025",
+    "tema": "Elementos químicos",
+    "tematica": "general",
+    "respuestas": [
+      "Hidrógeno", "Helio", "Litio", "Carbono", "Nitrógeno", "Oxígeno", "Flúor", "Neón", "Sodio", "Magnesio", "Aluminio",
+      "Silicio", "Fósforo", "Azufre", "Cloro", "Argón", "Potasio", "Calcio", "Hierro", "Cobre", ["Zinc", "Cinc"], "Plata",
+      "Oro", "Mercurio", "Plomo", "Estaño", "Níquel", "Cobalto", "Uranio", "Plutonio", "Platino", "Titanio", "Yodo",
+      "Bromo", "Radio", "Radón", ["Wolframio", "Tungsteno"], "Cromo", "Manganeso", "Boro", "Berilio", "Xenón", "Kriptón"
+    ]
+  },
+  {
+    "id": "su-026",
+    "tema": "Monedas del mundo",
+    "tematica": "general",
+    "respuestas": [
+      "Euro", "Dólar", "Libra", "Yen", "Yuan", "Rublo", "Rupia", "Peso", "Franco suizo", "Real", "Corona", "Esloti",
+      "Lira", "Dírham", "Won", "Rand", "Séquel", "Dinar", "Riyal", "Baht", "Lev", "Leu", "Sol", "Bolívar", "Colón",
+      "Quetzal", "Lempira", "Córdoba", "Guaraní", "Boliviano", "Florín"
+    ]
+  },
+  {
+    "id": "su-027",
+    "tema": "Cosas de la cocina",
+    "tematica": "general",
+    "respuestas": [
+      "Sartén", "Olla", "Cazo", "Cuchara", "Tenedor", "Cuchillo", "Espátula", "Batidora", "Colador", "Rallador",
+      "Tabla de cortar", "Cucharón", "Abrebotellas", "Abrelatas", "Sacacorchos", "Rodillo", "Pinzas", "Varillas",
+      "Tostadora", "Microondas", "Horno", ["Nevera", "Frigorífico"], "Lavavajillas", "Exprimidor", "Mortero", "Embudo",
+      "Tijeras", "Olla exprés", "Cafetera", "Fregadero", "Vitrocerámica", "Delantal"
+    ]
+  },
+  {
+    "id": "su-028",
+    "tema": "Juegos de mesa y de cartas tradicionales",
+    "tematica": "general",
+    "respuestas": [
+      "Ajedrez", "Damas", "Parchís", "Oca", "Dominó", "Mus", "Tute", "Brisca", "Chinchón", "Cinquillo", "Póquer", "Bingo",
+      "Mentiroso", "Solitario", "Siete y media", "Escoba", "Tres en raya", "Backgammon", "Mahjong", "Go", "Burro",
+      "Cuatro en raya", "Hundir la flota", "Canasta", "Pocha"
+    ]
+  },
+  {
+    "id": "su-029",
+    "tema": "Islas de España",
+    "tematica": "general",
+    "respuestas": [
+      "Mallorca", "Menorca", "Ibiza", "Formentera", "Cabrera", "Dragonera", "Tenerife", "Gran Canaria", "Lanzarote",
+      "Fuerteventura", "La Palma", "La Gomera", "El Hierro", "La Graciosa", "Lobos", "Alegranza", "Ons",
+      ["Cíes", "Islas Cíes"], "Arousa", "Sálvora", "Tabarca", "Columbretes", "Alborán", "Chafarinas", ["La Toja", "A Toxa"]
+    ]
+  },
+  {
+    "id": "su-030",
+    "tema": "Aves",
+    "tematica": "general",
+    "respuestas": [
+      "Águila", "Halcón", "Gorrión", "Paloma", "Cigüeña", "Golondrina", "Búho", "Lechuza", "Loro", "Flamenco", "Pingüino",
+      "Avestruz", "Pavo real", "Gaviota", "Cuervo", "Urraca", "Mirlo", "Petirrojo", "Colibrí", "Buitre", "Pelícano",
+      "Garza", "Grulla", "Tucán", "Canario", "Jilguero", "Perdiz", "Codorniz", "Abubilla", "Martín pescador", "Cisne",
+      "Pato", "Ganso", "Kiwi", "Quetzal"
+    ]
+  },
+  {
+    "id": "su-031",
+    "tema": "Animales marinos",
+    "tematica": "general",
+    "respuestas": [
+      "Ballena", "Delfín", "Tiburón", "Orca", "Pulpo", "Calamar", "Medusa", "Estrella de mar", "Caballito de mar",
+      "Cangrejo", "Langosta", "Gamba", "Foca", "Morsa", "Tortuga marina", ["Manta", "Mantarraya"], "Pez espada", "Atún",
+      "Sardina", "Merluza", "Erizo de mar", "Mejillón", "Almeja", "Ostra", "Narval", "Morena", "Pez payaso",
+      "León marino", "Sepia", "Bacalao"
+    ]
+  },
+  {
+    "id": "su-032",
+    "tema": "Dinosaurios",
+    "tematica": "general",
+    "respuestas": [
+      ["Tiranosaurio", "Tyrannosaurus", "T-rex"], "Triceratops", "Velociraptor", ["Estegosaurio", "Stegosaurus"],
+      ["Braquiosaurio", "Brachiosaurus"], "Diplodocus", ["Iguanodonte", "Iguanodon"], ["Espinosaurio", "Spinosaurus"],
+      ["Anquilosaurio", "Ankylosaurus"], "Parasaurolophus", ["Brontosaurio", "Brontosaurus"], ["Alosaurio", "Allosaurus"],
+      ["Carnotauro", "Carnotaurus"], ["Paquicefalosaurio", "Pachycephalosaurus"], ["Giganotosaurio", "Giganotosaurus"],
+      "Compsognathus", "Oviraptor", "Gallimimus", "Dilophosaurus", ["Argentinosaurio", "Argentinosaurus"],
+      ["Apatosaurio", "Apatosaurus"], "Deinonychus", ["Barionix", "Baryonyx"], "Protoceratops", "Therizinosaurus",
+      "Microraptor", ["Edmontosaurio", "Edmontosaurus"], ["Ceratosaurio", "Ceratosaurus"]
+    ]
+  },
+  {
+    "id": "su-033",
+    "tema": "Idiomas del mundo",
+    "tematica": "general",
+    "respuestas": [
+      ["Español", "Castellano"], "Inglés", "Francés", "Alemán", "Italiano", "Portugués", ["Chino", "Mandarín"], "Japonés",
+      "Árabe", "Ruso", "Hindi", "Catalán", "Gallego", ["Euskera", "Vasco"], "Griego", "Latín", "Coreano", "Turco",
+      "Polaco", ["Neerlandés", "Holandés"], "Sueco", "Noruego", "Danés", "Finlandés", "Hebreo", "Suajili", "Quechua",
+      "Guaraní", "Bengalí", "Urdu", "Persa", "Húngaro", "Rumano", "Checo", "Ucraniano"
+    ]
+  },
+  {
+    "id": "su-034",
+    "tema": "Flores",
+    "tematica": "general",
+    "respuestas": [
+      "Rosa", "Clavel", "Margarita", "Tulipán", "Girasol", "Lirio", "Orquídea", "Amapola", "Jazmín", "Violeta",
+      "Hortensia", "Geranio", "Petunia", "Dalia", "Crisantemo", "Azucena", "Lavanda", "Gardenia", "Magnolia", "Camelia",
+      "Buganvilla", "Narciso", "Gladiolo", "Begonia", "Azalea", "Pensamiento", "Lila", "Nenúfar", "Flor de Pascua"
+    ]
+  },
+  {
+    "id": "su-035",
+    "tema": "Árboles",
+    "tematica": "general",
+    "respuestas": [
+      "Pino", "Roble", "Encina", "Haya", "Olmo", "Chopo", "Álamo", "Abeto", "Castaño", "Nogal", "Olivo", "Almendro",
+      "Sauce", "Fresno", "Abedul", "Eucalipto", "Alcornoque", "Ciprés", "Cedro", "Palmera", "Plátano de sombra", "Acacia",
+      "Tilo", "Arce", "Naranjo", "Limonero", "Manzano", "Higuera", "Secuoya", "Baobab", "Magnolio"
+    ]
+  },
+  {
+    "id": "su-036",
+    "tema": "Postres y dulces españoles",
+    "tematica": "general",
+    "respuestas": [
+      "Churros", "Flan", "Natillas", "Arroz con leche", "Crema catalana", "Torrijas", "Leche frita", "Tarta de Santiago",
+      "Ensaimada", "Turrón", "Polvorones", "Mantecados", "Roscón de Reyes", "Buñuelos", "Pestiños", "Rosquillas",
+      "Magdalenas", "Sobaos", "Quesada", "Tocino de cielo", "Filloas", "Bartolillos", "Piononos", "Yemas de Santa Teresa",
+      "Carbayones", "Casadielles", "Mazapán", "Perrunillas", "Miguelitos", "Cuajada"
+    ]
+  },
+  {
+    "id": "su-037",
+    "tema": "Villancicos",
+    "tematica": "navidad",
+    "respuestas": [
+      "Los peces en el río", "Campana sobre campana", "El tamborilero", "Noche de paz", "Arre borriquito",
+      "Hacia Belén va una burra", "Ya vienen los Reyes Magos", "Riu riu chiu", "Dime niño de quién eres",
+      "Pastores venid", ["La marimorena", "Ande ande ande la marimorena"], "Los campanilleros", "Mi burrito sabanero",
+      "Fum fum fum", "Adeste fideles", ["Navidad, Navidad, dulce Navidad", "Dulce Navidad"], "Ay del chiquirritín",
+      "Blanca Navidad", "Gatatumba", "Vamos pastores vamos", "Zumba zumba", "Esta noche es Nochebuena"
+    ]
+  },
+  {
+    "id": "su-038",
+    "tema": "Figuras del belén",
+    "tematica": "navidad",
+    "respuestas": [
+      "Niño Jesús", "Virgen María", "San José", "Buey", "Mula", "Melchor", "Gaspar", "Baltasar", "Pastor", "Ángel",
+      "Estrella", "Oveja", "Lavandera", "Herrero", "Panadero", "Herodes", "Castillo de Herodes", "Pozo", "Río", "Caganer",
+      "Portal", "Molino", "Camello", "Paje", "Pescador", "Gallina", "Puente", "Leñador"
+    ]
+  },
+  {
+    "id": "su-039",
+    "tema": "Dulces de Navidad",
+    "tematica": "navidad",
+    "respuestas": [
+      "Turrón", "Polvorón", "Mantecado", "Mazapán", "Roscón de Reyes", "Peladillas", "Alfajores", "Panettone",
+      "Figuritas de mazapán", "Yemas", "Guirlache", "Barquillos", "Bombones", "Frutas escarchadas", "Pan de Cádiz",
+      "Almendras garrapiñadas", "Neulas", "Tortas de aceite", "Glorias", "Stollen", "Galletas de jengibre",
+      "Bastón de caramelo", "Tronco de Navidad", "Pestiños", "Rosquillas", "Buñuelos"
+    ]
+  },
+  {
+    "id": "su-040",
+    "tema": "Adornos de Navidad",
+    "tematica": "navidad",
+    "respuestas": [
+      "Árbol de Navidad", "Belén", "Bolas", "Espumillón", "Guirnalda", "Luces", "Estrella", "Muérdago", "Acebo",
+      "Flor de Pascua", "Corona de Adviento", "Calcetines", "Velas", "Lazos", "Campanas", "Piñas", "Ángeles",
+      "Muñeco de nieve", "Nieve artificial", "Bastones de caramelo", "Papá Noel", "Renos", "Trineo", "Centro de mesa",
+      "Corona para la puerta"
+    ]
+  },
+  {
+    "id": "su-041",
+    "tema": "Platos de las comidas de Navidad",
+    "tematica": "navidad",
+    "respuestas": [
+      "Cordero asado", "Cochinillo", "Pavo", "Langostinos", "Gambas", "Besugo", "Bacalao", "Pularda", "Capón",
+      ["Sopa de galets", "Escudella"], "Consomé", "Sopa de marisco", "Jamón", "Queso", "Centollo", "Ostras", "Cardo",
+      "Lombarda", "Pimientos rellenos", "Canelones", "Lubina", "Dorada", "Merluza", "Croquetas", "Embutidos",
+      "Salmón", "Angulas", "Percebes", "Solomillo", "Caldo"
+    ]
+  }
+]
