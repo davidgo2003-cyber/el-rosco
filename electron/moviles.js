@@ -6,7 +6,7 @@ const path = require("node:path");
 const { readFile } = require("node:fs/promises");
 const { randomBytes, randomInt } = require("node:crypto");
 
-const { MAX_JUGADORES, MAX_RESPUESTA, MIN_JUGADORES, limpiarEnvioMecha } = require("./minijuegos");
+const { MAX_JUGADORES, MAX_RESPUESTA, MIN_JUGADORES, limpiarEnvioMecha, limpiarEnvioPulsadores } = require("./minijuegos");
 
 const PUERTOS = [8765, 8766, 8767, 8768, 8769];
 /** Cuántos caben si no se cambia. */
@@ -21,6 +21,7 @@ const MAX_FALLOS = 8;
 const CASTIGO_MS = 60_000;
 /** Lo mínimo entre dos respuestas del mismo jugador. */
 const ENTRE_RESPUESTAS_MS = 300;
+const ENTRE_PULSACIONES_MS = 80;
 
 const TIPOS = {
   ".html": "text/html; charset=utf-8",
@@ -105,7 +106,7 @@ function leerCuerpo(peticion) {
  * @param alResponder recibe lo que escribe quien tiene la bomba. Se corrige en la ventana del presentador.
  * @param anfitrion solo se cambia en los tests, para no salir a la red
  */
-function crearMoviles({ raiz, avisar, alResponder = () => undefined, anfitrion = "0.0.0.0", direcciones = buscarDirecciones, ahora = Date.now }) {
+function crearMoviles({ raiz, avisar, alResponder = () => undefined, alPulsar = () => undefined, anfitrion = "0.0.0.0", direcciones = buscarDirecciones, ahora = Date.now }) {
   let sala = null;
   /** Se conserva de una sala a otra, hasta cerrar la app. */
   let plazas = PLAZAS;
@@ -140,6 +141,13 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, anfitrion =
 
   /** La definición solo sale hacia quien tiene la bomba. */
   function mandarPartida(jugador) {
+    // En Pulsadores, a ningún móvil le llega la pregunta hasta que se resuelve
+    if (sala.partida.juego === "pulsadores") {
+      const { juego, ids, ...comun } = sala.partida;
+      const yo = ids.indexOf(jugador.id);
+      if (yo >= 0) mandar(jugador, { tipo: juego, ...comun, yo });
+      return;
+    }
     const { ids, definicion, ...comun } = sala.partida;
     const yo = ids.indexOf(jugador.id);
     if (yo < 0) return;
@@ -156,7 +164,7 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, anfitrion =
       sala.partida = null;
       return difundir();
     }
-    const limpio = limpiarEnvioMecha(dato);
+    const limpio = dato?.juego === "pulsadores" ? limpiarEnvioPulsadores(dato) : limpiarEnvioMecha(dato);
     if (!limpio) return;
     sala.partida = limpio;
     for (const jugador of sala.jugadores) mandarPartida(jugador);
@@ -164,12 +172,22 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, anfitrion =
 
   function responder(jugador, { numero, texto }) {
     const { partida: envio } = sala;
-    const leToca = envio?.fase === "jugando" && envio.ids[envio.partida.turno] === jugador.id && envio.partida.numero === numero;
+    const leToca = envio && envio.juego !== "pulsadores" && envio.fase === "jugando" && envio.ids[envio.partida.turno] === jugador.id && envio.partida.numero === numero;
     if (!leToca || typeof texto !== "string" || texto.trim() === "") return 409;
     if (ahora() - jugador.respondio < ENTRE_RESPUESTAS_MS) return 429;
     jugador.respondio = ahora();
     const limpio = texto.replace(/\p{C}/gu, "").trim().slice(0, MAX_RESPUESTA);
     alResponder({ id: jugador.id, numero, texto: limpio });
+    return 200;
+  }
+
+  function pulsar(jugador, { numero }) {
+    const { partida: envio } = sala;
+    const vale = envio?.juego === "pulsadores" && envio.fase === "jugando" && envio.ids.includes(jugador.id);
+    if (!vale || envio.partida.numero !== numero) return 409;
+    if (ahora() - jugador.respondio < ENTRE_PULSACIONES_MS) return 429;
+    jugador.respondio = ahora();
+    alPulsar({ id: jugador.id, numero });
     return 200;
   }
 
@@ -309,6 +327,8 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, anfitrion =
         return contestar(200);
       case "/responder":
         return contestar(responder(jugador, dato));
+      case "/pulsar":
+        return contestar(pulsar(jugador, dato));
       case "/salir":
         contestar(200);
         return quitar(jugador.id);

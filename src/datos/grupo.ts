@@ -61,6 +61,26 @@ export const caraLibre = (grupo: Grupo): Cara => ({
   avatar: menosUsado(AVATARES, todos(grupo).map((j) => j.avatar))
 });
 
+/** La cara de cada uno. Quien no está guardado recibe un color y un avatar que no lleve nadie. */
+export function repartirCaras(grupo: Grupo, nombres: readonly string[]): Cara[] {
+  const suyas = nombres.map((nombre) => caraDe(grupo, nombre));
+  const puestas: Jugador[] = suyas.flatMap((cara) => (cara ? [{ ...cara, id: "", nombre: "" }] : []));
+  return suyas.map((cara) => {
+    if (cara) return cara;
+    const libre = caraLibre({ jugadores: puestas, equipos: [] });
+    puestas.push({ ...libre, id: "", nombre: "" });
+    return libre;
+  });
+}
+
+/** Con un clic, un nombre guardado ocupa el primer hueco. Con otro, se quita. */
+export function alternarNombre(nombres: readonly string[], nombre: string): string[] {
+  const sitio = nombres.findIndex((n) => claveDe(n) === claveDe(nombre));
+  if (sitio >= 0) return nombres.with(sitio, "");
+  const hueco = nombres.findIndex((n) => n.trim() === "");
+  return hueco < 0 ? [...nombres] : nombres.with(hueco, nombre);
+}
+
 const poner = <T extends Jugador>(lista: readonly T[], nuevo: T): T[] =>
   lista.some((j) => j.id === nuevo.id) ? lista.map((j) => (j.id === nuevo.id ? nuevo : j)) : [...lista, nuevo];
 

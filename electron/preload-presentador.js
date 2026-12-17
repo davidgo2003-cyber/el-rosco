@@ -41,6 +41,11 @@ contextBridge.exposeInMainWorld("presentador", {
     ipcRenderer.on("sala:respuesta", recibir);
     return () => ipcRenderer.off("sala:respuesta", recibir);
   },
+  alPulsarMovil: (avisar) => {
+    const recibir = (_evento, pulsacion) => avisar(pulsacion);
+    ipcRenderer.on("sala:pulsacion", recibir);
+    return () => ipcRenderer.off("sala:pulsacion", recibir);
+  },
   alAvanzarIA: (avisar) => {
     const recibir = (_evento, letras) => avisar(letras);
     ipcRenderer.on("ia:avance", recibir);

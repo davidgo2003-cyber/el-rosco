@@ -6,7 +6,7 @@ import type { Juego, Modo } from "./sesion";
 export type Nivel = "menu" | "jugar" | "modos" | "futbol" | "taller";
 export type Destino =
   | Exclude<Nivel, "menu">
-  | "campanadas" | "arbol" | "mecha" | "puntuaciones" | "preguntas" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
+  | "campanadas" | "arbol" | "mecha" | "pulsadores" | "puntuaciones" | "preguntas" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
 
 export interface Opcion {
   /** Ficha que la representa. No se puede repetir dentro del mismo nivel. */
@@ -37,7 +37,8 @@ export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
   jugar: [
     { letra: "R", nombre: "El rosco", detalle: "25 letras contra el reloj", color: "#ffc53a", va: "modos" },
     { letra: "F", nombre: "Fútbol", detalle: "Adivina un once, del portero al delantero", color: "#4fd8c0", va: "futbol" },
-    { letra: "M", nombre: "Mecha corta", detalle: "Pasa la bomba, cada uno con su móvil", color: "#ff9f5a", va: "mecha" }
+    { letra: "M", nombre: "Mecha corta", detalle: "Pasa la bomba, cada uno con su móvil", color: "#ff9f5a", va: "mecha" },
+    { letra: "P", nombre: "Pulsadores", detalle: "El más rápido contesta", color: "#62e0ff", va: "pulsadores" }
   ],
   taller: [
     { letra: "P", nombre: "Mis preguntas", detalle: "Crea, corrige y comparte", color: "#62e0ff", va: "preguntas" },

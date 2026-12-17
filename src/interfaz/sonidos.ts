@@ -16,6 +16,8 @@ export type Efecto =
   // Mecha corta
   | { tipo: "casi" }
   | { tipo: "explosion" }
+  // Pulsadores
+  | { tipo: "pulso"; jugador: number }
   // El árbol
   | { tipo: "adornos"; cuantos: number }
   | { tipo: "caida" };
@@ -103,6 +105,15 @@ function notasDe(suceso: Suceso | Efecto): Nota[] {
     case "tictac": {
       const volumen = suceso.segundos <= 3 ? 0.3 : 0.16;
       return [{ hz: suceso.segundos % 2 ? 1250 : 1650, dura: 0.045, volumen, onda: "triangle" }];
+    }
+    case "pulso": {
+      // Cada jugador tiene su nota
+      const hz = ESCALA[suceso.jugador % ESCALA.length]! / 2;
+      return [
+        { hz, dura: 0.32, volumen: 0.4, onda: "triangle" },
+        { hz: hz * 2, dura: 0.4, volumen: 0.2 },
+        { hz: [180, 60], dura: 0.1, volumen: 0.3 }
+      ];
     }
     case "casi":
       return [{ hz: [330, 247], dura: 0.14, volumen: 0.22, onda: "triangle" }];

@@ -48,6 +48,12 @@ Está en **Jugar** del 1 de diciembre al 6 de enero, o todo el año con el tema 
 - De 5 a 20 segundos por pregunta, 10 si no se cambia.
 - La pantalla del concursante enseña las uvas, el reloj y la letra, nunca la pregunta.
 
+## Pulsadores
+
+De 2 a 8 jugadores y un presentador. Cada uno entra con su móvil, como en Mecha corta, y lo usa de pulsador. También se puede jugar con el teclado, hasta 4, con las teclas 1, 4, 7 y 0.
+
+El presentador lee la pregunta y abre los pulsadores con la barra espaciadora. El primero que pulsa tiene 8 segundos para contestar en voz alta. Si falla, pierde un punto y la pregunta queda para los demás. Está en **Jugar → Pulsadores**.
+
 ## Mecha corta
 
 De 2 a 12 jugadores, cada uno con su móvil en el wifi de casa. No hay que instalar nada: se apunta con la cámara al código QR de la pantalla.
@@ -132,6 +138,7 @@ Crea en la carpeta `dist/`:
 - Modo fútbol: un once por adivinar, con tres formaciones.
 - Doce campanadas: preguntas rápidas para Nochevieja.
 - Mecha corta: el juego de la bomba, con los móviles.
+- Pulsadores: el más rápido contesta.
 - Editor de preguntas: crear, corregir, ocultar, importar y exportar, con temáticas propias.
 - Roscos y onces de fútbol creados con IA sobre la temática que elijas. Es lo único que usa internet y necesita una clave propia de la [API de Claude](https://platform.claude.com), de pago por uso; se guarda cifrada en el ordenador.
 - Seis temas visuales, que se eligen en Ajustes: Plató, Teatro, Espacio, Retro, Día y Navidad, con nieve, guirnalda y paisaje. La pantalla del concursante usa el mismo.

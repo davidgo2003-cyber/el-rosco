@@ -1,0 +1,470 @@
+/* ==========================================================
+   Pulsadores: el botón grande, los atriles y el móvil
+   ========================================================== */
+
+/* Todo escala con --p, para que en la tele se lea desde el sofá */
+.pulsadores {
+  --p: min(1rem, 1.9vh);
+  width: min(74rem, 100%);
+  display: grid;
+  gap: calc(var(--p) * 1.6);
+}
+
+.game--concursante .pulsadores {
+  --p: min(1.7vw, 2.38vh);
+  width: 100%;
+  gap: calc(var(--p) * 2);
+}
+
+.game:has(.pulsadores) {
+  gap: clamp(0.5rem, 1.8vh, 1.5rem);
+  padding-block: clamp(0.6rem, 2vh, 1.5rem);
+}
+
+.pulsadores p,
+.pulsadores h1 {
+  margin: 0;
+}
+
+.pulsadores__cabecera {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--p) * 1.2);
+  font-size: calc(var(--p) * 1.3);
+  color: var(--ink-soft);
+}
+
+.pulsadores__valor {
+  padding: 0.25em 0.9em;
+  border-radius: 999px;
+  background: var(--marcador);
+  color: var(--ink);
+}
+
+.pulsadores__centro {
+  min-height: calc(var(--p) * 18);
+  display: grid;
+  grid-template-columns: auto minmax(0, 34em);
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--p) * 3);
+  font-size: var(--p);
+}
+
+.pulsadores__texto {
+  display: grid;
+  gap: calc(var(--p) * 0.8);
+}
+
+.pulsadores__titular {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--p) * 3.2);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.pulsadores__pregunta {
+  font-size: calc(var(--p) * 1.55);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.pulsadores__respuesta {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--p) * 2.4);
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.pulsadores .pulsadores__secreto {
+  justify-self: start;
+  font-size: calc(var(--p) * 1.9);
+}
+
+/* ---------- El botón ---------- */
+
+.pulsador {
+  --luz-pulsador: var(--jugador, var(--cyan));
+  position: relative;
+  width: calc(var(--p) * 17);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.pulsador > * {
+  grid-area: 1 / 1;
+}
+
+.pulsador__aro {
+  width: 100%;
+  rotate: -90deg;
+}
+
+.pulsador__aro circle {
+  fill: none;
+  stroke-width: 5;
+}
+
+.pulsador__carril {
+  stroke: rgb(from var(--ink) r g b / 0.14);
+}
+
+.pulsador__tiempo {
+  stroke: var(--luz-pulsador);
+  stroke-linecap: butt;
+  transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+}
+
+.pulsador__tiempo[data-corre="false"] {
+  opacity: 0;
+}
+
+.pulsador[data-aviso="true"] .pulsador__tiempo {
+  stroke: var(--naranja);
+}
+
+.pulsador__boton {
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    circle at 50% 28%,
+    color-mix(in oklab, var(--luz-pulsador), white 25%),
+    var(--luz-pulsador) 45%,
+    color-mix(in oklab, var(--luz-pulsador), black 35%)
+  );
+  box-shadow:
+    inset 0 calc(var(--p) * -0.7) calc(var(--p) * 0.9) rgb(0 0 0 / 0.3),
+    0 calc(var(--p) * 0.9) 0 color-mix(in oklab, var(--luz-pulsador), black 60%);
+  transition: translate 0.15s ease, filter 0.4s ease, box-shadow 0.15s ease;
+}
+
+/* Cerrado: apagado, para que nadie crea que ya puede pulsar */
+:is([data-paso="leyendo"], [data-paso="resultado"], [data-fase="pausa"]) .pulsador:not([data-color]) .pulsador__boton {
+  filter: saturate(0.25) brightness(0.45);
+}
+
+[data-paso="abierto"][data-fase="jugando"] .pulsador__boton {
+  animation: pulsador-abierto 0.9s ease-in-out infinite alternate;
+}
+
+/* Pulsado: se hunde */
+[data-paso="responde"] .pulsador__boton {
+  translate: 0 calc(var(--p) * 0.6);
+  box-shadow:
+    inset 0 calc(var(--p) * 0.5) calc(var(--p) * 1) rgb(0 0 0 / 0.35),
+    0 calc(var(--p) * 0.3) 0 color-mix(in oklab, var(--luz-pulsador), black 60%),
+    0 0 calc(var(--p) * 4) rgb(from var(--luz-pulsador) r g b / 0.7);
+}
+
+.pulsador__segundos {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--p) * 6);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--pulsador-texto);
+}
+
+.pulsador__cara {
+  --avatar: calc(var(--p) * 9.5);
+  animation: pulsador-cara 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+.pulsador__chapa {
+  position: absolute;
+  right: 2%;
+  bottom: 2%;
+  min-width: 1.9em;
+  height: 1.9em;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--navy-950);
+  border: 0.12em solid var(--luz-pulsador);
+  color: var(--ink);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--p) * 2.1);
+  font-variant-numeric: tabular-nums;
+}
+
+.pulsador[data-aviso="true"] .pulsador__chapa {
+  border-color: var(--naranja);
+}
+
+/* ---------- Los atriles ---------- */
+
+.atriles {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: calc(var(--p) * 1.1);
+  min-height: calc(var(--p) * 14.5);
+  list-style: none;
+}
+
+[data-muchos="true"] .atriles {
+  gap: calc(var(--p) * 0.6);
+}
+
+.atril {
+  position: relative;
+  flex: 0 1 calc(var(--p) * 10);
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--p) * 0.35);
+  font-size: calc(var(--p) * 1.15);
+  text-align: center;
+  transition: opacity 0.4s ease, filter 0.4s ease;
+}
+
+.atril__cara {
+  --avatar: calc(var(--p) * 3.6);
+  transition: translate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.atril__nombre {
+  max-width: 100%;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+[data-muchos="true"] .atril__nombre {
+  font-size: 0.9em;
+}
+
+.atril__pie {
+  width: 100%;
+  height: calc(var(--p) * (5 + 2.8 * var(--alto)));
+  padding-top: calc(var(--p) * 0.4);
+  border: 3px solid transparent;
+  border-bottom: 0;
+  border-radius: calc(var(--p) * 0.8) calc(var(--p) * 0.8) 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  gap: calc(var(--p) * 0.6);
+  background: linear-gradient(rgb(from var(--jugador) r g b / 0.5), rgb(from var(--jugador) r g b / 0.08)) padding-box;
+  transition: height 0.6s cubic-bezier(0.3, 1.3, 0.5, 1), border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.atril__puntos {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: calc(var(--p) * 2.2);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  animation: puntos-cambian 0.45s ease-out;
+}
+
+.atril__tecla {
+  min-width: 1.7em;
+  padding: 0.15em 0.4em;
+  border: 1px solid rgb(from var(--ink) r g b / 0.5);
+  border-bottom-width: 3px;
+  border-radius: 0.4em;
+  background: var(--navy-950);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Borde dorado: el jugador que tiene la palabra */
+.atril[data-luz="responde"] .atril__pie {
+  border-color: var(--gold);
+}
+
+.atril:is([data-luz="responde"], [data-luz="bien"], [data-luz="gana"]) .atril__cara {
+  translate: 0 -12%;
+  scale: 1.2;
+}
+
+.atril[data-luz="bien"] .atril__pie {
+  border-color: var(--green);
+  background-color: rgb(from var(--green) r g b / 0.35);
+}
+
+.atril[data-luz="gana"] .atril__pie {
+  border-color: var(--gold);
+}
+
+.atril[data-estado="fuera"] .atril__pie {
+  border-color: rgb(from var(--red) r g b / 0.8);
+}
+
+.atril:is([data-estado="fuera"], [data-estado="ido"]) :is(.atril__cara, .atril__nombre) {
+  opacity: 0.5;
+}
+
+.atril[data-estado="ido"] .atril__pie {
+  border-color: transparent;
+  opacity: 0.4;
+}
+
+.atril__aviso {
+  position: absolute;
+  inset: auto 0.2em 0.2em;
+  padding: 0.15em 0.3em;
+  border-radius: 0.5em;
+  background: var(--navy-950);
+  color: var(--ink);
+  font-size: 0.78em;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.atril__quitar {
+  position: absolute;
+  top: 0;
+  right: 0.2rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.atril__quitar:is(:hover, :focus-visible) {
+  background: rgb(from var(--ink) r g b / 0.2);
+}
+
+/* ---------- Preparar la partida ---------- */
+
+/* Lleva una fila más que Mecha corta: se aprieta para que quepa en una ventana pequeña */
+.inicio--sala:has(> .opciones) {
+  gap: clamp(0.4rem, 1.4vh, 1.2rem);
+  padding-block: clamp(0.6rem, 2vh, 1.8rem);
+}
+
+.inicio--sala > .opciones .opcion {
+  padding-block: clamp(0.2rem, 0.9vh, 0.7rem);
+}
+
+.con-tecla {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sala__ajustes[data-cuantos="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* ---------- El móvil ---------- */
+
+.movil__puntos {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.gran-pulsador {
+  width: min(100%, 62vh);
+  margin-inline: auto;
+  aspect-ratio: 1;
+  padding: 12%;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  gap: 0.4rem;
+  background: radial-gradient(
+    circle at 50% 28%,
+    color-mix(in oklab, var(--jugador), white 25%),
+    var(--jugador) 45%,
+    color-mix(in oklab, var(--jugador), black 30%)
+  );
+  box-shadow: 0 1rem 0 color-mix(in oklab, var(--jugador), black 60%);
+  color: var(--pulsador-texto);
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1.2;
+  /* Sin zoom ni menú al dejar el dedo puesto */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gran-pulsador strong {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(1.7rem, 9vw, 2.6rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.gran-pulsador[data-situacion="abierto"] strong {
+  font-size: clamp(2.6rem, 15vw, 4.2rem);
+}
+
+.gran-pulsador:is([data-situacion="leyendo"], [data-situacion="cerrado"]) {
+  background: color-mix(in oklab, var(--jugador), var(--navy-950) 72%);
+  color: var(--ink);
+}
+
+.gran-pulsador:is([data-situacion="mio"], :active:not(:disabled)) {
+  translate: 0 0.7rem;
+  box-shadow: 0 0.3rem 0 color-mix(in oklab, var(--jugador), black 60%);
+}
+
+.gran-pulsador[data-situacion="mio"] {
+  outline: 0.5rem solid var(--gold);
+  outline-offset: 0.3rem;
+}
+
+.gran-pulsador__segundos {
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 4rem;
+  line-height: 1;
+}
+
+@keyframes pulsador-abierto {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.05;
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes pulsador-cara {
+  from {
+    scale: 0.2;
+    opacity: 0;
+  }
+}
+
+@keyframes puntos-cambian {
+  40% {
+    scale: 1.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulsadores *,
+  .gran-pulsador {
+    animation: none;
+    transition: none;
+  }
+}

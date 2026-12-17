@@ -2,6 +2,7 @@
   import { onDestroy } from "svelte";
   import type { ErrorEntrar, MensajeMovil } from "../compartido/moviles";
   import PartidaMovil from "./PartidaMovil.svelte";
+  import PulsadorMovil from "./PulsadorMovil.svelte";
 
   const SENAL_MS = 4000;
 
@@ -17,7 +18,7 @@
 
   let etapa = $state<"cargando" | "puerta" | "sala">("cargando");
   let sala = $state.raw<Extract<MensajeMovil, { tipo: "sala" }> | null>(null);
-  let partida = $state.raw<Extract<MensajeMovil, { tipo: "partida" }> | null>(null);
+  let partida = $state.raw<Extract<MensajeMovil, { tipo: "partida" | "pulsadores" }> | null>(null);
   let codigo = $state(/^#\d{4}$/.test(location.hash) ? location.hash.slice(1) : "");
   let nombre = $state("");
   let aviso = $state("");
@@ -62,7 +63,7 @@
       if (mensaje.tipo === "fuera" || mensaje.tipo === "cerrada") {
         return irALaPuerta(mensaje.tipo === "fuera" ? "Te han sacado de la sala." : "La sala se ha cerrado.");
       }
-      if (mensaje.tipo === "partida") {
+      if (mensaje.tipo === "partida" || mensaje.tipo === "pulsadores") {
         partida = mensaje;
         document.documentElement.dataset.decorado = mensaje.decorado;
       } else {
@@ -128,7 +129,7 @@
     <p class="movil__texto">Conectando…</p>
   {:else if etapa === "puerta"}
     <form class="movil__caja" autocomplete="off" onsubmit={entrar}>
-      <h1 class="movil__titulo">Mecha corta</h1>
+      <h1 class="movil__titulo movil__titulo--largo">Sabelotodo</h1>
       <div class="campo">
         <label class="campo__nombre" for="codigo">Código de la pantalla</label>
         <input
@@ -156,6 +157,8 @@
       <p class="movil__aviso" role="alert">{aviso}</p>
       <button class="btn btn--acierto" type="submit" disabled={enviando}>Entrar</button>
     </form>
+  {:else if partida?.tipo === "pulsadores"}
+    <PulsadorMovil mensaje={partida} pulsar={(numero) => void mandar("/pulsar", { numero })} />
   {:else if partida}
     <PartidaMovil
       mensaje={partida}

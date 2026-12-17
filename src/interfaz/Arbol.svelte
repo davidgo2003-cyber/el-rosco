@@ -19,7 +19,7 @@
   import type { EstadoPantalla } from "../compartido/puente";
   import type { Decorado } from "../compartido/vista";
   import { TEMATICA_GENERAL, type Nivel } from "../datos/banco";
-  import { caraDe, caraLibre, GRUPO_VACIO, guardarJugador, MAX_NOMBRE, type Cara, type Grupo } from "../datos/grupo";
+  import { alternarNombre, MAX_NOMBRE, repartirCaras, type Cara, type Grupo } from "../datos/grupo";
   import { claveDe } from "../datos/puntuaciones";
   import { arbolInicial, MAX_PISTAS, puedeIrPorLaEstrella, reducirArbol, type Reto } from "../motor/arbol";
   import { crearMotorDe } from "../motor/motor";
@@ -78,12 +78,8 @@
 
   /** Con un clic ocupa el primer hueco, o abre uno más si cabe. Con otro se quita. */
   function elegirGuardado(nombre: string) {
-    const sitio = sitioDe(nombre);
-    if (sitio >= 0) return void (elegidos.nombres[sitio] = "");
-    const hueco = elegidos.nombres.findIndex((n) => n.trim() === "");
-    if (hueco < 0) return;
-    elegidos.nombres[hueco] = nombre;
-    elegidos.cuantos = Math.max(elegidos.cuantos, hueco + 1);
+    elegidos.nombres = alternarNombre(elegidos.nombres, nombre);
+    elegidos.cuantos = Math.max(elegidos.cuantos, elegidos.nombres.indexOf(nombre) + 1);
   }
 
   const vista = $derived(crearVistaArbol($partida, equipos, tarjeta, decorado));
@@ -103,16 +99,9 @@
   });
 
   function preparar() {
-    // Quien no está guardado recibe un color y un avatar que no lleve nadie
-    let puestos: Grupo = GRUPO_VACIO;
-    const conSuCara = nombres.map((nombre) => ({ nombre, cara: caraDe(grupo, nombre) }));
-    for (const { nombre, cara } of conSuCara) if (cara) puestos = guardarJugador(puestos, { id: nombre, nombre, ...cara });
-    const todos = conSuCara.map(({ nombre, cara }) => {
-      const suya = cara ?? caraLibre(puestos);
-      if (!cara) puestos = guardarJugador(puestos, { id: nombre, nombre, ...suya });
-      return { nombre, cara: suya };
-    });
-    equipos = todos
+    const caras = repartirCaras(grupo, nombres);
+    equipos = nombres
+      .map((nombre, i) => ({ nombre, cara: caras[i]! }))
       .map((equipo) => ({ equipo, orden: Math.random() }))
       .sort((a, b) => a.orden - b.orden)
       .map(({ equipo }) => equipo);

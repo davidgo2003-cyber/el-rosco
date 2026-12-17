@@ -27,6 +27,7 @@
   import * as preferencias from "./preferencias";
   import Preguntas from "./Preguntas.svelte";
   import Quien from "./Quien.svelte";
+  import Pulsadores from "./Pulsadores.svelte";
   import Puntuaciones from "./Puntuaciones.svelte";
   import Repaso from "./Repaso.svelte";
   import Rosco from "./Rosco.svelte";
@@ -72,7 +73,7 @@
   let viendoEntrada = $state(preferencias.leerEntrada() && !movimientoReducido());
   $effect(() => preferencias.guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | Nivel | "campanadas" | "arbol" | "mecha" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes" | "jugadores";
+  type Nombre = "entrada" | Nivel | "campanadas" | "arbol" | "mecha" | "pulsadores" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes" | "jugadores";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
   let seccion = $state.raw<{ nombre: Nombre; tematica?: string; jugador?: string; desde?: Nombre }>({
@@ -109,6 +110,7 @@
     campanadas: "jugar",
     arbol: "jugar",
     mecha: "jugar",
+    pulsadores: "jugar",
     inicio: juego === "futbol" ? "futbol" : "modos",
     ajustes: "menu"
   });
@@ -283,6 +285,19 @@
         tematicas={$tematicas}
         {decorado}
         caraDe={suCara}
+        sonar={sonidos.tocar}
+        publicar={(nueva) => (minijuego = nueva)}
+        {pantalla}
+        {alternarPantalla}
+        {alternarSilencio}
+        volver={() => ir("jugar")}
+      />
+    {:else if seccion.nombre === "pulsadores"}
+      <Pulsadores
+        {sesion}
+        tematicas={$tematicas}
+        grupo={$grupo}
+        {decorado}
         sonar={sonidos.tocar}
         publicar={(nueva) => (minijuego = nueva)}
         {pantalla}

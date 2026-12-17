@@ -6,6 +6,7 @@ import type { Fase } from "../motor/tipos";
 import type { Cara } from "../datos/grupo";
 import type { VistaArbol } from "./arbol";
 import type { FaseMecha, PartidaMecha } from "./mecha";
+import type { FasePulsadores, PartidaPulsadores } from "./pulsadores";
 import type { JugadorMovil } from "./moviles";
 import type { Decorado, VistaPublica } from "./vista";
 
@@ -28,17 +29,34 @@ export interface VistaCampanadas {
   repaso: { campanada: number; respuesta: string; definicion: string }[] | null;
 }
 
+/** Cómo entrar con el móvil y quién está ya. */
+export interface VistaSala {
+  direccion: string;
+  codigo: string;
+  plazas: number;
+  jugadores: (Omit<JugadorMovil, "id"> & { cara: Cara | null })[];
+}
+
 export interface VistaMecha {
   minijuego: "mecha";
   decorado: Decorado;
   fase: FaseMecha;
-  /** Cómo entrar con el móvil y quién está ya. null durante la partida. */
-  sala: { direccion: string; codigo: string; plazas: number; jugadores: (Omit<JugadorMovil, "id"> & { cara: Cara | null })[] } | null;
+  /** null durante la partida. */
+  sala: VistaSala | null;
   partida: PartidaMecha | null;
 }
 
+export interface VistaPulsadores {
+  minijuego: "pulsadores";
+  decorado: Decorado;
+  fase: FasePulsadores;
+  /** null durante la partida. */
+  sala: VistaSala | null;
+  partida: PartidaPulsadores | null;
+}
+
 /** Para añadir un minijuego, se suma aquí su vista. */
-export type VistaMinijuego = VistaCampanadas | VistaMecha | VistaArbol;
+export type VistaMinijuego = VistaCampanadas | VistaMecha | VistaArbol | VistaPulsadores;
 
 /** Todo lo que puede llegar a la pantalla del concursante. */
 export type VistaPantalla = VistaPublica | VistaMinijuego;

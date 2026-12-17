@@ -1,5 +1,6 @@
 import type { RespuestaMovil } from "../src/compartido/mecha";
 import type { SalaMoviles } from "../src/compartido/moviles";
+import type { PulsacionMovil } from "../src/compartido/pulsadores";
 
 export interface Moviles {
   abrir(puertos?: readonly number[]): Promise<void>;
@@ -17,6 +18,7 @@ export function crearMoviles(opciones: {
   raiz: string;
   avisar: (sala: SalaMoviles) => void;
   alResponder?: (respuesta: RespuestaMovil) => void;
+  alPulsar?: (pulsacion: PulsacionMovil) => void;
   anfitrion?: string;
   direcciones?: () => string[];
   ahora?: () => number;

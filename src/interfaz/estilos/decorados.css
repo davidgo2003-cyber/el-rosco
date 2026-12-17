@@ -43,6 +43,7 @@
   --tronco: #6b4630;
   --bombilla: #ffe2a8;
   --sobre-oro: #3a2600;
+  --pulsador-texto: #06102e;
   --texto-bien: #7df0a8;
   --texto-mal: #ff9aa6;
   --texto-verde: var(--green);
@@ -278,6 +279,7 @@
   --gold: #8f4200;
   --naranja: #b03a10;
   --sobre-oro: #fff;
+  --pulsador-texto: #fff;
   --texto-bien: #0d6b34;
   --texto-mal: #b3152c;
   --texto-verde: #0d6b34;

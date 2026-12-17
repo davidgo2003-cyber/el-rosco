@@ -1,4 +1,5 @@
 import type { EnvioMecha } from "./mecha";
+import type { EnvioPulsadores } from "./pulsadores";
 
 /* Lo que se cuentan el juego y los móviles de los jugadores. El servidor está en electron/moviles.js. */
 
@@ -27,6 +28,7 @@ export type MensajeMovil =
   | { tipo: "sala"; yo: string; jugadores: Omit<JugadorMovil, "saludos">[] }
   /** `yo` es su sitio en la partida. La definición solo llega a quien tiene la bomba. */
   | ({ tipo: "partida"; yo: number } & Omit<EnvioMecha, "ids">)
+  | ({ tipo: "pulsadores"; yo: number } & Omit<EnvioPulsadores, "ids" | "juego">)
   /** Le han quitado de la sala, o se ha cerrado. */
   | { tipo: "fuera" }
   | { tipo: "cerrada" };

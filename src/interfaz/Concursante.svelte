@@ -8,6 +8,7 @@
   import FinalUvas from "./FinalUvas.svelte";
   import Quien from "./Quien.svelte";
   import MesaMecha from "./MesaMecha.svelte";
+  import MesaPulsadores from "./MesaPulsadores.svelte";
   import SalaMoviles from "./SalaMoviles.svelte";
   import Escenario from "./Escenario.svelte";
   import Repaso from "./Repaso.svelte";
@@ -32,9 +33,11 @@
     </div>
   {:else if esMinijuego(vista) && vista.minijuego === "mecha" && vista.partida}
     <MesaMecha partida={vista.partida} fase={vista.fase} />
-  {:else if esMinijuego(vista) && vista.minijuego === "mecha"}
+  {:else if esMinijuego(vista) && vista.minijuego === "pulsadores" && vista.partida}
+    <MesaPulsadores partida={vista.partida} fase={vista.fase} />
+  {:else if esMinijuego(vista) && (vista.minijuego === "mecha" || vista.minijuego === "pulsadores")}
     <div class="sala-grande">
-      <h1 class="inicio__titulo">Mecha corta</h1>
+      <h1 class="inicio__titulo">{vista.minijuego === "mecha" ? "Mecha corta" : "Pulsadores"}</h1>
       {#if vista.sala}<SalaMoviles sala={vista.sala} />{/if}
     </div>
   {:else if esMinijuego(vista) && vista.minijuego === "arbol"}

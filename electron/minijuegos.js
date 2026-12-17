@@ -119,10 +119,11 @@ function limpiarPartidaMecha(partida, fase) {
 
 const FASES_MECHA = FASES.filter((fase) => fase !== "configuracion");
 
-function limpiarMecha({ fase, sala, partida }) {
+/** Los juegos con móviles: primero se ve la sala y después la partida. */
+const limpiarConSala = (limpiarPartida) => ({ fase, sala, partida }) => {
   if (!FASES_MECHA.includes(fase)) return null;
   if (partida) {
-    const limpia = limpiarPartidaMecha(partida, fase);
+    const limpia = limpiarPartida(partida, fase);
     return limpia && { fase, sala: null, partida: limpia };
   }
   if (fase !== "listo" || !sala || !esSala(sala)) return null;
@@ -133,7 +134,7 @@ function limpiarMecha({ fase, sala, partida }) {
     saludos
   }));
   return { fase, sala: { direccion: sala.direccion, codigo: sala.codigo, plazas: sala.plazas, jugadores }, partida: null };
-}
+};
 
 /** Lo que se reparte a los móviles. La definición va aparte, porque solo es para quien tiene la bomba. */
 function limpiarEnvioMecha(dato) {
@@ -225,10 +226,90 @@ function limpiarArbol(dato) {
   };
 }
 
+const PASOS_PULSADORES = ["leyendo", "abierto", "responde", "resultado"];
+const ESTADOS_PULSADOR = ["libre", "castigado", "fuera", "ido"];
+const MAX_PULSADORES = 8;
+
+const esPulsador = (j) =>
+  j !== null &&
+  typeof j === "object" &&
+  esTexto(j.nombre, 16) &&
+  j.cara !== null &&
+  esCara(j.cara) &&
+  esEntero(j.puntos, -999, 999) &&
+  typeof j.conectado === "boolean" &&
+  ESTADOS_PULSADOR.includes(j.estado);
+
+function limpiarPartidaPulsadores(partida, fase) {
+  if (partida === null || typeof partida !== "object" || !Array.isArray(partida.jugadores)) return null;
+  const { jugadores, total, numero, valor, desempate, paso, quien, rebote, segundos, duracion, ultima, ganadores } = partida;
+  const esSitio = (sitio) => esEntero(sitio, 0, jugadores.length - 1);
+  const valida =
+    jugadores.length >= MIN_JUGADORES &&
+    jugadores.length <= MAX_PULSADORES &&
+    jugadores.every(esPulsador) &&
+    esEntero(total, 1, 99) &&
+    esEntero(numero, 0, 999) &&
+    esEntero(valor, 1, 9) &&
+    typeof desempate === "boolean" &&
+    PASOS_PULSADORES.includes(paso) &&
+    (quien === null || esSitio(quien)) &&
+    typeof rebote === "boolean" &&
+    esEntero(segundos, 0, 120) &&
+    esEntero(duracion, 1, 120) &&
+    (ultima === null ||
+      (typeof ultima === "object" &&
+        (ultima.jugador === null || esSitio(ultima.jugador)) &&
+        esEntero(ultima.puntos, 0, 9) &&
+        esTexto(ultima.respuesta, 100) &&
+        esTexto(ultima.definicion, 400))) &&
+    (ganadores === null || (Array.isArray(ganadores) && ganadores.length <= jugadores.length && ganadores.every(esSitio)));
+  if (!valida) return null;
+  return {
+    jugadores: jugadores.map(({ nombre, cara, puntos, conectado, estado }) => ({
+      nombre,
+      cara: copiarCara(cara),
+      puntos,
+      conectado,
+      estado
+    })),
+    total,
+    numero,
+    valor,
+    desempate,
+    paso,
+    quien,
+    rebote,
+    segundos,
+    duracion,
+    // Lleva la respuesta: solo pasa con la pregunta resuelta
+    ultima:
+      paso === "resultado" && ultima
+        ? { jugador: ultima.jugador, puntos: ultima.puntos, respuesta: ultima.respuesta, definicion: ultima.definicion }
+        : null,
+    ganadores: fase === "fin" && ganadores ? [...ganadores] : null
+  };
+}
+
+/** Lo que se reparte a los móviles. Todos ven lo mismo. */
+function limpiarEnvioPulsadores({ fase, ids, decorado, partida }) {
+  if (!FASES_MECHA.includes(fase)) return null;
+  const limpia = limpiarPartidaPulsadores(partida, fase);
+  const valido =
+    limpia &&
+    Array.isArray(ids) &&
+    ids.length === limpia.jugadores.length &&
+    ids.every((id) => esTexto(id, 20)) &&
+    typeof decorado === "string" &&
+    /^[a-z]{1,20}$/.test(decorado);
+  return valido ? { juego: "pulsadores", fase, ids: [...ids], decorado, partida: limpia } : null;
+}
+
 const LIMPIAR = new Map([
   ["arbol", limpiarArbol],
   ["campanadas", limpiarCampanadas],
-  ["mecha", limpiarMecha]
+  ["mecha", limpiarConSala(limpiarPartidaMecha)],
+  ["pulsadores", limpiarConSala(limpiarPartidaPulsadores)]
 ]);
 
 /** Devuelve una copia limpia, o null si no es válida. El decorado ya llega comprobado. */
@@ -237,4 +318,4 @@ function limpiarMinijuego(dato, decorado) {
   return limpia ? { minijuego: dato.minijuego, decorado, ...limpia } : null;
 }
 
-module.exports = { MAX_JUGADORES, MAX_RESPUESTA, MIN_JUGADORES, limpiarEnvioMecha, limpiarMinijuego };
+module.exports = { MAX_JUGADORES, MAX_RESPUESTA, MIN_JUGADORES, limpiarEnvioMecha, limpiarEnvioPulsadores, limpiarMinijuego };

@@ -1,11 +1,11 @@
 <script lang="ts">
   import { direccionConCodigo } from "../compartido/moviles";
-  import type { VistaMecha } from "../compartido/minijuegos";
-    import Avatar from "./Avatar.svelte";
+  import type { VistaSala } from "../compartido/minijuegos";
+  import Avatar from "./Avatar.svelte";
   import { crearQR, trazoQR } from "./qr";
 
   interface Props {
-    sala: NonNullable<VistaMecha["sala"]>;
+    sala: VistaSala;
     /** Solo en la ventana del presentador. */
     quitar?: (sitio: number) => void;
   }

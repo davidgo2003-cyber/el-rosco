@@ -39,7 +39,7 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 **En marcha: «Mecha corta», el juego de la bomba (ver su apartado). Bloques 1 (reglas), 2 (conexión de los móviles) y 3 (partida y sonidos) hechos; falta el 4: una partida con varios móviles reales, que hasta ahora solo se ha simulado. David la hará el fin de semana del 19 de diciembre de 2026.**
 
-**Camino de la V1.0: hechos los equipos y perfiles, con las transiciones entre pantallas, y el juego del árbol (ver sus apartados). También el nombre nuevo, Sabelotodo. Siguiente: «Cinco alturas» o el pulsador.**
+**Camino de la V1.0: hechos los equipos y perfiles, con las transiciones entre pantallas, y el juego del árbol (ver sus apartados). También el nombre nuevo, Sabelotodo. También Pulsadores (falta probarlo con móviles reales). Siguiente: la Noche de concurso, cuando David decida cómo puntúa cada juego.**
 
 **Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hechos: bloques 1 (suelo), 2 (decorado de Navidad), 3 (preguntas de Navidad), 4 (doce campanadas) y 5 (submenús). El repaso está hecho. Falta el instalador 0.10.0, que no se genera hasta que David lo pida. La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
@@ -70,7 +70,7 @@ Vite + TypeScript + Svelte 5, todas como `devDependencies` con versión exacta. 
 - `electron/preload-*.js`: API mínima de cada ventana (`window.presentador` y `window.concursante`).
 - `electron/protocolo.js`: sirve `compilado/` en `app://rosco/` y rechaza rutas de fuera de esa carpeta.
 - `src/compartido/`: `vista.ts` (lo que puede ver el concursante), `minijuegos.ts` (lo que puede ver en los minijuegos), `sucesos.ts` (compara dos vistas y dice qué ha pasado) y `puente.ts` (tipos de la API de los preload).
-- `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `campanadas.ts` (reglas de las doce campanadas), `mecha.ts` (reglas de «Mecha corta»), `arbol.ts` (reglas de «El árbol»), `motor.ts` (`crearMotorDe`: guarda el estado de cualquier juego y avisa a los suscriptores).
+- `src/motor/`: `tipos.ts` (estado y acciones), `partida.ts` (reglas, función pura `reducir`), `campanadas.ts` (reglas de las doce campanadas), `mecha.ts` (reglas de «Mecha corta»), `arbol.ts` (reglas de «El árbol»), `pulsadores.ts` (reglas de Pulsadores), `motor.ts` (`crearMotorDe`: guarda el estado de cualquier juego y avisa a los suscriptores).
 - `src/datos/`: `letras.ts`, `pregunta.ts` (tipo del esquema JSON), `validacion.ts` (reglas de una pregunta válida), `correccion.ts` (corrige lo que se escribe), `banco.ts` (carga y sorteo), `coleccion.ts` (preguntas propias, corregidas y ocultas; importación), `puntuaciones.ts` (récords y clasificación), `estadisticas.ts` (estadísticas de un jugador), `formaciones.ts` (puestos, formaciones y sitio en el campo; sin respuestas), `futbol.ts` (futbolistas y sorteo del once), `futbolistas.json`, `plantilla.ts` (futbolistas propios por tema), `generacion.ts` y `generacionFutbol.ts` (revisan lo que escribe la IA y repiten lo que falla) y `preguntas/*.json`.
 - `src/index.html`, `src/concursante.html` y `src/movil.html`: las tres páginas. Ni la del concursante ni la del móvil deben importar el banco ni la sesión.
 - `src/interfaz/`: componentes Svelte, `sesion.ts` (ajustes de la partida; une el motor con las preguntas), `teclado.ts` (tecla → acción), `reloj.ts` (envía el `tick` mientras se juega), `sonidos.ts` (Web Audio), `preferencias.ts` (silencio), `celebracion.ts` (cuánto confeti), `ambiente.ts` (luz), `archivo.ts` (datos guardados en un archivo: carga, cola y avisos), `marcador.ts` (apunta las partidas), `Puntuaciones.svelte`, `Estadisticas.svelte` y `MapaAciertos.svelte`, `Campo.svelte` y `perspectiva.ts` (campo de fútbol), `biblioteca.ts` (preguntas del juego más los cambios del usuario), `Preguntas.svelte` y `FormularioPregunta.svelte` (editor), `CrearConIA.svelte`, `RevisarFutbolistas.svelte`, `vestuario.ts` (futbolistas propios guardados), `menus.ts` (opciones de los menús y giro), `Menu.svelte`, `Entrada.svelte`, `Ajustes.svelte`, `estilos/` (`decorados.css` lleva todos los colores) y `fuentes/` (Fredoka para títulos y letras, Barlow para texto; licencia OFL).
@@ -230,6 +230,17 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - `SalaMoviles.svelte` (las dos ventanas), `MechaCorta.svelte` (presentador), `Movil.svelte` (móvil) y `qr.ts` (QR propio, siempre de versión 3).
 - En los tests y simulaciones, escuchar en `127.0.0.1`: en `0.0.0.0` Windows abre el aviso del cortafuegos.
 
+### Pulsadores
+
+- De 2 a 8 jugadores con presentador. Cada uno pulsa desde su móvil, o con el teclado (hasta 4: teclas 1, 4, 7 y 0). Reglas aprobadas por David.
+- **Reglas** (`motor/pulsadores.ts`): el presentador lee y abre los pulsadores; contesta el primero que pulsa, en 8 s. Si falla, pierde 1 punto (se puede quitar en los ajustes), no vuelve a pulsar esa pregunta y los demás pueden intentarlo. Quien pulsa antes de abrirse espera 2 s.
+- La pregunta vale su dificultad (1 a 3) y la última, el doble. Si en 15 s no pulsa nadie, se pierde. Son 10, 15 o 20.
+- **Desempate:** solo siguen los empatados. Ahí fallar no resta, para que decida un acierto.
+- Ctrl+Z corrige solo la última jugada y vuelve en pausa.
+- **Móviles:** la misma sala que Mecha corta. `EnvioPulsadores` lleva `juego: "pulsadores"` y va igual a todos; la pregunta y la respuesta no salen hasta que se resuelve. Se pulsa con `POST /pulsar` y cuenta el orden de llegada, así que depende de la wifi.
+- `Pulsadores.svelte` (presentador), `MesaPulsadores.svelte` (las dos ventanas), `PulsadorMovil.svelte` (móvil), `pulsos.ts` (sonidos: cada jugador tiene su nota) y `pulsadores.css`.
+- Quien no tiene perfil recibe un avatar y un color libres (`repartirCaras`, también en el árbol). No se guarda en Puntuaciones.
+
 ### Entrada y menús
 
 - `Aplicacion.svelte` guarda en `seccion` qué pantalla se ve: entrada → menú → submenús → preparar la partida (`Inicio.svelte`) o la pantalla que toque. `ANTERIOR` dice a dónde se vuelve.
@@ -369,18 +380,31 @@ Pedido por David. Cada fase se planifica por bloques y no se programa hasta que 
 
 **Orden elegido por David el 16 de diciembre de 2026, con idea de tener la V1.0 en Nochebuena.** El detalle de cada cosa está en las fases de abajo. Lo marcado con (P) es propuesta de Claude y falta que David la apruebe:
 
-1. **Nombre nuevo de la app** (hecho: Sabelotodo) y, si encaja, otra interfaz (P).
-2. **Equipos y perfiles** (hecho), con las transiciones entre pantallas como base (P: cada juego nuevo nace ya con su animación).
-3. **Juego del árbol de Navidad** (hecho).
-4. **Pulsador**, también con el móvil como pulsador, aprovechando `electron/moviles.js`.
-5. **Juegos nuevos**, por decidir cuáles. (P: Verdad o bulo, Prohibido decirlo, y Antes o después.)
-6. **Noche de concurso:** se elige qué juegos entran. Falta decidir cómo puntúa cada uno y cómo se gana.
-7. **Rosco por relevos y comodines.**
-8. **Vestuario.**
-9. **Resto de la interfaz viva:** vista de sofá, música y repetición del rosco.
-10. **Instalador de la V1.0**, cuando esté todo.
+1. **Nombre nuevo** (hecho: Sabelotodo), **equipos y perfiles** (hecho) y **juego del árbol** (hecho).
+2. **Pulsadores** (hecho).
+3. **Noche de concurso**, el gran modo de juego: se elige qué juegos entran. Falta decidir cómo puntúa cada uno y cómo se gana.
+4. **Comodines del rosco**, opcionales.
+5. **Los demás modos nuevos** (ver «Modos nuevos elegidos por David»).
+6. **Interfaz nueva:** innovadora y para toda la familia, pero siempre clara para el concursante. A David le gusta mucho la actual: solo se cambia por algo igual de fluido, original, moderno e inteligente. Antes, prototipos para comparar.
+7. **Después:** rosco por relevos, vestuario, «Cinco alturas», vista de sofá, música y repetición del rosco.
+8. **Instalador de la V1.0**, cuando esté todo.
 
-Fuera de la V1.0 porque David no los eligió: Sin palabras, Tanda de penaltis, Letra a letra y la IA en local.
+Fuera de la V1.0 porque David no los eligió: Tanda de penaltis, Letra a letra como juego propio y la IA en local.
+
+#### Modos nuevos elegidos por David
+
+Del 16 de diciembre de 2026. **Todos se juegan también por separado**, no solo dentro de la Noche de concurso. No programar ninguno hasta que apruebe sus reglas.
+
+- **Pulsadores:** hecho (ver su apartado).
+- **La Subasta:** se puja por cuántas respuestas se es capaz de dar.
+- **Desactiva la Bomba:** superar bombas con preguntas cada vez más difíciles. No es «Mecha corta», que va por turnos y vidas.
+- **Enigma:** descifrar códigos, palabras y mensajes secretos.
+- **La Intro Imposible:** reconocer canciones por un fragmento. (P: con la música que tenga el usuario en su ordenador y melodías de dominio público hechas por código. Nunca canciones con derechos dentro de la app ni del repositorio.)
+- **Mímica Contrarreloj:** representar palabras y que el equipo adivine tantas como pueda. Sustituye a «Sin palabras».
+
+#### V2.0
+
+- **Modo Tablero:** el otro gran modo de juego, aparte de la Noche de concurso. Pedido por David como gran mejora de la app. Sin diseñar.
 
 - **Fase 10 – Navidad y suelo** (prioridad: estrenarla en Nochebuena):
   1. **Suelo del escenario** (`.stage__floor`) (hecho):
@@ -397,7 +421,7 @@ Fuera de la V1.0 porque David no los eligió: Sin palabras, Tanda de penaltis, L
   - Perfiles y equipos con color y avatar.
   - Pulsadores con teclas y mandos (Gamepad API).
   - **Pulsador:** el primero que pulsa responde y el fallo rebota.
-  - **Sin palabras:** mímica, con la palabra solo en el panel del presentador.
+  - **Mímica Contrarreloj:** con la palabra solo en el panel del presentador.
   - **Tanda de penaltis:** 5 preguntas de fútbol por equipo.
   - **Letra a letra:** la respuesta se destapa poco a poco.
   - **Rosco por relevos** y comodines en el rosco.
@@ -413,7 +437,7 @@ Fuera de la V1.0 porque David no los eligió: Sin palabras, Tanda de penaltis, L
   - Si convence: proveedores en `electron/ia.js` (Claude y Local) con los mismos `ENCARGO`, esquemas y revisión, y modelo integrado con `node-llama-cpp` en un proceso aparte, descargado desde la app a `userData`.
   - Gemini gratis queda descartado por sus condiciones en Europa y con menores.
 - **Puerta de la V1.0:** tests y tipos en verde, instalador generado, y probada con dos monitores reales y en una partida en familia.
-- **Después:** fase de pulido 1.0.x y V2.0: móviles como pulsadores (no como panel del presentador, que sigue aparcado), Letra en juego, Prohibido decirlo, Verdad o bulo, Trayectoria, y Antes o después.
+- **Después:** fase de pulido 1.0.x y V2.0: modo Tablero, Letra en juego, Prohibido decirlo, Verdad o bulo, Trayectoria, y Antes o después.
 
 ### Juegos nuevos pedidos por David
 

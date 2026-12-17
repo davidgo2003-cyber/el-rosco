@@ -8,6 +8,7 @@ import type { Puntuacion } from "../datos/puntuaciones";
 import type { EnvioMecha, RespuestaMovil } from "./mecha";
 import type { VistaPantalla } from "./minijuegos";
 import type { SalaMoviles } from "./moviles";
+import type { EnvioPulsadores, PulsacionMovil } from "./pulsadores";
 
 /** Contenido de un archivo de datos del usuario. */
 export interface Lectura<T> {
@@ -57,8 +58,9 @@ export interface PuentePresentador {
   cambiarPlazas(plazas: number): void;
   alCambiarSala(avisar: (sala: SalaMoviles) => void): () => void;
   /** Lo que ven los móviles durante la partida, o null para volver a la sala. */
-  publicarPartida(envio: EnvioMecha | null): void;
+  publicarPartida(envio: EnvioMecha | EnvioPulsadores | null): void;
   alResponderMovil(avisar: (respuesta: RespuestaMovil) => void): () => void;
+  alPulsarMovil(avisar: (pulsacion: PulsacionMovil) => void): () => void;
   /** Avisa de las letras, o los puestos, que van llegando. Devuelve una función para dejar de escuchar. */
   alAvanzarIA(avisar: (letras: string[]) => void): () => void;
 }

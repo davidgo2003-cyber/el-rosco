@@ -190,7 +190,8 @@ function atenderMensajes() {
   moviles = crearMoviles({
     raiz: RAIZ,
     avisar: (sala) => presentador?.webContents.send("sala:estado", sala),
-    alResponder: (respuesta) => presentador?.webContents.send("sala:respuesta", respuesta)
+    alResponder: (respuesta) => presentador?.webContents.send("sala:respuesta", respuesta),
+    alPulsar: (pulsacion) => presentador?.webContents.send("sala:pulsacion", pulsacion)
   });
   alPresentador("sala:abrir", () => void moviles.abrir());
   alPresentador("sala:cerrar", () => moviles.cerrar());

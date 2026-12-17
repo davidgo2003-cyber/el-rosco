@@ -6,6 +6,7 @@ import "./estilos/decorados.css";
 import "./estilos/estilos.css";
 import "./estilos/movil.css";
 import "./estilos/grupo.css";
+import "./estilos/pulsadores.css";
 
 const destino = document.getElementById("app");
 if (!destino) throw new Error("Falta el elemento #app");

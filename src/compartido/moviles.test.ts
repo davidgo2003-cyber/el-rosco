@@ -9,11 +9,13 @@ import { buscarDirecciones, crearMoviles, type Moviles } from "../../electron/mo
 import { MAX_JUGADORES } from "../motor/mecha";
 import type { EnvioMecha, RespuestaMovil } from "./mecha";
 import type { SalaMoviles } from "./moviles";
+import type { EnvioPulsadores, PulsacionMovil } from "./pulsadores";
 
 let carpeta: string;
 let moviles: Moviles;
 let sala: SalaMoviles;
 let respuestas: RespuestaMovil[] = [];
+let pulsaciones: PulsacionMovil[] = [];
 let hora = 0;
 let base = "";
 
@@ -36,10 +38,12 @@ beforeEach(async () => {
 
   hora = 1_000_000;
   respuestas = [];
+  pulsaciones = [];
   moviles = crearMoviles({
     raiz: carpeta,
     avisar: (nueva) => (sala = nueva),
     alResponder: (respuesta) => respuestas.push(respuesta),
+    alPulsar: (pulsacion) => pulsaciones.push(pulsacion),
     anfitrion: "127.0.0.1",
     direcciones: () => ["127.0.0.1"],
     ahora: () => hora
@@ -217,6 +221,54 @@ describe("servidor de los móviles", () => {
     moviles.publicar(null);
     expect((await entrar("Eva")).estado).toBe(200);
     ana.cerrar();
+    luis.cerrar();
+  });
+
+  it("en Pulsadores avisa de quién pulsa, en orden, y la respuesta no sale hasta que se resuelve", async () => {
+    const galletas = [(await entrar("Ana")).Cookie, (await entrar("Luis")).Cookie] as const;
+    const luis = await escuchar(galletas[1]);
+    const ids = sala.jugadores.map((j) => j.id);
+    const cara = { color: "azul", avatar: "zorro" } as const;
+    const envio: EnvioPulsadores = {
+      juego: "pulsadores",
+      decorado: "plato",
+      fase: "jugando",
+      ids,
+      partida: {
+        jugadores: sala.jugadores.map(({ nombre }) => ({ nombre, cara, conectado: true, puntos: -1, estado: "libre" })),
+        total: 10,
+        numero: 3,
+        valor: 2,
+        desempate: false,
+        paso: "abierto",
+        quien: null,
+        rebote: false,
+        segundos: 9,
+        duracion: 15,
+        ultima: { jugador: 0, puntos: 2, respuesta: "SECRETO", definicion: "PREGUNTA" },
+        ganadores: null
+      }
+    };
+    moviles.publicar(envio);
+    expect(await luis.hasta('"tipo":"pulsadores"')).not.toMatch(/SECRETO|PREGUNTA/);
+
+    const pulsar = (Cookie: string, numero: unknown) => mandar("/pulsar", { numero }, { Cookie }).then((r) => r.status);
+    expect(await pulsar(galletas[1], 3)).toBe(200);
+    expect(await pulsar(galletas[1], 3)).toBe(429);
+    expect(await pulsar(galletas[0], 3)).toBe(200);
+    expect(await pulsar(galletas[0], 2)).toBe(409);
+    expect(pulsaciones).toEqual([
+      { id: ids[1], numero: 3 },
+      { id: ids[0], numero: 3 }
+    ]);
+    // Cada juego atiende solo lo suyo
+    expect((await mandar("/responder", { numero: 3, texto: "hola" }, { Cookie: galletas[0] })).status).toBe(409);
+
+    moviles.publicar({ ...envio, partida: { ...envio.partida, paso: "resultado" } });
+    await luis.hasta("SECRETO");
+    moviles.publicar({ ...envio, fase: "pausa" });
+    hora += 1000;
+    expect(await pulsar(galletas[0], 3)).toBe(409);
     luis.cerrar();
   });
 
