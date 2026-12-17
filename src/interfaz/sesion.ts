@@ -2,6 +2,8 @@ import { derived, get, readable, readonly, writable, type Readable } from "svelt
 import { gruposPara, listarTematicas, sortearRapidas, sortearRosco, TEMATICA_GENERAL, type Filtro } from "../datos/banco";
 import { opcionesPara, sortearReto } from "../datos/retos";
 import { sortearTema, TEMAS_SUBASTA, type TemaSubasta } from "../datos/subasta";
+import { barajarPalabras, PALABRAS_MIMICA, type PalabraMimica } from "../datos/mimica";
+import { CATEGORIAS_ALTURAS, sortearTablero, type Tablero } from "../datos/alturas";
 import { esCorrecta } from "../datos/correccion";
 import type { Casilla, Formacion } from "../datos/formaciones";
 import { sortearOnce } from "../datos/futbol";
@@ -77,6 +79,10 @@ export interface Sesion {
   apuntarVistas(ids: readonly string[]): void;
   /** Un tema de La Subasta que no sea ninguno de los usados, y lo apunta como visto. */
   sacarTema(tematica: string, usados: readonly string[]): TemaSubasta;
+  /** Las palabras de Mímica en el orden en que saldrán. No apunta ninguna como vista. */
+  barajarMimica(filtro: Filtro): PalabraMimica[];
+  /** Un tablero de Cinco alturas. Las cartas se apuntan como vistas al elegirlas. */
+  sortearAlturas(tematica: string): Tablero;
 }
 
 /** Recuerdo de las preguntas que ya han salido, aunque se cierre la app. */
@@ -152,6 +158,9 @@ export function crearSesion(
       apuntarVistas([pregunta.id]);
       return { pregunta, opciones: reto === "opciones" ? opcionesPara(pregunta, todas) : null };
     },
+
+    barajarMimica: (filtro) => barajarPalabras(PALABRAS_MIMICA, filtro, vistas),
+    sortearAlturas: (tematica) => sortearTablero(CATEGORIAS_ALTURAS, tematica, vistas),
 
     sacarTema(tematica, usados) {
       const tema = sortearTema(TEMAS_SUBASTA, tematica, usados, vistas);

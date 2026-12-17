@@ -1,0 +1,120 @@
+/* ==========================================================
+   Enigma: el mensaje cifrado, los símbolos que se saben y los
+   huecos de la solución. La mesa es la de La Subasta.
+   ========================================================== */
+
+.enigma__mensaje,
+.enigma__huecos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--p) * 0.6) calc(var(--p) * 2.4);
+}
+
+.enigma__palabra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--p) * 0.45);
+}
+
+/* Cada pieza del mensaje es una ficha, como las letras del rosco */
+.enigma__pieza {
+  min-width: calc(var(--p) * 3.3);
+  height: calc(var(--p) * 3.9);
+  padding-inline: calc(var(--p) * 0.4);
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--p) * 0.7);
+  background: linear-gradient(var(--blue-400), var(--blue-600));
+  box-shadow: inset 0 -3px 0 var(--blue-900);
+  color: var(--sobre-ficha);
+  font-family: "Fredoka", "Segoe UI", system-ui, "Segoe UI Symbol", sans-serif;
+  font-size: calc(var(--p) * 2.2);
+  font-weight: 600;
+  animation: enigma-gira 0.5s ease-out backwards;
+}
+
+.enigma__palabra:nth-child(2) .enigma__pieza {
+  animation-delay: 0.25s;
+}
+
+[data-tipo="numeros"] .enigma__pieza {
+  font-size: calc(var(--p) * 1.7);
+}
+
+.enigma__leyenda {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--p) * 0.5);
+  color: var(--ink-soft);
+}
+
+.enigma__leyenda li {
+  padding: calc(var(--p) * 0.2) calc(var(--p) * 0.7);
+  border: 1px solid rgb(from var(--ink) r g b / 0.25);
+  border-radius: 999px;
+  font-size: calc(var(--p) * 1.1);
+}
+
+.enigma__simbolo {
+  color: var(--ink);
+  font-family: "Segoe UI Symbol", system-ui, sans-serif;
+}
+
+/* Los huecos de la solución: rayas que se rellenan */
+.enigma__hueco {
+  width: calc(var(--p) * 2.4);
+  height: calc(var(--p) * 2.8);
+  display: grid;
+  place-items: end center;
+  border-bottom: 3px solid rgb(from var(--ink) r g b / 0.5);
+  color: var(--ink);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: calc(var(--p) * 1.9);
+  font-weight: 600;
+}
+
+.enigma__huecos[data-resuelto="true"] .enigma__hueco {
+  border-color: var(--green);
+  color: var(--texto-bien);
+  animation: puja-sube 0.35s ease-out backwards;
+}
+
+.enigma__huecos[data-acabado="true"][data-resuelto="false"] .enigma__hueco {
+  color: var(--ink-soft);
+}
+
+.enigma__definicion {
+  max-width: 60rem;
+  justify-self: center;
+  color: var(--ink);
+  font-size: calc(var(--p) * 1.3);
+  text-align: center;
+}
+
+.enigma__definicion span {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.enigma[data-paso="rebote"] .subasta__titular {
+  color: var(--gold);
+}
+
+@keyframes enigma-gira {
+  from {
+    rotate: y 90deg;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enigma__pieza,
+  .enigma__hueco {
+    animation: none !important;
+  }
+}

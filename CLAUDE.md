@@ -49,7 +49,7 @@ Pedido por David el 17 de diciembre de 2026: pasar toda la batería en cada camb
 
 ## Estado actual
 
-**Orden nuevo desde el 17 de diciembre de 2026 (ver «Camino de la V1.0»): primero la Etapa A (terminar los juegos y lo pendiente) y al final la Etapa B (el gran rediseño de la interfaz y la Noche de concurso).** La Subasta (ver su apartado): hecha y probada con la app (sus tests, tipos y una partida simulada con las dos pantallas). Falta que David la pruebe. Pendiente de prueba real: Mecha corta y Pulsadores con varios móviles, el segundo monitor y la IA con una clave real.
+**Orden nuevo desde el 17 de diciembre de 2026 (ver «Camino de la V1.0»): primero la Etapa A (terminar los juegos y lo pendiente) y al final la Etapa B (el gran rediseño de la interfaz y la Noche de concurso).** La Subasta (ver su apartado): hecha y probada con la app (sus tests, tipos y una partida simulada con las dos pantallas). Falta que David la pruebe. **Plan del 17 de diciembre de 2026:** Mímica Contrarreloj, Desactiva la Bomba, Enigma y Cinco alturas (hechos, solo con sus tests); después, la interfaz de la Noche de concurso (no negociable para David) y, si da tiempo, La Intro Imposible por capas (canciones de dominio público tocadas por código) y por segundos (música del usuario); cuando estén los tres, las pruebas completas y después la interfaz. La Intro Imposible, después de Nochebuena. Pendiente de prueba real: Mecha corta y Pulsadores con varios móviles, el segundo monitor y la IA con una clave real.
 
 **En marcha: «Mecha corta», el juego de la bomba (ver su apartado). Bloques 1 (reglas), 2 (conexión de los móviles) y 3 (partida y sonidos) hechos; falta el 4: una partida con varios móviles reales, que hasta ahora solo se ha simulado. David la hará el fin de semana del 19 de diciembre de 2026.**
 
@@ -269,6 +269,47 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Teclas: Intro empieza, continúa y pasa al siguiente tema; P pausa (fuera de los campos de texto); Ctrl+Z corrige.
 - No se guarda en Puntuaciones.
 
+### Mímica Contrarreloj
+
+- Etapa A. De 2 a 4 equipos con presentador. Por turnos, alguien del equipo representa sin hablar y su equipo adivina tantas palabras como pueda. Turnos de cada equipo (1 a 5) y segundos (30 a 120) ajustables.
+- **Reglas** (`motor/mimica.ts`): el reloj no corre hasta «¡Adelante!» (`arrancar`). Cada acierto vale 1; pasar no resta, pero se pierde la palabra. La que está en juego al acabarse el tiempo no cuenta ni vuelve a salir. Con empate, una vuelta más solo entre los empatados. Ctrl+Z (`corregir`) deshace el último acierto o pase y vuelve en pausa.
+- El motor solo lleva números de palabra; las palabras van en el mazo del presentador.
+- **La palabra en juego no sale nunca hacia la pantalla grande**, solo su categoría. Las acertadas se ven al momento; las pasadas y la que se quedó a medias, al acabar el turno. La revisa `electron/minijuegos.js`.
+- **Palabras** (`datos/mimica.json`, revisadas por `datos/mimica.ts`): por categoría, temática y dificultad, sin repetidas. El `id` sale de la palabra (`mi-...`), así que no cambiar las que ya existen. Temáticas General y Navidad; nivel fácil, mezclado o difícil, como el rosco. `Sesion.barajarMimica` las ordena: primero las de la temática y el nivel que no han salido. Cada palabra se apunta como vista al enseñarse.
+- `Mimica.svelte` (presentador, con la tarjeta de la palabra), `MesaMimica.svelte` (las dos ventanas; usa la placa y las palabras de La Subasta y los atriles de Pulsadores), `compartido/mimica.ts` (vista), `gestos.ts` (sonidos) y `mimica.css`.
+- Teclas: Intro empieza, arranca el turno y pasa al siguiente equipo; A o flecha derecha, acertada; Espacio o flecha izquierda, pasar; P pausa; Ctrl+Z corrige.
+- En Jugar, con la I. No se guarda en Puntuaciones.
+
+### Desactiva la Bomba
+
+- Etapa A. De 1 a 4 equipos con presentador (con uno solo, se juega a superar la marca). No es «Mecha corta».
+- **Reglas** (`motor/desactiva.ts`): cada equipo, en su turno, se enfrenta a varias bombas seguidas (2 a 5). La primera tiene 3 cables y vale 1 punto; cada una tiene un cable más y vale uno más (`cablesDe`, `valorDe`). Cada acierto corta un cable; cada fallo quita 10 s (`CASTIGO_MS`). Si se cortan todos, se suma y sale la siguiente bomba; si se acaba el tiempo, explota y el turno pasa al siguiente equipo. Turnos de cada equipo (1 a 3) y segundos por bomba (30 a 120) ajustables. Con empate ganan todos los empatados. Ctrl+Z (`corregir`) deshace la última respuesta y vuelve en pausa.
+- Las preguntas son las del banco (`Sesion.sortearRapidas`), más difíciles en cada bomba: fácil, mezclado y después difícil. Al arrancar cada bomba se cambian las que quedaban por otras de su nivel. Se apuntan como vistas al salir.
+- **La pantalla grande no recibe preguntas**: solo la bomba, sus cables y el reloj (`compartido/desactiva.ts`, revisada en `electron/minijuegos.js`). El presentador lee la definición y ve la respuesta.
+- `Desactiva.svelte` (presentador), `MesaDesactiva.svelte` (las dos ventanas), `BombaCables.svelte` (la bomba en SVG), `cables.ts` (sonidos: tictac en los últimos 10 s y explosión) y `desactiva.css`. Los cables usan colores de jugador; el siguiente que hay que cortar lleva el borde dorado.
+- Teclas: Intro empieza, arranca la bomba y pasa a la siguiente; A o flecha derecha, acierto; F o flecha izquierda, fallo; P pausa; Ctrl+Z corrige.
+- En Jugar, con la D. No se guarda en Puntuaciones.
+
+### Enigma
+
+- Etapa A. De 1 a 4 equipos con presentador. Por turnos, cada equipo descifra una palabra en clave. Enigmas por equipo (1 a 6) y segundos (30 a 120) ajustables.
+- **Reglas** (`motor/enigma.ts`): sin pistas vale 3; cada pista resta 1, hasta dos (la definición y, después, la primera y la última letra de cada palabra). Se puede decir más de una respuesta hasta que se acaba el tiempo. Si no lo sacan (tiempo o «No lo sacan»), rebota: los demás tienen 15 s para robarlo por 1 punto. Con un solo equipo no hay rebote. Con empate ganan todos los empatados. Ctrl+Z (`corregir`) deshace la última jugada y vuelve en pausa.
+- **Cifrados** (`datos/enigma.ts`, funciones puras): al revés, números (A = 1, con la Ñ en el 15), desordenada, abecedario corrido (César de 1 a 4, con la Ñ) y símbolos (se sabe la mitad de las letras). Fácil: los tres primeros; difícil: los tres últimos; mezclado: todos. La palabra sale de las respuestas del banco que se pueden cifrar (`sirveParaEnigma`: de 4 a 14 letras, una o dos palabras, solo letras).
+- **La solución no sale hacia la pantalla grande hasta que se acaba el enigma**; el mensaje, solo con el reloj en marcha. `compartido/enigma.ts` no importa el banco. Lo revisa `electron/minijuegos.js`.
+- `Enigma.svelte` (presentador, con la solución y la pista a la vista), `MesaEnigma.svelte` (las dos ventanas), `claves.ts` (sonidos) y `enigma.css`.
+- Teclas: Intro empieza, arranca y pasa al siguiente; A o flecha derecha, descifrado; I, pista; F o flecha izquierda, no lo sacan (o nadie lo roba); P pausa; Ctrl+Z corrige. En el rebote, un botón por equipo.
+- En Jugar, con la E. No se guarda en Puntuaciones.
+
+### Cinco alturas
+
+- Idea de David (antes en «Juegos nuevos pedidos»). De 1 a 4 equipos con presentador. Tablero de 5 categorías × 5 alturas: fácil 1, medio 2, difícil 3, muy difícil 4 y extremo 5 puntos. **Sin reloj de partida: cada equipo elige una carta por ronda** (las rondas se eligen, 5 por defecto, hasta que no queden cartas), para no tener que jugar las 25.
+- **Reglas** (`motor/alturas.ts`): el equipo del turno elige carta y contesta en un tiempo (10 a 60 s, 30 por defecto). Si falla o se acaba el tiempo, los demás tienen 10 s para robarla por la mitad (`valorRobo`, hacia arriba). Si nadie, se pierde. Con empate ganan todos los empatados. Ctrl+Z corrige la última jugada y vuelve en pausa. Cada carta es un número de 0 a 24: categoría × 5 + altura.
+- **Preguntas** (`datos/alturas.json`, revisadas por `datos/alturas.ts`): propias, por categoría y altura, con 3 por altura (9 categorías, una de Navidad). El `id` sale de la categoría, la altura y la respuesta: no cambiarlas. `Sesion.sortearAlturas` elige 5 categorías (primero las de la temática) y una carta por altura que no haya salido; cada carta se apunta como vista al elegirla.
+- **La pantalla grande ve el tablero y la pregunta en juego** (aquí sí: es un tablero de concurso); la respuesta, solo con la carta resuelta. `compartido/alturas.ts` recibe el tablero y no importa las preguntas. Lo revisa `electron/minijuegos.js`.
+- `Alturas.svelte` (presentador: elige la carta tocándola en el tablero y ve la respuesta), `MesaAlturas.svelte` (las dos ventanas), `escalones.ts` (sonidos) y `alturas.css`.
+- Teclas: Intro empieza y pasa al siguiente; A o flecha derecha, acierto; F o flecha izquierda, fallo (o nadie roba); P pausa; Ctrl+Z corrige.
+- En Jugar, con la L. No se guarda en Puntuaciones. Pendiente, si David lo pide: la apuesta final.
+
 ### Entrada y menús
 
 - `Aplicacion.svelte` guarda en `seccion` qué pantalla se ve: entrada → menú → submenús → preparar la partida (`Inicio.svelte`) o la pantalla que toque. `ANTERIOR` dice a dónde se vuelve.
@@ -436,10 +477,10 @@ Del 16 de diciembre de 2026. **Todos se juegan también por separado**, no solo 
 
 - **Pulsadores:** hecho (ver su apartado).
 - **La Subasta:** hecha (ver su apartado).
-- **Desactiva la Bomba:** superar bombas con preguntas cada vez más difíciles. No es «Mecha corta», que va por turnos y vidas.
-- **Enigma:** descifrar códigos, palabras y mensajes secretos.
+- **Desactiva la Bomba:** hecha (ver su apartado).
+- **Enigma:** hecho (ver su apartado).
 - **La Intro Imposible:** reconocer canciones por un fragmento. (P: con la música que tenga el usuario en su ordenador y melodías de dominio público hechas por código. Nunca canciones con derechos dentro de la app ni del repositorio.)
-- **Mímica Contrarreloj:** representar palabras y que el equipo adivine tantas como pueda. Sustituye a «Sin palabras».
+- **Mímica Contrarreloj:** hecha (ver su apartado).
 
 #### V2.0
 
@@ -484,7 +525,7 @@ No programar ninguno hasta que apruebe su plan.
 
 - **La bomba** («Mecha corta», plan aprobado y en marcha): se eligen temática, dificultad, número de jugadores, vidas de cada uno y tiempo para contestar. Se responde por turnos; quien falla o agota el tiempo pierde una vida, y gana el último que quede. **Cada jugador contesta desde su móvil.** Esto adelanta los móviles de la V2.0; el móvil como panel del presentador sigue aparcado.
 - **Juego del árbol de Navidad:** hecho (ver «El árbol»).
-- **«Cinco alturas»** (idea de David, nombre de Claude): tablero de categorías con cinco niveles de dificultad y una apuesta final. Necesita unas 150 preguntas nuevas. Falta el plan detallado.
+- **«Cinco alturas»:** hecho (ver su apartado), de momento sin la apuesta final.
 
 ### Ideas por decidir
 

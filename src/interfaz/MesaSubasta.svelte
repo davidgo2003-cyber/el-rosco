@@ -93,7 +93,7 @@
         <p class="subasta__nota">{contar(maximo, "punto")} tras {contar(vista.ronda + 1, "ronda")}.</p>
       {:else if vista.paso === "pujando"}
         <p class="subasta__nota">
-          {puja ? "¿Alguien da más?" : "¿Cuántas sois capaces de decir?"} Como mucho, {vista.maximo}.
+          {puja ? "¿Alguien da más?" : "¿Cuántas sois capaces de decir?"}
         </p>
       {:else if vista.paso === "prueba"}
         <p class="subasta__nota">Di {puja ? contar(puja.cantidad, "respuesta") : ""} en voz alta antes de que se acabe el tiempo.</p>

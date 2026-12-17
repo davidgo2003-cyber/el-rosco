@@ -29,6 +29,10 @@
   import Quien from "./Quien.svelte";
   import Pulsadores from "./Pulsadores.svelte";
   import Subasta from "./Subasta.svelte";
+  import Mimica from "./Mimica.svelte";
+  import Desactiva from "./Desactiva.svelte";
+  import Enigma from "./Enigma.svelte";
+  import Alturas from "./Alturas.svelte";
   import Puntuaciones from "./Puntuaciones.svelte";
   import Repaso from "./Repaso.svelte";
   import Rosco from "./Rosco.svelte";
@@ -74,7 +78,7 @@
   let viendoEntrada = $state(preferencias.leerEntrada() && !movimientoReducido());
   $effect(() => preferencias.guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | Nivel | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes" | "jugadores";
+  type Nombre = "entrada" | Nivel | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes" | "jugadores";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
   let seccion = $state.raw<{ nombre: Nombre; tematica?: string; jugador?: string; desde?: Nombre }>({
@@ -113,6 +117,10 @@
     mecha: "jugar",
     pulsadores: "jugar",
     subasta: "jugar",
+    mimica: "jugar",
+    desactiva: "jugar",
+    enigma: "jugar",
+    alturas: "jugar",
     inicio: juego === "futbol" ? "futbol" : "modos",
     ajustes: "menu"
   });
@@ -309,6 +317,52 @@
       />
     {:else if seccion.nombre === "subasta"}
       <Subasta
+        {sesion}
+        grupo={$grupo}
+        {decorado}
+        sonar={sonidos.tocar}
+        publicar={(nueva) => (minijuego = nueva)}
+        {pantalla}
+        {alternarPantalla}
+        {alternarSilencio}
+      />
+    {:else if seccion.nombre === "mimica"}
+      <Mimica
+        {sesion}
+        grupo={$grupo}
+        {decorado}
+        sonar={sonidos.tocar}
+        publicar={(nueva) => (minijuego = nueva)}
+        {pantalla}
+        {alternarPantalla}
+        {alternarSilencio}
+      />
+    {:else if seccion.nombre === "desactiva"}
+      <Desactiva
+        {sesion}
+        tematicas={$tematicas}
+        grupo={$grupo}
+        {decorado}
+        sonar={sonidos.tocar}
+        publicar={(nueva) => (minijuego = nueva)}
+        {pantalla}
+        {alternarPantalla}
+        {alternarSilencio}
+      />
+    {:else if seccion.nombre === "enigma"}
+      <Enigma
+        {sesion}
+        tematicas={$tematicas}
+        grupo={$grupo}
+        {decorado}
+        sonar={sonidos.tocar}
+        publicar={(nueva) => (minijuego = nueva)}
+        {pantalla}
+        {alternarPantalla}
+        {alternarSilencio}
+      />
+    {:else if seccion.nombre === "alturas"}
+      <Alturas
         {sesion}
         grupo={$grupo}
         {decorado}

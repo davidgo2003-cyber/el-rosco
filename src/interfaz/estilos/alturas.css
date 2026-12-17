@@ -1,0 +1,152 @@
+/* ==========================================================
+   Cinco alturas: el tablero de categorías y la pregunta en juego.
+   La mesa y los atriles son los de La Subasta y Pulsadores.
+   ========================================================== */
+
+.alturas__final {
+  text-align: center;
+}
+
+.alturas__tablero {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(var(--p) * 0.7);
+}
+
+.alturas__columna {
+  display: grid;
+  gap: calc(var(--p) * 0.45);
+  /* De abajo arriba: la fácil abajo y la extrema arriba */
+  grid-auto-flow: row;
+}
+
+.alturas__categoria {
+  min-height: calc(var(--p) * 3);
+  display: grid;
+  place-items: center;
+  padding: calc(var(--p) * 0.3);
+  border-radius: calc(var(--p) * 0.6);
+  background: rgb(from var(--ink) r g b / 0.12);
+  color: var(--ink);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: calc(var(--p) * 1.15);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.alturas__carta {
+  height: calc(var(--p) * 3.4);
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: calc(var(--p) * 0.6);
+  background: linear-gradient(var(--blue-400), var(--blue-600));
+  box-shadow: inset 0 -3px 0 var(--blue-900);
+  color: var(--sobre-ficha);
+  font: inherit;
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: calc(var(--p) * 1.9);
+  font-weight: 600;
+  cursor: default;
+  transition: scale 0.2s ease, opacity 0.3s ease;
+}
+
+/* Cuanto más alta, más intensa */
+.alturas__carta[data-altura="4"],
+.alturas__carta[data-altura="5"] {
+  background: linear-gradient(var(--blue-600), var(--blue-900));
+}
+
+.alturas__carta[data-altura="5"] {
+  box-shadow: inset 0 -3px 0 var(--blue-900), 0 0 calc(var(--p) * 0.5) rgb(from var(--blue-400) r g b / 0.6);
+}
+
+.alturas__carta:not(:disabled) {
+  cursor: pointer;
+}
+
+.alturas__carta:not(:disabled):is(:hover, :focus-visible) {
+  scale: 1.06;
+}
+
+.alturas__carta[data-estado="actual"] {
+  border-color: var(--oro-luz);
+  box-shadow: 0 0 calc(var(--p) * 0.8) var(--oro-luz);
+  animation: bomba-late 1.2s ease-in-out infinite;
+}
+
+.alturas__carta[data-estado="ganada"] {
+  border-color: var(--jugador);
+  background: rgb(from var(--jugador) r g b / 0.35);
+  box-shadow: none;
+}
+
+.alturas__carta[data-estado="perdida"] {
+  background: rgb(from var(--ink) r g b / 0.08);
+  box-shadow: none;
+  color: transparent;
+}
+
+.alturas__dueno {
+  width: calc(var(--p) * 2.4);
+  aspect-ratio: 1;
+}
+
+.alturas__pregunta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: calc(var(--p) * 1.4);
+  padding: calc(var(--p) * 0.9) calc(var(--p) * 1.4);
+  border-radius: calc(var(--p) * 1);
+  background: rgb(from var(--ink) r g b / 0.08);
+  animation: puja-sube 0.35s ease-out backwards;
+}
+
+.martillo.martillo--mini {
+  width: calc(var(--p) * 6);
+}
+
+.martillo--mini .martillo__cifra {
+  font-size: calc(var(--p) * 2.4);
+}
+
+.alturas__texto {
+  display: grid;
+  gap: calc(var(--p) * 0.4);
+}
+
+.alturas__etiqueta {
+  color: var(--ink-soft);
+  font-size: calc(var(--p) * 1);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.alturas__enunciado {
+  color: var(--ink);
+  font-size: calc(var(--p) * 1.7);
+  line-height: 1.25;
+}
+
+.alturas__respuesta {
+  color: var(--texto-mal);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: calc(var(--p) * 1.8);
+}
+
+.alturas__respuesta[data-bien="true"] {
+  color: var(--texto-bien);
+}
+
+.alturas__ayuda {
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alturas__carta,
+  .alturas__pregunta {
+    animation: none !important;
+    transition: none;
+  }
+}

@@ -1,0 +1,273 @@
+[
+  {
+    "categoria": "Geografía",
+    "alturas": {
+      "1": [
+        ["¿Cuál es la capital de Francia?", "París"],
+        ["¿En qué continente está Egipto?", "África"],
+        ["¿Qué mar baña la costa de Valencia?", "El Mediterráneo"]
+      ],
+      "2": [
+        ["¿Cuál es el río más largo de España?", "El Tajo"],
+        ["¿Qué país tiene forma de bota?", "Italia"],
+        ["¿Cuál es la capital de Portugal?", "Lisboa"]
+      ],
+      "3": [
+        ["¿Cuál es el pico más alto de España?", "El Teide"],
+        ["¿Cuál es la capital de Australia?", "Canberra"],
+        ["¿En qué país está la ciudad de Marrakech?", "Marruecos"]
+      ],
+      "4": [
+        ["¿Cuál es el país más pequeño del mundo?", "El Vaticano"],
+        ["¿Qué estrecho separa Europa de África?", "El estrecho de Gibraltar"],
+        ["¿Cuál es el lago más grande de África?", "El lago Victoria"]
+      ],
+      "5": [
+        ["¿Cuál es la capital de Mongolia?", "Ulán Bator"],
+        ["¿Qué país tiene más husos horarios contando sus territorios de ultramar?", "Francia"],
+        ["¿En qué país nace el río Danubio?", "Alemania"]
+      ]
+    }
+  },
+  {
+    "categoria": "Historia",
+    "alturas": {
+      "1": [
+        ["¿En qué año llegó Colón a América?", "1492"],
+        ["¿Cómo se llamaban los reyes de las pirámides de Egipto?", "Faraones"],
+        ["¿Qué pueblo construyó el Coliseo?", "Los romanos"]
+      ],
+      "2": [
+        ["¿Qué muralla se construyó en China para defenderse de los invasores del norte?", "La Gran Muralla"],
+        ["¿Qué muro cayó en 1989?", "El muro de Berlín"],
+        ["¿Quiénes eran los Reyes Católicos?", "Isabel y Fernando"]
+      ],
+      "3": [
+        ["¿En qué año llegó el ser humano a la Luna por primera vez?", "1969"],
+        ["¿Qué emperador francés fue derrotado en Waterloo?", "Napoleón"],
+        ["¿Qué civilización construyó Machu Picchu?", "Los incas"]
+      ],
+      "4": [
+        ["¿En qué año se aprobó la Constitución española actual?", "1978"],
+        ["¿Qué faraón tenía la tumba que encontró Howard Carter en 1922?", "Tutankamón"],
+        ["¿Qué ciudad italiana quedó sepultada por el Vesubio en el año 79?", "Pompeya"]
+      ],
+      "5": [
+        ["¿Qué tratado de 1494 repartió entre Castilla y Portugal las tierras por descubrir?", "El tratado de Tordesillas"],
+        ["¿En qué año cayó Constantinopla en manos de los otomanos?", "1453"],
+        ["¿Cómo se llamaba el navegante que completó la primera vuelta al mundo tras la muerte de Magallanes?", "Juan Sebastián Elcano"]
+      ]
+    }
+  },
+  {
+    "categoria": "Ciencia",
+    "alturas": {
+      "1": [
+        ["¿Qué planeta es conocido como el planeta rojo?", "Marte"],
+        ["¿Cuántas patas tiene una araña?", "Ocho"],
+        ["¿A qué temperatura hierve el agua al nivel del mar, en grados centígrados?", "100"]
+      ],
+      "2": [
+        ["¿Cuál es el planeta más grande del sistema solar?", "Júpiter"],
+        ["¿Qué gas necesitamos respirar para vivir?", "El oxígeno"],
+        ["¿Cuál es el hueso más largo del cuerpo humano?", "El fémur"]
+      ],
+      "3": [
+        ["¿Cuál es el símbolo químico del oro?", "Au"],
+        ["¿Cuántos huesos tiene el cuerpo de una persona adulta?", "206"],
+        ["¿Qué científico formuló la ley de la gravitación universal?", "Isaac Newton"]
+      ],
+      "4": [
+        ["¿Qué partícula del átomo tiene carga negativa?", "El electrón"],
+        ["¿Cuál es el metal que es líquido a temperatura ambiente?", "El mercurio"],
+        ["¿Quién descubrió la penicilina?", "Alexander Fleming"]
+      ],
+      "5": [
+        ["¿Cuál es el elemento químico más abundante del universo?", "El hidrógeno"],
+        ["¿Qué científica ganó el Premio Nobel en Física y en Química?", "Marie Curie"],
+        ["¿Cuánto tarda aproximadamente la luz del Sol en llegar a la Tierra?", "Unos 8 minutos"]
+      ]
+    }
+  },
+  {
+    "categoria": "Deportes",
+    "alturas": {
+      "1": [
+        ["¿Cuántos jugadores tiene un equipo de fútbol en el campo?", "Once"],
+        ["¿En qué deporte se usa una canasta?", "Baloncesto"],
+        ["¿Qué deporte se juega en Wimbledon?", "Tenis"]
+      ],
+      "2": [
+        ["¿Cada cuántos años se celebran los Juegos Olímpicos de verano?", "Cuatro"],
+        ["¿Cuántos anillos tiene la bandera olímpica?", "Cinco"],
+        ["¿En qué deporte se hace un home run?", "Béisbol"]
+      ],
+      "3": [
+        ["¿En qué año ganó España su primer Mundial de fútbol masculino?", "2010"],
+        ["¿Cuántos puntos vale un tiro libre en baloncesto?", "Uno"],
+        ["¿Qué distancia tiene una maratón, en kilómetros, sin decimales?", "42"]
+      ],
+      "4": [
+        ["¿En qué ciudad se celebraron los Juegos Olímpicos de 1992?", "Barcelona"],
+        ["¿Cómo se llama la vuelta ciclista más famosa de Francia?", "Tour de Francia"],
+        ["¿Cuántos jugadores tiene un equipo de voleibol en la pista?", "Seis"]
+      ],
+      "5": [
+        ["¿En qué país se celebró el primer Mundial de fútbol, en 1930?", "Uruguay"],
+        ["¿Qué deporte se practica en el Torneo de las Seis Naciones?", "Rugby"],
+        ["¿Cuántos jugadores forman un equipo de curling en el hielo?", "Cuatro"]
+      ]
+    }
+  },
+  {
+    "categoria": "Cine y series",
+    "alturas": {
+      "1": [
+        ["¿Qué animal es el protagonista de la película «Dumbo»?", "Un elefante"],
+        ["¿Cómo se llama el muñeco de madera al que le crece la nariz cuando miente?", "Pinocho"],
+        ["¿En qué película un pez payaso busca a su hijo?", "Buscando a Nemo"]
+      ],
+      "2": [
+        ["¿Cómo se llama el barco que se hunde en la película de 1997 de James Cameron?", "Titanic"],
+        ["¿Qué estatuilla dorada se entrega en Hollywood a las mejores películas?", "El Óscar"],
+        ["¿En qué película los juguetes cobran vida cuando no hay nadie, con Woody y Buzz?", "Toy Story"]
+      ],
+      "3": [
+        ["¿Quién dirigió «Parque Jurásico»?", "Steven Spielberg"],
+        ["¿Qué director español ganó el Óscar por «Todo sobre mi madre»?", "Pedro Almodóvar"],
+        ["¿En qué ciudad se celebra el festival de cine más importante de España?", "San Sebastián"]
+      ],
+      "4": [
+        ["¿Cuál fue la primera película larga de animación de Disney, de 1937?", "Blancanieves y los siete enanitos"],
+        ["¿Cómo se llaman los premios del cine español?", "Los Goya"],
+        ["¿Qué actor español protagonizó «Mar adentro»?", "Javier Bardem"]
+      ],
+      "5": [
+        ["¿Qué película ganó el primer Óscar a la mejor película, en 1929?", "Alas"],
+        ["¿Qué director dirigió «Psicosis» en 1960?", "Alfred Hitchcock"],
+        ["¿Qué película española ganó el Óscar a la mejor película de habla no inglesa en 1983, de José Luis Garci?", "Volver a empezar"]
+      ]
+    }
+  },
+  {
+    "categoria": "Música",
+    "alturas": {
+      "1": [
+        ["¿Cuántas cuerdas tiene una guitarra española?", "Seis"],
+        ["¿Qué instrumento tiene teclas blancas y negras?", "El piano"],
+        ["¿Cuántas notas musicales hay: do, re, mi…?", "Siete"]
+      ],
+      "2": [
+        ["¿Qué instrumento toca el que marca el ritmo con baquetas?", "La batería"],
+        ["¿De qué país es el flamenco?", "España"],
+        ["¿Cómo se llama el grupo de músicos que toca música clásica, con director?", "Orquesta"]
+      ],
+      "3": [
+        ["¿Qué compositor alemán siguió componiendo después de quedarse sordo?", "Beethoven"],
+        ["¿De qué ciudad eran los Beatles?", "Liverpool"],
+        ["¿Qué compositor escribió «Las cuatro estaciones»?", "Vivaldi"]
+      ],
+      "4": [
+        ["¿Qué compositor austriaco escribió «La flauta mágica»?", "Mozart"],
+        ["¿Qué compositor español escribió el «Concierto de Aranjuez»?", "Joaquín Rodrigo"],
+        ["¿Cuántas líneas tiene un pentagrama?", "Cinco"]
+      ],
+      "5": [
+        ["¿Qué compositor ruso escribió «El lago de los cisnes»?", "Chaikovski"],
+        ["¿Cómo se llama la ópera de Bizet ambientada en Sevilla?", "Carmen"],
+        ["¿Qué compositor español escribió «El amor brujo»?", "Manuel de Falla"]
+      ]
+    }
+  },
+  {
+    "categoria": "Animales",
+    "alturas": {
+      "1": [
+        ["¿Qué animal es conocido como el rey de la selva?", "El león"],
+        ["¿Qué animal da la leche que más bebemos?", "La vaca"],
+        ["¿Cómo se llama la cría del perro?", "Cachorro"]
+      ],
+      "2": [
+        ["¿Cuál es el animal terrestre más rápido?", "El guepardo"],
+        ["¿Qué animal es el más grande del planeta?", "La ballena azul"],
+        ["¿Cuántas patas tiene un insecto?", "Seis"]
+      ],
+      "3": [
+        ["¿Cómo se llama la cría del caballo?", "Potro"],
+        ["¿Qué ave no vuela y es la más grande del mundo?", "El avestruz"],
+        ["¿Cuántos corazones tiene un pulpo?", "Tres"]
+      ],
+      "4": [
+        ["¿Qué animal australiano lleva a sus crías en una bolsa y come hojas de eucalipto?", "El koala"],
+        ["¿Qué mamífero es capaz de volar?", "El murciélago"],
+        ["¿Qué reptil cambia de color y mueve cada ojo por separado?", "El camaleón"]
+      ],
+      "5": [
+        ["¿Qué mamífero pone huevos y tiene pico de pato?", "El ornitorrinco"],
+        ["¿Cómo se llama el animal que puede regenerar sus extremidades y vive en los lagos de México?", "El ajolote"],
+        ["¿Cuánto dura aproximadamente el embarazo de una elefanta, en meses?", "22"]
+      ]
+    }
+  },
+  {
+    "categoria": "Palabras",
+    "alturas": {
+      "1": [
+        ["¿Cuál es el contrario de «frío»?", "Caliente"],
+        ["¿Cuántas letras tiene el abecedario español?", "27"],
+        ["¿Qué letra va después de la N en el abecedario español?", "Ñ"]
+      ],
+      "2": [
+        ["¿Cómo se llama una palabra que significa lo mismo que otra?", "Sinónimo"],
+        ["¿Cuál es el plural de «lápiz»?", "Lápices"],
+        ["¿Cómo se llaman las palabras que se leen igual al derecho que al revés, como «oso»?", "Palíndromos"]
+      ],
+      "3": [
+        ["¿Quién escribió «Don Quijote de la Mancha»?", "Miguel de Cervantes"],
+        ["¿Cómo se llaman las palabras con el acento en la antepenúltima sílaba, como «música»?", "Esdrújulas"],
+        ["¿Qué figura literaria compara dos cosas usando «como»?", "Símil"]
+      ],
+      "4": [
+        ["¿Qué poeta escribió «Romancero gitano»?", "Federico García Lorca"],
+        ["¿Qué palabra de la lengua española lleva las cinco vocales una sola vez y es un animal?", "Murciélago"],
+        ["¿Cómo se llama la palabra que imita un sonido, como «guau» o «tictac»?", "Onomatopeya"]
+      ],
+      "5": [
+        ["¿Qué escritor colombiano escribió «Cien años de soledad»?", "Gabriel García Márquez"],
+        ["¿En qué año se fundó la Real Academia Española?", "1713"],
+        ["¿Cómo se llama una palabra formada con las letras de otra, como «amor» y «roma»?", "Anagrama"]
+      ]
+    }
+  },
+  {
+    "categoria": "Navidad",
+    "tematica": "navidad",
+    "alturas": {
+      "1": [
+        ["¿Qué fruta se come a las doce campanadas en Nochevieja?", "Las uvas"],
+        ["¿Qué día se celebra la Nochebuena?", "El 24 de diciembre"],
+        ["¿Cuántas uvas se comen en Nochevieja?", "Doce"]
+      ],
+      "2": [
+        ["¿Qué dulce de almendra y miel se toma en Navidad y puede ser duro o blando?", "El turrón"],
+        ["¿Cuántos son los Reyes Magos?", "Tres"],
+        ["¿Qué dulce en forma de corona se come el día de Reyes?", "El roscón"]
+      ],
+      "3": [
+        ["¿Cómo se llaman los tres Reyes Magos?", "Melchor, Gaspar y Baltasar"],
+        ["¿Qué se celebra el 28 de diciembre en España, con bromas?", "Los Santos Inocentes"],
+        ["¿Qué sorteo de lotería se celebra el 22 de diciembre?", "El sorteo de Navidad"]
+      ],
+      "4": [
+        ["¿Cómo se llama el premio mayor del sorteo de Navidad?", "El Gordo"],
+        ["¿Qué tres regalos llevaron los Reyes Magos al portal, según la tradición?", "Oro, incienso y mirra"],
+        ["¿Cómo se llama la misa que se celebra a medianoche en Nochebuena?", "La misa del gallo"]
+      ],
+      "5": [
+        ["¿En qué país surgió la costumbre del árbol de Navidad tal como la conocemos?", "Alemania"],
+        ["¿Qué villancico tradicional austriaco se compuso en 1818?", "Noche de paz"],
+        ["¿Desde qué edificio de Madrid se retransmiten las campanadas más famosas?", "La Real Casa de Correos"]
+      ]
+    }
+  }
+]

@@ -6,7 +6,7 @@ import type { Juego, Modo } from "./sesion";
 export type Nivel = "menu" | "jugar" | "modos" | "futbol" | "taller";
 export type Destino =
   | Exclude<Nivel, "menu">
-  | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "puntuaciones" | "preguntas" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
+  | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "puntuaciones" | "preguntas" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
 
 export interface Opcion {
   /** Ficha que la representa. No se puede repetir dentro del mismo nivel. */
@@ -39,7 +39,11 @@ export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
     { letra: "F", nombre: "Fútbol", detalle: "Adivina un once, del portero al delantero", color: "#4fd8c0", va: "futbol" },
     { letra: "M", nombre: "Mecha corta", detalle: "Pasa la bomba, cada uno con su móvil", color: "#ff9f5a", va: "mecha" },
     { letra: "P", nombre: "Pulsadores", detalle: "El más rápido contesta", color: "#62e0ff", va: "pulsadores" },
-    { letra: "S", nombre: "La Subasta", detalle: "Puja cuántas sabes decir… y dilas", color: "#7be495", va: "subasta" }
+    { letra: "S", nombre: "La Subasta", detalle: "Puja cuántas sabes decir… y dilas", color: "#7be495", va: "subasta" },
+    { letra: "I", nombre: "Mímica Contrarreloj", detalle: "Represéntalo sin hablar antes de que se acabe el tiempo", color: "#ff7eb6", va: "mimica" },
+    { letra: "D", nombre: "Desactiva la Bomba", detalle: "Corta los cables acertando antes de que explote", color: "#c58bff", va: "desactiva" },
+    { letra: "E", nombre: "Enigma", detalle: "Descifra el mensaje secreto antes que nadie", color: "#62e0ff", va: "enigma" },
+    { letra: "L", nombre: "Cinco alturas", detalle: "Elige categoría y altura: cuanto más alto, más vale", color: "#ffc53a", va: "alturas" }
   ],
   taller: [
     { letra: "P", nombre: "Mis preguntas", detalle: "Crea, corrige y comparte", color: "#62e0ff", va: "preguntas" },

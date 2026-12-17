@@ -60,6 +60,30 @@ De 2 a 4 jugadores o equipos y un presentador. Sale un tema, por ejemplo «pelí
 
 El presentador ve la lista de respuestas válidas: puede escribir lo que dicen o tocarlo en la lista, y dar por buena una que no esté. Las rondas (de 3 a 15) y el tiempo (de 20 a 120 segundos) se eligen antes de empezar. Hay 41 temas, 5 de ellos de Navidad. Está en **Jugar → La Subasta**.
 
+## Mímica Contrarreloj
+
+De 2 a 4 equipos y un presentador. En cada turno, alguien del equipo mira la palabra en el panel del presentador y la representa sin hablar; su equipo tiene que adivinar todas las que pueda antes de que se acabe el tiempo. Cada acierto es un punto, y pasar no resta. La pantalla grande enseña solo la categoría, el reloj y las palabras acertadas.
+
+Antes de empezar se eligen las palabras (General o Navidad), el nivel, los turnos de cada equipo (de 1 a 5) y el tiempo de cada turno (de 30 a 120 segundos). Hay unas 200 palabras. Está en **Jugar → Mímica Contrarreloj**.
+
+## Desactiva la Bomba
+
+De 1 a 4 equipos y un presentador. En su turno, cada equipo tiene delante una bomba con cables y una cuenta atrás. El presentador lee preguntas: cada acierto corta un cable y cada fallo quita 10 segundos. Si cortan todos, la bomba queda desactivada, suman sus puntos y llega otra, con un cable más y preguntas más difíciles. Si se acaba el tiempo, explota y le toca al siguiente equipo.
+
+Se eligen la temática, las bombas por turno (de 2 a 5), los turnos de cada equipo y el tiempo de cada bomba. Está en **Jugar → Desactiva la Bomba**.
+
+## Enigma
+
+De 1 a 4 equipos y un presentador. En su turno, cada equipo ve en la pantalla grande una palabra en clave: al revés, con números, desordenada, con el abecedario corrido o con símbolos. Sin pistas vale 3 puntos; cada pista (la definición, y después la primera y la última letra) resta uno. Si no lo sacan a tiempo, los demás pueden robarlo por un punto.
+
+Se eligen la temática, el nivel, los enigmas de cada equipo y el tiempo. Está en **Jugar → Enigma**.
+
+## Cinco alturas
+
+De 1 a 4 equipos y un presentador. Un tablero de 5 categorías con 5 alturas cada una: fácil vale 1 punto y extremo, 5. Por turnos, cada equipo elige una carta y contesta antes de que se acabe su tiempo. Si falla, los demás pueden robarla por la mitad. Cada equipo juega las cartas que se elijan al empezar, así que no hace falta acabar el tablero.
+
+Hay 9 categorías, una de ellas de Navidad, y cada partida sortea 5. Está en **Jugar → Cinco alturas**.
+
 ## Mecha corta
 
 De 2 a 12 jugadores, cada uno con su móvil en el wifi de casa. No hay que instalar nada: se apunta con la cámara al código QR de la pantalla.

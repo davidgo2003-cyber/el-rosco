@@ -1,0 +1,259 @@
+/* ==========================================================
+   Desactiva la Bomba: la caja con su reloj y los cables.
+   La mesa es la de La Subasta y la tarjeta del presentador,
+   la de Mímica.
+   ========================================================== */
+
+.desactiva__centro {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: calc(var(--p) * 2);
+}
+
+.desactiva__titular[data-paso="desactivada"] {
+  color: var(--texto-bien);
+}
+
+.desactiva__titular[data-paso="explotada"] {
+  color: var(--texto-mal);
+  animation: bomba-tiembla 0.5s ease-out;
+}
+
+.desactiva .subasta__nota[data-ultima="fallo"] {
+  color: var(--texto-mal);
+}
+
+.desactiva__ganador {
+  width: calc(var(--p) * 13);
+  aspect-ratio: 1;
+}
+
+/* Las bombas del turno: las desactivadas en verde, la que explotó en rojo y la actual con borde dorado */
+.desactiva__bombas {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: calc(var(--p) * 0.5);
+  margin-top: calc(var(--p) * 0.8) !important;
+}
+
+.desactiva__bombas li {
+  width: calc(var(--p) * 2.4);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgb(from var(--ink) r g b / 0.3);
+  border-radius: 50%;
+  background: var(--bomba);
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.desactiva__bombas [data-estado="bien"] {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--sobre-ficha);
+}
+
+.desactiva__bombas [data-estado="mal"] {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--sobre-ficha);
+}
+
+.desactiva__bombas [data-estado="actual"] {
+  border-color: var(--oro-luz);
+  box-shadow: 0 0 calc(var(--p) * 0.6) var(--oro-luz);
+  color: var(--ink);
+}
+
+/* ---- La bomba ---- */
+.bomba-cables {
+  position: relative;
+  width: calc(var(--p) * 24);
+}
+
+.bomba-cables__dibujo {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.bomba-cables__caja {
+  fill: var(--bomba);
+  stroke: var(--bomba-borde);
+  stroke-width: 4;
+}
+
+.bomba-cables__pantalla {
+  fill: rgb(0 0 0 / 0.55);
+  stroke: var(--bomba-borde);
+  stroke-width: 2;
+}
+
+.bomba-cables__reloj {
+  fill: var(--bomba-luz);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: 50px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-alarma="true"] .bomba-cables__reloj {
+  fill: var(--texto-mal);
+  animation: bomba-late 1s ease-in-out infinite;
+}
+
+[data-paso="desactivada"] .bomba-cables__reloj {
+  fill: var(--texto-bien);
+}
+
+.bomba-cables__piloto {
+  fill: var(--bomba-borde);
+}
+
+[data-paso="desactivando"] .bomba-cables__piloto {
+  fill: var(--bomba-caliente);
+  animation: bomba-parpadea 1s steps(2, jump-none) infinite;
+}
+
+[data-alarma="true"] .bomba-cables__piloto {
+  animation-duration: 0.4s;
+}
+
+.bomba-cables__tornillo {
+  fill: var(--bomba-borde);
+}
+
+.bomba-cables__borne {
+  fill: var(--bomba);
+  stroke: var(--bomba-borde);
+  stroke-width: 3;
+}
+
+.bomba-cables__cable path {
+  fill: none;
+  stroke: var(--jugador);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.bomba-cables__cable[data-cortado="true"] path {
+  opacity: 0.4;
+}
+
+/* El siguiente cable que hay que cortar: con el borde dorado de la letra en juego */
+.bomba-cables__cable[data-siguiente="true"] path {
+  filter: drop-shadow(0 0 4px var(--oro-luz)) drop-shadow(0 0 2px var(--oro-luz));
+  animation: bomba-late 1.2s ease-in-out infinite;
+}
+
+.bomba-cables__chispa {
+  fill: var(--bomba-luz);
+  animation: bomba-chispa 0.45s ease-out forwards;
+}
+
+.bomba-cables__dibujo[data-ultima="fallo"] {
+  animation: bomba-tiembla 0.45s ease-out;
+}
+
+.bomba-cables__dibujo[data-ultima="explota"] {
+  animation: bomba-revienta 0.7s ease-out forwards;
+}
+
+[data-paso="desactivada"] .bomba-cables__caja {
+  stroke: var(--green);
+}
+
+.bomba-cables__boom {
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--bomba-luz) 0%, var(--naranja) 35%, rgb(from var(--alarma) r g b / 0.6) 60%, transparent 72%);
+  pointer-events: none;
+  animation: bomba-boom 0.9s ease-out forwards;
+}
+
+@keyframes bomba-late {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes bomba-parpadea {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes bomba-chispa {
+  from {
+    scale: 0.2;
+    opacity: 1;
+  }
+  to {
+    scale: 1.6;
+    opacity: 0;
+  }
+}
+
+@keyframes bomba-tiembla {
+  20%,
+  60% {
+    translate: -6px 0;
+  }
+  40%,
+  80% {
+    translate: 6px 0;
+  }
+}
+
+@keyframes bomba-revienta {
+  30% {
+    scale: 1.12;
+  }
+  to {
+    scale: 0.96;
+    opacity: 0.45;
+    filter: grayscale(1);
+  }
+}
+
+@keyframes bomba-boom {
+  from {
+    scale: 0.2;
+    opacity: 1;
+  }
+  to {
+    scale: 1.3;
+    opacity: 0;
+  }
+}
+
+/* ---- Tarjeta del presentador ---- */
+.tarjeta-bomba__definicion {
+  margin: 0;
+  max-width: 52rem;
+  color: var(--ink);
+  font-size: clamp(1.1rem, 2.8vh, 1.5rem);
+  line-height: 1.3;
+  animation: palabra-entra 0.3s ease-out backwards;
+}
+
+.tarjeta-bomba__respuesta {
+  color: var(--gold);
+  font-family: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(1.3rem, 3.4vh, 1.9rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bomba-cables *,
+  .bomba-cables__dibujo,
+  .bomba-cables__boom,
+  .desactiva__titular,
+  .tarjeta-bomba__definicion {
+    animation: none !important;
+  }
+}

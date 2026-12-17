@@ -9,6 +9,10 @@ import "./estilos/campanadas.css";
 import "./estilos/mecha.css";
 import "./estilos/pulsadores.css";
 import "./estilos/subasta.css";
+import "./estilos/mimica.css";
+import "./estilos/desactiva.css";
+import "./estilos/enigma.css";
+import "./estilos/alturas.css";
 import "./estilos/grupo.css";
 import "./estilos/arbol.css";
 

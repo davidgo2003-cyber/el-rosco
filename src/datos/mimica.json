@@ -1,0 +1,92 @@
+[
+  {
+    "categoria": "Animales",
+    "tematica": "general",
+    "palabras": {
+      "1": ["Perro", "Gato", "Elefante", "Mono", "Pájaro", "Pez", "Serpiente", "Conejo", "Vaca", "Gallina", "Caballo", "Rana"],
+      "2": ["Canguro", "Pingüino", "Jirafa", "Cangrejo", "Pulpo", "Murciélago", "Cocodrilo", "Mariposa", "Gorila", "Tortuga"],
+      "3": ["Camaleón", "Flamenco", "Pavo real", "Avestruz", "Erizo", "Caracol", "Medusa", "Oso perezoso"]
+    }
+  },
+  {
+    "categoria": "Oficios",
+    "tematica": "general",
+    "palabras": {
+      "1": ["Médico", "Bombero", "Cocinero", "Peluquero", "Pintor", "Profesor", "Policía", "Futbolista"],
+      "2": ["Fontanero", "Fotógrafo", "Carpintero", "Jardinero", "Dentista", "Camarero", "Piloto", "Astronauta", "Mago"],
+      "3": ["Director de orquesta", "Socorrista", "Domador de leones", "Mimo", "Escultor", "Malabarista", "Detective"]
+    }
+  },
+  {
+    "categoria": "Acciones",
+    "tematica": "general",
+    "palabras": {
+      "1": ["Dormir", "Comer", "Nadar", "Bailar", "Llorar", "Reír", "Correr", "Saltar", "Cantar", "Leer"],
+      "2": ["Cepillarse los dientes", "Pescar", "Planchar", "Barrer", "Hacer la maleta", "Atarse los zapatos", "Esquiar", "Remar", "Silbar"],
+      "3": ["Hacer una tortilla", "Montar una tienda de campaña", "Hinchar un globo", "Tender la ropa", "Ordeñar una vaca", "Enhebrar una aguja", "Hacer surf"]
+    }
+  },
+  {
+    "categoria": "Deportes",
+    "tematica": "general",
+    "palabras": {
+      "1": ["Fútbol", "Baloncesto", "Tenis", "Boxeo", "Ciclismo", "Natación"],
+      "2": ["Golf", "Karate", "Bolos", "Patinaje", "Escalada", "Voleibol", "Ping-pong", "Tiro con arco"],
+      "3": ["Esgrima", "Halterofilia", "Salto de pértiga", "Waterpolo", "Curling", "Lanzamiento de peso"]
+    }
+  },
+  {
+    "categoria": "Objetos",
+    "tematica": "general",
+    "palabras": {
+      "1": ["Teléfono", "Paraguas", "Gafas", "Guitarra", "Tijeras", "Cámara de fotos", "Escoba", "Reloj"],
+      "2": ["Secador de pelo", "Martillo", "Sacacorchos", "Linterna", "Prismáticos", "Batidora", "Aspiradora", "Mando a distancia"],
+      "3": ["Brújula", "Paracaídas", "Telescopio", "Grapadora", "Abanico", "Despertador", "Catapulta"]
+    }
+  },
+  {
+    "categoria": "Lugares",
+    "tematica": "general",
+    "palabras": {
+      "1": ["Playa", "Piscina", "Colegio", "Hospital", "Cine", "Parque"],
+      "2": ["Aeropuerto", "Supermercado", "Gimnasio", "Biblioteca", "Circo", "Zoo", "Peluquería"],
+      "3": ["Discoteca", "Museo", "Faro", "Feria", "Estación de tren", "Castillo", "Desierto"]
+    }
+  },
+  {
+    "categoria": "Comida",
+    "tematica": "general",
+    "palabras": {
+      "1": ["Helado", "Plátano", "Pizza", "Espaguetis", "Sopa", "Palomitas"],
+      "2": ["Paella", "Churros con chocolate", "Huevo frito", "Sandía", "Limón", "Chicle", "Hamburguesa"],
+      "3": ["Gazpacho", "Ostras", "Algodón de azúcar", "Fondue", "Croquetas", "Uvas"]
+    }
+  },
+  {
+    "categoria": "Situaciones",
+    "tematica": "general",
+    "palabras": {
+      "1": ["Tener frío", "Tener miedo", "Estar cansado", "Tener hambre"],
+      "2": ["Perder el autobús", "Pisar un chicle", "Quemarse con la sopa", "Tener hipo", "Ver una araña", "Ir en ascensor lleno"],
+      "3": ["Buscar las llaves", "Quedarse sin batería", "Cortarse la luz", "Despertarse tarde", "Entrar en una casa encantada", "Ganar la lotería"]
+    }
+  },
+  {
+    "categoria": "Navidad",
+    "tematica": "navidad",
+    "palabras": {
+      "1": ["Árbol de Navidad", "Regalo", "Muñeco de nieve", "Reno", "Campana", "Estrella", "Turrón", "Bola de nieve"],
+      "2": ["Envolver un regalo", "Decorar el árbol", "Cantar villancicos", "Comer las uvas", "Trineo", "Pandereta", "Belén", "Patinar sobre hielo"],
+      "3": ["Cabalgata", "Zambomba", "Roscón", "Brindar", "Polvorón", "Calcetín de Navidad", "Chimenea", "Guirnalda", "Abrir los regalos"]
+    }
+  },
+  {
+    "categoria": "Invierno",
+    "tematica": "navidad",
+    "palabras": {
+      "1": ["Bufanda", "Guantes", "Nieve", "Gorro"],
+      "2": ["Hacer un ángel de nieve", "Tiritar", "Chocolate caliente", "Estufa", "Hacer un iglú"],
+      "3": ["Ventisca", "Pelea de bolas de nieve", "Raquetas de nieve", "Hielo en la carretera", "Estalactita"]
+    }
+  }
+]
