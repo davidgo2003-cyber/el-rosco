@@ -29,17 +29,29 @@ Hoy es un juego familiar; debe crecer hasta ser un juego grande, con muchas opci
 
 ## Forma de trabajar
 
-1. Implementar.
-2. Probar con `npm start`.
-3. Enseñar el resultado.
-4. Hacer commit solo cuando David lo confirme.
-5. Preguntar antes de cada push.
+1. Proponer el plan por bloques y esperar la aprobación de David.
+2. Implementar.
+3. Probar solo lo nuevo o lo modificado (ver «Pruebas»).
+4. Enseñar el resultado.
+5. Hacer commit solo cuando David lo confirme.
+6. Preguntar antes de cada push.
+
+### Pruebas
+
+Pedido por David el 17 de diciembre de 2026: pasar toda la batería en cada cambio hacía lento el proceso.
+
+- **Mientras se desarrolla un bloque:** solo los tests de lo nuevo o lo modificado, con `npx vitest run <archivos>` (o `-t "<nombre>"`). Cada cosa nueva lleva sus propios tests.
+- **No ejecutar `npm test` completo ni `npm run tipos` en cada bloque.**
+- **Puntos de control:** al cerrar una parte grande (un juego nuevo terminado, una fase o antes de un instalador) se prueba todo: `npm test`, `npm run tipos`, `npm start` y una revisión manual con David. Lo que falle ahí se arregla antes de seguir.
+- Avisar a David al llegar a un punto de control, para que decida si se hace en ese momento.
 
 ## Estado actual
 
+**Orden nuevo desde el 17 de diciembre de 2026 (ver «Camino de la V1.0»): primero la Etapa A (terminar los juegos y lo pendiente) y al final la Etapa B (el gran rediseño de la interfaz y la Noche de concurso).** Pendiente de prueba real: Mecha corta y Pulsadores con varios móviles, el segundo monitor y la IA con una clave real.
+
 **En marcha: «Mecha corta», el juego de la bomba (ver su apartado). Bloques 1 (reglas), 2 (conexión de los móviles) y 3 (partida y sonidos) hechos; falta el 4: una partida con varios móviles reales, que hasta ahora solo se ha simulado. David la hará el fin de semana del 19 de diciembre de 2026.**
 
-**Camino de la V1.0: hechos los equipos y perfiles, con las transiciones entre pantallas, y el juego del árbol (ver sus apartados). También el nombre nuevo, Sabelotodo. También Pulsadores (falta probarlo con móviles reales). Siguiente: la Noche de concurso, cuando David decida cómo puntúa cada juego.**
+**Camino de la V1.0: hechos los equipos y perfiles, con las transiciones entre pantallas, y el juego del árbol (ver sus apartados). También el nombre nuevo, Sabelotodo. También Pulsadores (falta probarlo con móviles reales). La Noche de concurso pasa a la Etapa B, al final.**
 
 **Camino de la V1.0 (Fases 10 a 14). Siguiente: Fase 10, Navidad y suelo, que David quiere estrenar en Nochebuena de 2026. Plan aprobado, en cinco bloques.** Hechos: bloques 1 (suelo), 2 (decorado de Navidad), 3 (preguntas de Navidad), 4 (doce campanadas) y 5 (submenús). El repaso está hecho. Falta el instalador 0.10.0, que no se genera hasta que David lo pida. La Fase 9 está terminada: estadísticas, fútbol con IA y temas visuales. Versión publicada: 0.9.0. La Fase 8 (modo fútbol) está terminada: familiar, individual y 1 contra 1. De la IA falta confirmar con una clave real la calidad de las preguntas, el tiempo y el coste: hasta ahora solo consta la prueba con un servidor simulado. Hay sonidos, animaciones y confeti. Hay pantalla del concursante sin preguntas y modo individual. La detección y la pantalla completa en un segundo monitor real están sin probar: solo se han simulado.
 
@@ -49,9 +61,11 @@ Niveles: fácil (dificultad 1), mezclado (todas) y difícil (2 y 3). Los tests e
 
 ### Comandos
 
+- `npm ci`: instala las dependencias exactas (la primera vez o tras cambiar `package-lock.json`).
 - `npm start`: compila y abre la app.
-- `npm test`: tests del motor, las preguntas y la lógica de la interfaz (Vitest).
-- `npm run tipos`: comprobación de tipos (svelte-check).
+- `npx vitest run <ruta>` o `npx vitest run -t "<nombre>"`: tests de lo que se ha tocado (uso normal).
+- `npm test`: todos los tests (Vitest). Solo en los puntos de control.
+- `npm run tipos`: comprobación de tipos (svelte-check). Solo en los puntos de control.
 - `npm run dist`: genera el instalador NSIS y la versión portable para Windows en `dist/`. Puede tardar más de 10 minutos.
 
 ### Herramientas
@@ -378,16 +392,27 @@ Para que solo el presentador vea las preguntas hay dos vías: una segunda pantal
 
 Pedido por David. Cada fase se planifica por bloques y no se programa hasta que apruebe el plan.
 
-**Orden elegido por David el 16 de diciembre de 2026, con idea de tener la V1.0 en Nochebuena.** El detalle de cada cosa está en las fases de abajo. Lo marcado con (P) es propuesta de Claude y falta que David la apruebe:
+**Orden decidido por David el 17 de diciembre de 2026: el gran rediseño de la interfaz y la Noche de concurso se dejan para el final.** Sustituye al del 16 de diciembre. Ya hechos: nombre nuevo (Sabelotodo), equipos y perfiles, el árbol y Pulsadores. El detalle de cada cosa está en las fases de abajo. Lo marcado con (P) es propuesta de Claude y falta que David la apruebe.
 
-1. **Nombre nuevo** (hecho: Sabelotodo), **equipos y perfiles** (hecho) y **juego del árbol** (hecho).
-2. **Pulsadores** (hecho).
-3. **Noche de concurso**, el gran modo de juego: se elige qué juegos entran. Falta decidir cómo puntúa cada uno y cómo se gana.
-4. **Comodines del rosco**, opcionales.
-5. **Los demás modos nuevos** (ver «Modos nuevos elegidos por David»).
-6. **Interfaz nueva:** innovadora y para toda la familia, pero siempre clara para el concursante. A David le gusta mucho la actual: solo se cambia por algo igual de fluido, original, moderno e inteligente. Antes, prototipos para comparar.
-7. **Después:** rosco por relevos, vestuario, «Cinco alturas», vista de sofá, música y repetición del rosco.
-8. **Instalador de la V1.0**, cuando esté todo.
+#### Etapa A: completar los juegos y lo pendiente
+
+1. **Cerrar lo abierto:** arreglar lo que salga de la prueba con móviles reales de Mecha corta y Pulsadores.
+2. **Modos nuevos elegidos por David** (ver su apartado): La Subasta, Desactiva la Bomba, Enigma, La Intro Imposible y Mímica Contrarreloj.
+3. **Comodines del rosco**, opcionales.
+4. **Después:** rosco por relevos, Vestuario (editor de futbolistas), «Cinco alturas», música ambiente por código y repetición del rosco.
+
+#### Etapa B: el gran rediseño (al final de la V1.0)
+
+La mejora más grande del proyecto. **Antes de programar, prototipos para comparar y aprobación de David.** El concepto del escenario actual le gusta, pero debe mejorar mucho. Los prototipos que ya hay están en `prototipos/`.
+
+- **Interfaz general:** una pantalla principal de verdad, más potente que el menú actual, con animación de inicio nueva. **Cada juego con su pantalla propia** y animación de entrada; no se juega desde el menú. Decorados elegibles como ahora. **El modo Navidad tiene que seguir**, con el aviso de temporada que propone activarlo y deja elegir. La nueva interfaz llega a las tres pantallas: presentador, salón y móviles (adaptando el estilo de móvil actual).
+- **Noche de concurso con formato de programa en directo**, no minijuegos uno detrás de otro: elección y presentación de equipos o participantes, marcador siempre visible con animaciones fluidas, recuento tras cada ronda, animaciones de ganadores y eliminados, y transiciones animadas entre pruebas. Falta decidir cómo puntúa cada juego y cómo se gana.
+- **Mini mundo:** un pequeño mundo visual, familiar y divertido donde viven los juegos y se juega la Noche de concurso. **Debe servir de base para el modo Tablero (V2.0)**, así que se diseña para que el tablero pueda vivir dentro. Respeta los decorados, incluido el de Navidad.
+- Todo el diseño es propio: sin personajes, logotipos, músicas ni formatos reconocibles de programas reales.
+
+#### Después de la Etapa B
+
+Instalador de la V1.0, fase de pulido 1.0.x y V2.0 (modo Tablero, entre otros).
 
 Fuera de la V1.0 porque David no los eligió: Tanda de penaltis, Letra a letra como juego propio y la IA en local.
 
