@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo B: el plató</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+/* Un plató en 3D: las letras están de pie sobre una plataforma que gira, y la cámara sigue al ratón. */
+:root { --size: min(86vw, 70vh); --u: min(1vh, 1.15vw); }
+.sala { position: absolute; inset: 0; perspective: calc(var(--u) * 120); perspective-origin: 50% 32%; overflow: hidden;
+  background: linear-gradient(#02061c, color-mix(in srgb, var(--color) 22%, #07175a) 52%, #040d38 53%, #02061c); }
+.mundo { position: absolute; left: 50%; top: 57%; transform-style: preserve-3d;
+  transform: translateZ(calc(var(--u) * -22)) rotateX(calc(-9deg - var(--my) * 5deg)) rotateY(calc(var(--mx) * 11deg)); transition: transform 1.1s cubic-bezier(0.6, 0, 0.3, 1); }
+[data-estado="dentro"] .mundo { transform: translateY(calc(var(--u) * -26)) translateZ(calc(var(--u) * 52)); }
+.suelo { position: absolute; width: calc(var(--u) * 112); height: calc(var(--u) * 112); left: calc(var(--u) * -56); top: calc(var(--u) * -56); border-radius: 50%;
+  transform: translateY(calc(var(--u) * 11)) rotateX(90deg) rotateZ(calc(var(--pista) * -1));
+  background: radial-gradient(circle, color-mix(in srgb, var(--color) 55%, #0b2a8c), #0a2070 45%, #061350 70%);
+  border: calc(var(--u) * 0.6) solid color-mix(in srgb, var(--color) 80%, white); box-shadow: 0 0 calc(var(--u) * 12) var(--color); }
+.suelo::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: repeating-conic-gradient(rgb(255 255 255 / 0.16) 0 1deg, transparent 1deg 14.4deg); mask-image: radial-gradient(circle, transparent 56%, #000 57%); }
+@property --pista { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+.mundo { --pista: 0deg; }
+.giratorio { position: absolute; transform-style: preserve-3d; transition: --pista 1s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.suelo { transition: --pista 1s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.ficha { --g: calc(var(--b) + var(--pista)); position: absolute; width: calc(var(--u) * 21); height: calc(var(--u) * 21); left: calc(var(--u) * -10.5); top: calc(var(--u) * -10.5);
+  padding: 0; border: 0; background: none; transform: rotateY(var(--g)) translateZ(calc(var(--u) * 43)) rotateY(calc(var(--g) * -1)); }
+.ficha__disco { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; border: calc(var(--u) * 1) solid white;
+  background: radial-gradient(circle at 35% 28%, #fff, var(--suyo) 45%, color-mix(in srgb, var(--suyo) 55%, #000)); color: var(--navy);
+  font: 700 calc(var(--u) * 12) / 1 "Fredoka", sans-serif; filter: brightness(calc(0.62 + 0.38 * cos(var(--g)))); transition: box-shadow 0.6s; }
+.ficha[data-actual] .ficha__disco { box-shadow: 0 0 calc(var(--u) * 9) var(--suyo); }
+.ficha__reflejo { position: absolute; inset: 0; top: 100%; border-radius: 50%; background: radial-gradient(circle at 50% 10%, var(--suyo), transparent 65%); opacity: 0.35; filter: blur(calc(var(--u) * 1)); }
+.ficha:hover .ficha__disco { border-color: #62e0ff; }
+.ficha:focus-visible { outline: none; }
+.ficha:focus-visible .ficha__disco { outline: calc(var(--u) * 0.6) solid #62e0ff; outline-offset: calc(var(--u) * 0.6); }
+/* Focos */
+.foco { position: absolute; top: -12vh; left: 50%; width: 30vw; height: 96vh; transform-origin: 50% 0; clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%);
+  background: linear-gradient(color-mix(in srgb, var(--color) 75%, white), transparent 88%); opacity: 0.2; mix-blend-mode: screen; pointer-events: none; }
+.foco { translate: calc(-50% + var(--x)) 0; rotate: calc(var(--inc) + var(--mx) * 4deg); }
+/* Público: luces desenfocadas en dos capas que se mueven a distinta velocidad */
+.publico { position: absolute; inset: -4% -4% 46%; translate: calc(var(--mx) * var(--v)) 0; opacity: 0.55;
+  background: radial-gradient(circle, var(--color) 0 3px, transparent 6px) 0 0 / 74px 46px, radial-gradient(circle, #62e0ff 0 2px, transparent 5px) 31px 19px / 93px 58px; mask-image: linear-gradient(transparent 35%, #000 85%); filter: blur(2px); }
+.cartel { position: absolute; left: 0; right: 0; top: 11vh; text-align: center; transition: opacity 0.4s, translate 0.6s; text-shadow: 0 4px 30px #02061c; pointer-events: none; }
+.cartel__nombre { font: 700 calc(var(--u) * 11) / 1 "Fredoka", sans-serif; color: var(--color); }
+.cartel__texto { margin-top: 0.5em; font-size: max(1.05rem, calc(var(--u) * 2.6)); }
+[data-estado="dentro"] .cartel { opacity: 0; translate: 0 -8vh; }
+.rosco { transition: --giro 0s, scale 0.9s 0.35s cubic-bezier(0.2, 1.2, 0.4, 1), opacity 0.5s 0.45s, visibility 0s 0.35s; }
+[data-estado="menu"] .rosco { scale: 0.25; opacity: 0; visibility: hidden; transition-delay: 0s; transition-duration: 0s, 0.5s, 0.3s, 0.3s; }
+.sala { transition: filter 0.8s 0.2s; }
+[data-estado="dentro"] .sala { filter: blur(14px) brightness(0.55); }
+</style>
+</head>
+<body>
+<div class="sala">
+  <div class="publico" style="--v: -14px"></div><div class="publico" style="--v: -34px; scale: 1.5"></div>
+  <div class="mundo"><div class="suelo"></div><div class="giratorio"></div></div>
+  <div class="foco" style="--x: -24vw; --inc: -20deg"></div><div class="foco" style="--x: 0vw; --inc: 0deg"></div><div class="foco" style="--x: 24vw; --inc: 20deg"></div>
+  <div class="cartel" aria-live="polite"><p class="cartel__nombre" data-nombre></p><p class="cartel__texto" data-texto></p></div>
+</div>
+<main class="rosco" aria-label="Partida"></main>
+<script src="comun.js"></script>
+<script>
+  const giratorio = document.querySelector(".giratorio");
+  const suelo = document.querySelector(".suelo");
+  const salto = 360 / Menu.OPCIONES.length;
+  Menu.OPCIONES.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "ficha";
+    b.dataset.opcion = i;
+    b.setAttribute("aria-label", o.nombre);
+    b.style.setProperty("--b", `${i * salto}deg`);
+    b.style.setProperty("--suyo", o.color);
+    b.innerHTML = `<span class="ficha__reflejo"></span><span class="ficha__disco">${o.letra}</span>`;
+    b.onclick = () => Menu.pulsar(i);
+    giratorio.append(b);
+  });
+  let pista = 0;
+  Menu.alCambiar(({ actual }) => {
+    pista += ((((-actual * salto - pista) % 360) + 540) % 360) - 180;
+    for (const e of [giratorio, suelo]) e.style.setProperty("--pista", `${pista}deg`);
+    giratorio.querySelectorAll(".ficha").forEach((f, i) => f.toggleAttribute("data-actual", i === actual));
+  });
+</script>
+</body>
+</html>

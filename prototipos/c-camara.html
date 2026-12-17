@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo C: la cámara</title>
+<link rel="stylesheet" href="comun.css">
+<style>
+/* El menú es un primer plano del rosco. Al entrar, la cámara se aleja y se ve entero. */
+:root { --size: min(86vw, 70vh); --zoom: 3; }
+.fondo { position: absolute; inset: 0; background: linear-gradient(100deg, color-mix(in srgb, var(--color) 38%, #061650), #061650 48%, var(--navy)); }
+.camara { position: absolute; inset: 0; translate: 0 0; scale: 1; transition: translate 1.2s cubic-bezier(0.65, 0, 0.2, 1), scale 1.2s cubic-bezier(0.65, 0, 0.2, 1); }
+/* La letra de la derecha del rosco queda a un cuarto del ancho de la pantalla */
+[data-estado="menu"] .camara { scale: var(--zoom); translate: calc(-25vw - var(--size) * 0.441 * var(--zoom) - var(--mx) * 12px) calc(var(--my) * -12px); }
+.rosco { transition: --giro 1.1s cubic-bezier(0.4, 0, 0.2, 1); }
+[data-estado="menu"] .disco { opacity: 0.4; filter: blur(0.7px); }
+[data-estado="menu"] [data-opcion] .disco { opacity: 0.85; filter: none; }
+[data-estado="menu"] [data-actual] .disco { opacity: 1; scale: 1.28; color: var(--navy); text-shadow: none; border-color: #fff; background: radial-gradient(circle at 35% 30%, #fff, var(--suyo) 55%); box-shadow: 0 0 22px var(--suyo); }
+[data-actual] { z-index: 2; }
+.centro { transition: opacity 0.6s 0.5s; }
+[data-estado="menu"] .centro { opacity: 0; transition-delay: 0s; }
+.opciones { list-style: none; margin: 0; padding: 0; position: absolute; left: 43vw; right: 2vw; top: 50%; translate: 0 -50%; transition: opacity 0.35s, translate 0.8s, visibility 0.4s; }
+[data-estado="dentro"] .opciones { opacity: 0; visibility: hidden; translate: 12vw -50%; }
+.entrada { display: block; padding: 0.12em 0; border: 0; background: none; text-align: left; font: 600 min(3vw, 4.4vh) / 1.15 "Fredoka", sans-serif; color: var(--suave); opacity: 0.75; transition: font-size 0.5s cubic-bezier(0.3, 1.2, 0.5, 1), color 0.4s, opacity 0.4s; }
+.entrada:hover { opacity: 1; color: var(--ink); }
+.entrada[data-actual] { font-size: min(7vw, 11vh); font-weight: 700; color: var(--color); opacity: 1; }
+.entrada small { display: grid; grid-template-rows: 0fr; font: 400 max(1.05rem, min(1.7vw, 2.8vh)) / 1.3 "Barlow", sans-serif; color: var(--ink); opacity: 0; transition: grid-template-rows 0.5s, opacity 0.4s; }
+.entrada small span { overflow: hidden; }
+.entrada[data-actual] small { grid-template-rows: 1fr; opacity: 1; }
+</style>
+</head>
+<body data-giro="90">
+<div class="fondo"></div>
+<div class="camara"><main class="rosco" aria-label="Rosco"></main></div>
+<ul class="opciones"></ul>
+<script src="comun.js"></script>
+<script>
+  const lista = document.querySelector(".opciones");
+  const entradas = Menu.OPCIONES.map((o, i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<button class="entrada" data-opcion="${i}">${o.nombre}<small><span>${o.texto}</span></small></button>`;
+    li.firstChild.onclick = () => Menu.pulsar(i);
+    lista.append(li);
+    return li.firstChild;
+  });
+  Menu.alCambiar(({ actual }) => entradas.forEach((e, i) => e.toggleAttribute("data-actual", i === actual)));
+</script>
+</body>
+</html>
