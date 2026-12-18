@@ -77,8 +77,6 @@
     if (!noche) return;
     elegidos.cuantos = noche.equipos.length;
     elegidos.nombres = [...noche.equipos, "", "", "", ""].slice(0, Math.max(4, noche.equipos.length));
-    // En la noche se juega con el teclado: los equipos ya están puestos y caben 4
-    elegidos.con = "teclas";
   });
   // Los equipos de la noche no cambian dentro de una prueba
   $effect(() => {
@@ -99,8 +97,11 @@
   const direccion = $derived(sala?.direcciones[elegida % Math.max(1, sala.direcciones.length)]);
   const conMoviles = $derived(elegidos.con === "moviles");
   $effect(() => {
-    if (conMoviles) puente?.abrirSala();
-    else puente?.cerrarSala();
+    if (conMoviles) {
+      // En la noche, cada móvil elige su equipo en vez de escribir un nombre
+      if (noche) puente?.fijarEquiposSala(noche.equipos);
+      puente?.abrirSala();
+    } else puente?.cerrarSala();
   });
 
   const bajas = [
@@ -121,6 +122,7 @@
     desconectar();
     for (const baja of bajas) baja?.();
     puente?.cerrarSala();
+    if (noche) puente?.fijarEquiposSala(null);
     publicar(null);
   });
 
@@ -156,7 +158,11 @@
   }
 
   const listos = $derived(conMoviles ? (sala?.jugadores.length ?? 0) : elegidos.cuantos);
-  const sePuede = $derived(listos >= MIN_PULSADORES && listos <= MAX_PULSADORES && (conMoviles || !repetido));
+  // En la noche, con los móviles, hace falta uno por equipo
+  const faltan = $derived(noche && conMoviles ? noche.equipos.length - listos : 0);
+  const sePuede = $derived(
+    listos >= MIN_PULSADORES && listos <= MAX_PULSADORES && (conMoviles || !repetido) && faltan === 0
+  );
 
   function empezar() {
     if (!sePuede) return;
@@ -311,17 +317,15 @@
   <section class="inicio inicio--sala">
     <h1 class="inicio__titulo inicio__titulo--largo">Pulsadores</h1>
 
-    {#if !noche}
-      <div class="opciones" role="radiogroup" aria-label="Con qué se pulsa">
-        {#each [{ valor: "moviles", texto: "Con los móviles", detalle: "Hasta 8 jugadores" }, { valor: "teclas", texto: "Con el teclado", detalle: "Hasta 4, sin wifi" }] as const as { valor, texto, detalle } (valor)}
-          <label class="opcion">
-            <input class="visually-hidden" type="radio" name="con" value={valor} bind:group={elegidos.con} />
-            {texto}
-            <span class="opcion__detalle">{detalle}</span>
-          </label>
-        {/each}
-      </div>
-    {/if}
+    <div class="opciones" role="radiogroup" aria-label="Con qué se pulsa">
+      {#each [{ valor: "moviles", texto: "Con los móviles", detalle: "Hasta 8 jugadores" }, { valor: "teclas", texto: "Con el teclado", detalle: "Hasta 4, sin wifi" }] as const as { valor, texto, detalle } (valor)}
+        <label class="opcion">
+          <input class="visually-hidden" type="radio" name="con" value={valor} bind:group={elegidos.con} />
+          {texto}
+          <span class="opcion__detalle">{detalle}</span>
+        </label>
+      {/each}
+    </div>
 
     {#if !conMoviles}
       <div class="inicio__equipos">
@@ -393,7 +397,7 @@
     </div>
 
     <button class="btn btn--acierto" type="button" disabled={!sePuede} onclick={empezar}>
-      {listos < MIN_PULSADORES ? "Faltan jugadores" : "Empezar"}
+      {faltan > 0 ? `Falta el móvil de ${faltan === 1 ? "un equipo" : `${faltan} equipos`}` : listos < MIN_PULSADORES ? "Faltan jugadores" : "Empezar"}
     </button>
     {#if conMoviles && sala?.abierta && sala.jugadores.length === 0}
       <p class="campo__ayuda">

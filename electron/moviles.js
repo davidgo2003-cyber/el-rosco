@@ -110,19 +110,23 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, alPulsar = 
   let sala = null;
   /** Se conserva de una sala a otra, hasta cerrar la app. */
   let plazas = PLAZAS;
+  /** En la Noche de concurso, cada móvil es un equipo y se elige de esta lista en vez de escribir un nombre. */
+  let equipos = null;
   /** Cuenta las veces que se ha pedido abrir o cerrar: solo vale la última. */
   let pedidas = 0;
 
   const estaConectado = (jugador) => jugador.flujos.size > 0 && ahora() - jugador.visto < SIN_SENAL_MS;
 
   function estado() {
-    if (!sala) return { abierta: false, error: null, direcciones: [], codigo: "", plazas, jugadores: [] };
+    const caben = equipos ? equipos.length : plazas;
+    if (!sala) return { abierta: false, error: null, direcciones: [], codigo: "", plazas: caben, equipos, jugadores: [] };
     return {
       abierta: true,
       error: null,
       direcciones: sala.ips.map((ip) => `http://${ip}:${sala.puerto}`),
       codigo: sala.codigo,
-      plazas,
+      plazas: caben,
+      equipos,
       jugadores: sala.jugadores.map(({ id, nombre, conectado, saludos }) => ({ id, nombre, conectado, saludos }))
     };
   }
@@ -230,7 +234,26 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, alPulsar = 
     difundir();
   }
 
-  function entrar(peticion, dato) {
+  /** Fija los equipos de la noche, o null para volver a los nombres libres. No echa a nadie. */
+  function fijarEquipos(lista) {
+    const limpia = Array.isArray(lista) ? lista.map(limpiarNombre).filter((n) => n !== "") : [];
+    const valida = limpia.length >= MIN_JUGADORES && limpia.length <= MAX_JUGADORES && new Set(limpia.map(claveDe)).size === limpia.length;
+    equipos = lista !== null && valida ? limpia : null;
+    if (sala) difundir();
+    else avisar(estado());
+  }
+
+  /** Los equipos que todavía no tienen un móvil conectado. */
+  const libres = () => equipos.filter((e) => !sala.jugadores.some((j) => j.nombre === e && estaConectado(j)));
+
+  /** Lo que ve un móvil antes de entrar: con equipos, cuáles quedan; si no, null. */
+  function verPuerta(peticion, dato) {
+    const fallo = comprobarCodigo(peticion, dato);
+    if (fallo) return fallo;
+    return { codigo: 200, equipos: equipos ? libres() : null };
+  }
+
+  function comprobarCodigo(peticion, dato) {
     const aparato = peticion.socket.remoteAddress;
     const fallos = sala.fallos.get(aparato) ?? { cuantos: 0, hasta: 0 };
     if (fallos.hasta > ahora()) return { codigo: 429, error: "espera" };
@@ -241,15 +264,25 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, alPulsar = 
       return { codigo: 403, error: "codigo" };
     }
     sala.fallos.delete(aparato);
+    return null;
+  }
 
-    const nombre = limpiarNombre(dato.nombre);
-    if (nombre === "") return { codigo: 400, error: "nombre" };
+  function entrar(peticion, dato) {
+    const fallo = comprobarCodigo(peticion, dato);
+    if (fallo) return fallo;
+    let nombre = limpiarNombre(dato.nombre);
+    if (nombre === "") return { codigo: 400, error: equipos ? "equipo" : "nombre" };
+    if (equipos) {
+      // Se guarda el nombre del equipo tal cual, para que la noche lo reconozca
+      nombre = equipos.find((e) => claveDe(e) === claveDe(nombre)) ?? "";
+      if (nombre === "") return { codigo: 400, error: "equipo" };
+    }
     let jugador = sala.jugadores.find((j) => claveDe(j.nombre) === claveDe(nombre));
     // Quien se quedó sin conexión recupera su sitio con el mismo nombre
     if (jugador && estaConectado(jugador)) return { codigo: 409, error: "repetido" };
     if (!jugador) {
       if (sala.partida) return { codigo: 409, error: "empezada" };
-      if (sala.jugadores.length >= plazas) return { codigo: 409, error: "llena" };
+      if (!equipos && sala.jugadores.length >= plazas) return { codigo: 409, error: "llena" };
       jugador = { id: randomBytes(6).toString("hex"), nombre, flujos: new Set(), conectado: false, saludos: 0, visto: 0, respondio: 0 };
       sala.jugadores.push(jugador);
     }
@@ -308,6 +341,11 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, alPulsar = 
     if (dato === null || typeof dato !== "object") return contestar(400, {}, { Connection: "close" });
     // La sala se puede haber cerrado mientras tanto
     if (!sala) return contestar(410);
+
+    if (pathname === "/puerta") {
+      const { codigo, error, equipos: quedan } = verPuerta(peticion, dato);
+      return contestar(codigo, error ? { error } : { equipos: quedan });
+    }
 
     if (pathname === "/entrar") {
       const { codigo, error, llave } = entrar(peticion, dato);
@@ -398,7 +436,7 @@ function crearMoviles({ raiz, avisar, alResponder = () => undefined, alPulsar = 
     }
   }
 
-  return { abrir, cerrar, quitar, cambiarPlazas, publicar, estado, revisar };
+  return { abrir, cerrar, quitar, cambiarPlazas, fijarEquipos, publicar, estado, revisar };
 }
 
 module.exports = { buscarDirecciones, crearMoviles, leerPagina };

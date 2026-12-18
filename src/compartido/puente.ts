@@ -67,6 +67,8 @@ export interface PuentePresentador {
   quitarJugador(id: string): void;
   /** Cuántos jugadores caben en la sala. */
   cambiarPlazas(plazas: number): void;
+  /** En la Noche de concurso, los móviles eligen uno de estos equipos en vez de escribir su nombre; null lo quita. */
+  fijarEquiposSala(lista: readonly string[] | null): void;
   alCambiarSala(avisar: (sala: SalaMoviles) => void): () => void;
   /** Lo que ven los móviles durante la partida, o null para volver a la sala. */
   publicarPartida(envio: EnvioMecha | EnvioPulsadores | null): void;

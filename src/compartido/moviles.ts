@@ -20,6 +20,8 @@ export interface SalaMoviles {
   codigo: string;
   /** Cuántos jugadores caben. */
   plazas: number;
+  /** En la Noche de concurso, los equipos que se eligen desde el móvil; si no, null. */
+  equipos: string[] | null;
   jugadores: JugadorMovil[];
 }
 
@@ -34,7 +36,7 @@ export type MensajeMovil =
   | { tipo: "cerrada" };
 
 /** Por qué no se ha podido entrar. */
-export type ErrorEntrar = "codigo" | "nombre" | "repetido" | "llena" | "empezada" | "espera" | "red";
+export type ErrorEntrar = "codigo" | "nombre" | "equipo" | "repetido" | "llena" | "empezada" | "espera" | "red";
 
 /** Dirección con el código puesto, para el QR. Detrás de la almohadilla no sale del móvil. */
 export const direccionConCodigo = (direccion: string, codigo: string) => `${direccion}/#${codigo}`;

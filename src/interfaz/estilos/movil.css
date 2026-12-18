@@ -222,3 +222,14 @@
 .movil:has(.movil__respuesta) {
   align-content: start;
 }
+
+/* Noche de concurso: un botón grande por equipo */
+.movil__equipos {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.movil__equipos .btn {
+  min-height: 3.2rem;
+  font-size: 1.15em;
+}

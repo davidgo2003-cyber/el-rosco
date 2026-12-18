@@ -137,7 +137,7 @@
           <span class="campo__nombre">Equipos</span>
           <Guardados {guardados} esElegido={(n) => nombres.some((x) => claveDe(x) === claveDe(n))} pulsar={elegirGuardado} />
           {#each { length: elegidos.cuantos } as _, i (i)}
-            <input class="campo__entrada" maxlength="30" placeholder="Equipo {i + 1}" bind:value={elegidos.nombres[i]} />
+            <input class="campo__entrada" maxlength="16" placeholder="Equipo {i + 1}" bind:value={elegidos.nombres[i]} />
           {/each}
           <div class="noche__fila">
             <button class="btn btn--menor" type="button" disabled={elegidos.cuantos <= MIN_EQUIPOS} onclick={() => elegidos.cuantos--}>−</button>

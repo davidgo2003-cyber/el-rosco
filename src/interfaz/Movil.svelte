@@ -9,6 +9,7 @@
   const TEXTOS: Record<ErrorEntrar, string> = {
     codigo: "Ese código no es. Míralo en la pantalla grande.",
     nombre: "Escribe tu nombre.",
+    equipo: "Elige tu equipo.",
     repetido: "Ya hay alguien con ese nombre. Prueba con otro.",
     llena: "La sala está llena.",
     empezada: "La partida ya ha empezado. Espera a la siguiente.",
@@ -24,10 +25,31 @@
   let aviso = $state("");
   let enviando = $state(false);
   let cortado = $state(false);
+  /** En la Noche de concurso, en vez de escribir el nombre se elige el equipo. */
+  let equipos = $state.raw<string[] | null>(null);
+
+  // Con el código completo, se mira si hay que elegir equipo
+  $effect(() => {
+    const puesto = codigo.trim();
+    if (etapa !== "puerta" || !/^\d{4}$/.test(puesto)) {
+      equipos = null;
+      return;
+    }
+    void mandar("/puerta", { codigo: puesto }).then(({ estado, dato }) => {
+      if (codigo.trim() !== puesto) return;
+      if (estado === 200) equipos = dato.equipos ?? null;
+      else if (dato.error) aviso = TEXTOS[dato.error];
+    });
+  });
+
+  function elegirEquipo(equipo: string) {
+    nombre = equipo;
+    void entrar();
+  }
 
   const yo = $derived(sala?.jugadores.find((j) => j.id === sala?.yo));
 
-  async function mandar(ruta: string, dato: object = {}): Promise<{ estado: number; dato: { error?: ErrorEntrar; conFlujo?: boolean } }> {
+  async function mandar(ruta: string, dato: object = {}): Promise<{ estado: number; dato: { error?: ErrorEntrar; conFlujo?: boolean; equipos?: string[] | null } }> {
     try {
       const respuesta = await fetch(ruta, {
         method: "POST",
@@ -101,8 +123,8 @@
     flujo?.close();
   });
 
-  async function entrar(evento: SubmitEvent) {
-    evento.preventDefault();
+  async function entrar(evento?: SubmitEvent) {
+    evento?.preventDefault();
     if (enviando) return;
     if (nombre.trim() === "") {
       aviso = TEXTOS.nombre;
@@ -113,7 +135,14 @@
     const { estado, dato } = await mandar("/entrar", { codigo: codigo.trim(), nombre });
     enviando = false;
     if (estado === 200) conectar();
-    else aviso = TEXTOS[dato.error ?? "red"];
+    else {
+      aviso = TEXTOS[dato.error ?? "red"];
+      // El equipo lo ha cogido otro móvil: se vuelve a mirar cuáles quedan
+      if (equipos) {
+        const respuesta = await mandar("/puerta", { codigo: codigo.trim() });
+        equipos = respuesta.dato.equipos ?? null;
+      }
+    }
   }
 
   async function salir() {
@@ -141,21 +170,35 @@
           bind:value={codigo}
         />
       </div>
-      <div class="campo">
-        <label class="campo__nombre" for="nombre">Tu nombre</label>
-        <input
-          class="campo__entrada"
-          id="nombre"
-          type="text"
-          maxlength="16"
-          autocapitalize="words"
-          spellcheck="false"
-          enterkeyhint="go"
-          bind:value={nombre}
-        />
-      </div>
-      <p class="movil__aviso" role="alert">{aviso}</p>
-      <button class="btn btn--acierto" type="submit" disabled={enviando}>Entrar</button>
+      {#if equipos}
+        <div class="campo">
+          <span class="campo__nombre">Elige tu equipo</span>
+          <div class="movil__equipos">
+            {#each equipos as equipo (equipo)}
+              <button class="btn btn--menor" type="button" disabled={enviando} onclick={() => elegirEquipo(equipo)}>{equipo}</button>
+            {:else}
+              <p class="movil__texto">Todos los equipos tienen ya su móvil.</p>
+            {/each}
+          </div>
+        </div>
+        <p class="movil__aviso" role="alert">{aviso}</p>
+      {:else}
+        <div class="campo">
+          <label class="campo__nombre" for="nombre">Tu nombre</label>
+          <input
+            class="campo__entrada"
+            id="nombre"
+            type="text"
+            maxlength="16"
+            autocapitalize="words"
+            spellcheck="false"
+            enterkeyhint="go"
+            bind:value={nombre}
+          />
+        </div>
+        <p class="movil__aviso" role="alert">{aviso}</p>
+        <button class="btn btn--acierto" type="submit" disabled={enviando}>Entrar</button>
+      {/if}
     </form>
   {:else if partida?.tipo === "pulsadores"}
     <PulsadorMovil mensaje={partida} pulsar={(numero) => void mandar("/pulsar", { numero })} />

@@ -112,6 +112,25 @@ describe("servidor de los móviles", () => {
     flujo.cerrar();
   });
 
+  it("en la Noche de concurso, cada móvil elige uno de los equipos que quedan", async () => {
+    moviles.fijarEquipos(["Los Búhos", "Zorros"]);
+    expect(sala).toMatchObject({ equipos: ["Los Búhos", "Zorros"], plazas: 2 });
+    expect((await mandar("/puerta", { codigo: "0000" })).status).toBe(403);
+    expect(await (await mandar("/puerta", { codigo: sala.codigo })).json()).toEqual({ equipos: ["Los Búhos", "Zorros"] });
+    expect((await entrar("Ana")).dato.error).toBe("equipo");
+    // Vale sin tildes ni mayúsculas, y se guarda como el equipo
+    const { Cookie } = await entrar("los buhos");
+    const flujo = await escuchar(Cookie);
+    await flujo.hasta('"tipo":"sala"');
+    expect(sala.jugadores.map((j) => j.nombre)).toEqual(["Los Búhos"]);
+    expect(await (await mandar("/puerta", { codigo: sala.codigo })).json()).toEqual({ equipos: ["Zorros"] });
+    expect((await entrar("Los Búhos")).dato.error).toBe("repetido");
+    flujo.cerrar();
+    // Al quitarlos, se vuelve a escribir el nombre
+    moviles.fijarEquipos(null);
+    expect(await (await mandar("/puerta", { codigo: sala.codigo })).json()).toEqual({ equipos: null });
+  });
+
   it("la llave de un jugador no llega a los demás ni al presentador", async () => {
     const { Cookie } = await entrar("Ana");
     const flujo = await escuchar(Cookie);
