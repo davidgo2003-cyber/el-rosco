@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="es" data-ambiente="normal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo I: Sabelotodo, el plató</title>
+<style>
+/* Propuesta de identidad nueva: un plató de prime time, no un rosco.
+   Prototipo navegable: flechas o la barra de abajo. N cambia la ambientación (normal / Navidad).
+   Sin dependencias ni nada externo: solo las fuentes del proyecto. */
+@font-face { font-family: Fredoka; font-weight: 600; src: url("../src/interfaz/fuentes/fredoka-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: Fredoka; font-weight: 700; src: url("../src/interfaz/fuentes/fredoka-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 400; src: url("../src/interfaz/fuentes/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 500; src: url("../src/interfaz/fuentes/barlow-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 600; src: url("../src/interfaz/fuentes/barlow-latin-600-normal.woff2") format("woff2"); }
+
+/* ---------- Sistema de diseño ---------- */
+:root {
+  /* Unidad de plató: todo se mide en 16:9, para verse igual en un monitor que en la tele */
+  --u: min(1vh, 0.5625vw);
+  /* Superficies */
+  --carbon: #07080d;
+  --noche: #0b1024;
+  --plancha: #121833;
+  --plancha-alta: #1a2246;
+  --filo: rgb(255 255 255 / 0.09);
+  /* Tinta */
+  --tinta: #f4f6fb;
+  --tinta-suave: #a9b3d3;
+  --tinta-tenue: #6d7699;
+  /* Significados fijos */
+  --oro: #ffc53a;
+  --bien: #22c35f;
+  --mal: #ee3048;
+  /* Luz de ambiente (la cambia la ambientación) */
+  --foco: #3a5bff;
+  --foco-2: #8a3bff;
+  --suelo: #0d1330;
+  /* Equipos */
+  --e1: #ff8a3d; --e2: #3fb6ff; --e3: #c070ff; --e4: #ffd23f;
+  /* Pruebas */
+  --pulsadores: #3fd4ff; --subasta: #ff9f5a; --mimica: #ff6fb1; --desactiva: #b98bff;
+  --enigma: #4fd8c0; --alturas: #6f8dff; --arbol: #8fd16a; --vestuario: #34d399;
+  --vetadas: #ffb86b; --precio: #ffd86b;
+  /* Escala */
+  --r: calc(var(--u) * 1.6);
+  --r-grande: calc(var(--u) * 3);
+  --sombra: 0 calc(var(--u) * 2) calc(var(--u) * 6) rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+/* Ambientación de Navidad: cambia luz, suelo y adornos, nunca la estructura de cada prueba */
+[data-ambiente="navidad"] {
+  --foco: #2b6bd6;
+  --foco-2: #b8323f;
+  --suelo: #0c1a2c;
+  --noche: #08142a;
+  --plancha: #0f1f3a;
+  --plancha-alta: #17304f;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--carbon); color: var(--tinta);
+  font: 500 calc(var(--u) * 2.2)/1.35 Barlow, "Segoe UI", sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 4px; }
+
+/* Titulares de rótulo de tele: Barlow en mayúsculas espaciadas. Cifras grandes: Fredoka */
+.rotulo { font: 600 calc(var(--u) * 1.6) Barlow, sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: var(--tinta-suave); }
+.titular { font: 700 calc(var(--u) * 7) Fredoka, sans-serif; line-height: 1; letter-spacing: -0.01em; }
+.cifra { font: 700 calc(var(--u) * 5) Fredoka, sans-serif; font-variant-numeric: tabular-nums; }
+
+/* El escenario: un plató 16:9 centrado, con focos, suelo y profundidad */
+.plato {
+  position: fixed; inset: 0; margin: auto; width: calc(var(--u) * 177.78); height: calc(var(--u) * 100);
+  overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(60% 50% at 18% -10%, rgb(from var(--foco) r g b / 0.45), transparent 70%),
+    radial-gradient(55% 45% at 85% -5%, rgb(from var(--foco-2) r g b / 0.35), transparent 70%),
+    linear-gradient(var(--noche), var(--carbon) 70%);
+}
+/* Suelo brillante del plató, con el reflejo de los focos */
+.plato::after {
+  content: ""; position: absolute; inset: 68% -10% -10%; z-index: -1;
+  background:
+    radial-gradient(40% 60% at 50% 0%, rgb(from var(--foco) r g b / 0.28), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px calc(var(--u) * 8)),
+    var(--suelo);
+  transform: perspective(calc(var(--u) * 60)) rotateX(58deg); transform-origin: top;
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+/* Haces de luz que barren despacio: el plató está vivo */
+.haz { position: absolute; top: -20%; width: calc(var(--u) * 26); height: 120%; z-index: -1; opacity: 0.18;
+  background: linear-gradient(rgb(from var(--foco) r g b / 0.9), transparent 75%); filter: blur(calc(var(--u) * 2));
+  transform-origin: top; animation: barrer 9s ease-in-out infinite alternate; }
+.haz--1 { left: 12%; } .haz--2 { left: 70%; animation-delay: -4s; background: linear-gradient(rgb(from var(--foco-2) r g b / 0.9), transparent 75%); }
+@keyframes barrer { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+
+.pantalla { position: absolute; inset: 0; display: none; padding: calc(var(--u) * 5) calc(var(--u) * 7); }
+.pantalla.activa { display: block; animation: entrar 0.5s cubic-bezier(.2,.8,.2,1); }
+@keyframes entrar { from { opacity: 0; transform: translateY(calc(var(--u) * 2)) scale(0.99); } }
+
+/* ---------- Marca ---------- */
+.marca { display: inline-flex; align-items: center; gap: calc(var(--u) * 1.4); }
+.marca svg { width: calc(var(--u) * 5.5); height: auto; filter: drop-shadow(0 0 calc(var(--u) * 1.5) rgb(255 197 58 / 0.5)); }
+.marca b { font: 700 calc(var(--u) * 3.4) Fredoka, sans-serif; letter-spacing: 0.04em; }
+.marca b i { font-style: normal; color: var(--oro); }
+
+/* ---------- Navegación: una barra de canal, fina, siempre igual ---------- */
+.canal { display: flex; align-items: center; gap: calc(var(--u) * 4); height: calc(var(--u) * 7); }
+.canal nav { display: flex; gap: calc(var(--u) * 0.6); margin-left: auto; }
+.canal nav button { padding: calc(var(--u) * 1) calc(var(--u) * 2); border-radius: 999px; color: var(--tinta-suave); font-weight: 600; }
+.canal nav button[aria-current] { color: var(--tinta); background: rgb(255 255 255 / 0.08); box-shadow: inset 0 -2px 0 var(--oro); }
+
+/* ---------- Botones ---------- */
+.boton { display: inline-flex; align-items: center; gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 2) calc(var(--u) * 4);
+  border-radius: 999px; font: 700 calc(var(--u) * 2.6) Fredoka, sans-serif; background: var(--plancha-alta); box-shadow: inset 0 0 0 1px var(--filo); }
+.boton--principal { color: #1d1300; background: linear-gradient(#ffd766, var(--oro)); box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 4) rgb(255 197 58 / 0.35); }
+.boton kbd { font: 600 calc(var(--u) * 1.4) Barlow, sans-serif; padding: 0.1em 0.5em; border-radius: 0.4em; background: rgb(0 0 0 / 0.2); }
+
+/* ---------- Home ---------- */
+.home { display: grid; grid-template-columns: 1.15fr 1fr; gap: calc(var(--u) * 6); height: calc(100% - var(--u) * 7); align-items: center; }
+.home__lema { margin: calc(var(--u) * 2) 0 calc(var(--u) * 5); font-size: calc(var(--u) * 3); color: var(--tinta-suave); max-width: 22em; }
+.home__titular { font: 700 calc(var(--u) * 9.5) Fredoka, sans-serif; line-height: 0.95; }
+.home__titular span { display: block; color: var(--oro); }
+.home__acciones { display: flex; gap: calc(var(--u) * 2); flex-wrap: wrap; }
+/* El escaparate de la Noche: un decorado con el atril de los equipos */
+.cartel { position: relative; text-align: left; height: calc(var(--u) * 58); margin-top: calc(var(--u) * 14); border-radius: var(--r-grande); overflow: hidden;
+  background: radial-gradient(70% 60% at 50% 100%, rgb(from var(--foco) r g b / 0.5), transparent 70%), var(--plancha);
+  box-shadow: var(--sombra), inset 0 0 0 1px var(--filo); }
+.cartel__texto { position: absolute; inset: calc(var(--u) * 4); }
+.cartel__texto .titular { font-size: calc(var(--u) * 6); margin: calc(var(--u) * 1) 0; }
+.cartel__atriles { position: absolute; left: 8%; right: 8%; bottom: 0; display: flex; align-items: end; justify-content: center; gap: calc(var(--u) * 2); }
+.atril { width: calc(var(--u) * 11); border-radius: var(--r) var(--r) 0 0; background: linear-gradient(var(--c), rgb(from var(--c) r g b / 0.25));
+  box-shadow: 0 0 calc(var(--u) * 4) rgb(from var(--c) r g b / 0.5); display: grid; place-items: start center; padding-top: calc(var(--u) * 1.5);
+  font: 700 calc(var(--u) * 3) Fredoka, sans-serif; color: #fff; }
+.recientes { margin-top: calc(var(--u) * 5); }
+.recientes ul { list-style: none; padding: 0; display: flex; gap: calc(var(--u) * 1.4); margin-top: calc(var(--u) * 1.4); }
+.chip { display: inline-flex; align-items: center; gap: calc(var(--u) * 1); padding: calc(var(--u) * 1) calc(var(--u) * 2); border-radius: 999px;
+  background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px var(--filo); font-weight: 600; }
+.chip i { width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.4); border-radius: 50%; background: var(--c); }
+
+/* ---------- Catálogo: una parrilla de programación, no ocho tarjetas iguales ---------- */
+.parrilla { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: calc(var(--u) * 19); gap: calc(var(--u) * 1.8); margin-top: calc(var(--u) * 3); }
+.prueba { position: relative; overflow: hidden; border-radius: var(--r-grande); padding: calc(var(--u) * 2.4); text-align: left;
+  background: radial-gradient(90% 120% at 100% 0%, rgb(from var(--c) r g b / 0.35), transparent 60%), var(--plancha);
+  box-shadow: inset 0 0 0 1px var(--filo); display: flex; flex-direction: column; justify-content: end; transition: transform .2s, box-shadow .2s; }
+.prueba:hover { transform: translateY(calc(var(--u) * -0.6)); box-shadow: inset 0 0 0 2px var(--c), var(--sombra); }
+.prueba h3 { font: 700 calc(var(--u) * 3.2) Fredoka, sans-serif; line-height: 1.05; }
+.prueba p { color: var(--tinta-suave); font-size: calc(var(--u) * 1.8); }
+.prueba .rotulo { color: var(--c); margin-bottom: auto; }
+.prueba svg { position: absolute; right: calc(var(--u) * 2); top: calc(var(--u) * 2); width: 34%; max-height: 60%; color: var(--c); opacity: 0.95; }
+.prueba--grande { grid-column: span 3; grid-row: span 2; }
+.prueba--grande h3 { font-size: calc(var(--u) * 5.4); }
+.prueba--media { grid-column: span 2; }
+.prueba--ancha { grid-column: span 3; }
+.prueba .meta { display: flex; gap: calc(var(--u) * 1); margin-top: calc(var(--u) * 1); font-size: calc(var(--u) * 1.5); color: var(--tinta-tenue); }
+
+/* ---------- Presentación de una prueba (Desactiva la Bomba) ---------- */
+.ficha { display: grid; grid-template-columns: 1fr 1.05fr; gap: calc(var(--u) * 6); height: calc(100% - var(--u) * 7); align-items: center; --c: var(--desactiva); }
+.ficha__escena { position: relative; height: calc(var(--u) * 70); display: grid; place-items: center; }
+.ficha__escena svg { width: 78%; filter: drop-shadow(0 0 calc(var(--u) * 6) rgb(from var(--c) r g b / 0.5)); }
+.ficha__escena .cuenta { position: absolute; bottom: 12%; font: 700 calc(var(--u) * 9) Fredoka, sans-serif; color: var(--mal); text-shadow: 0 0 calc(var(--u) * 3) rgb(238 48 72 / 0.7); animation: latir 1s steps(1) infinite; }
+@keyframes latir { 50% { opacity: 0.55; } }
+.pasos { list-style: none; padding: 0; display: grid; gap: calc(var(--u) * 1.6); margin: calc(var(--u) * 3) 0; counter-reset: paso; }
+.pasos li { display: grid; grid-template-columns: calc(var(--u) * 5) 1fr; gap: calc(var(--u) * 1.6); align-items: center; font-size: calc(var(--u) * 2.3); }
+.pasos li::before { counter-increment: paso; content: counter(paso); display: grid; place-items: center; width: calc(var(--u) * 5); height: calc(var(--u) * 5);
+  border-radius: 50%; background: rgb(from var(--c) r g b / 0.18); color: var(--c); font: 700 calc(var(--u) * 2.4) Fredoka, sans-serif; }
+.ajustes { display: flex; gap: calc(var(--u) * 1.4); flex-wrap: wrap; margin-bottom: calc(var(--u) * 4); }
+.ajustes .chip b { color: var(--c); }
+
+/* ---------- Plató de la Noche ---------- */
+.cabecera { display: flex; align-items: center; gap: calc(var(--u) * 3); height: calc(var(--u) * 7); }
+.cabecera .progreso { margin-left: auto; display: flex; gap: calc(var(--u) * 0.8); align-items: center; }
+.cabecera .progreso i { width: calc(var(--u) * 5); height: calc(var(--u) * 0.8); border-radius: 999px; background: rgb(255 255 255 / 0.14); }
+.cabecera .progreso i.hecha { background: var(--tinta-suave); } .cabecera .progreso i.ahora { background: var(--oro); }
+.cabecera .progreso i.final { width: calc(var(--u) * 8); background: linear-gradient(90deg, var(--oro), #fff0b8); opacity: 0.5; }
+/* Marcador compacto durante la prueba: una tira baja, como el rótulo de un partido */
+.tira { position: absolute; left: 50%; bottom: calc(var(--u) * 3); transform: translateX(-50%); display: flex; gap: calc(var(--u) * 0.6);
+  padding: calc(var(--u) * 0.6); border-radius: 999px; background: rgb(7 8 13 / 0.75); box-shadow: inset 0 0 0 1px var(--filo); backdrop-filter: blur(8px); }
+.tira div { display: flex; align-items: center; gap: calc(var(--u) * 1); padding: calc(var(--u) * 0.6) calc(var(--u) * 1.8); border-radius: 999px; font-weight: 600; }
+.tira div b { font: 700 calc(var(--u) * 2.6) Fredoka, sans-serif; }
+.tira div i { width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.4); border-radius: 50%; background: var(--c); }
+.tira div.lider { background: rgb(255 197 58 / 0.14); box-shadow: inset 0 0 0 1px rgb(255 197 58 / 0.5); }
+.tira div small { color: var(--tinta-tenue); font-size: calc(var(--u) * 1.4); }
+/* Pulsadores: el pulsador y el turno son los protagonistas */
+.duelo { position: absolute; inset: calc(var(--u) * 16) calc(var(--u) * 22) calc(var(--u) * 13); display: grid; grid-template-rows: auto 1fr; gap: calc(var(--u) * 4); --c: var(--pulsadores); }
+.pregunta { text-align: center; font: 600 calc(var(--u) * 4.4)/1.2 Barlow, sans-serif; max-width: 30em; margin: 0 auto; }
+.pregunta .rotulo { display: block; color: var(--c); margin-bottom: calc(var(--u) * 1.5); }
+.pulsadores { display: flex; justify-content: center; align-items: end; gap: calc(var(--u) * 6); }
+.pulsador { display: grid; justify-items: center; gap: calc(var(--u) * 1.4); }
+.pulsador .boton-rojo { width: calc(var(--u) * 15); aspect-ratio: 1; border-radius: 50%; position: relative;
+  background: radial-gradient(circle at 35% 30%, #fff8, transparent 30%), var(--c); box-shadow: 0 calc(var(--u) * 1.6) 0 rgb(from var(--c) r g b / 0.45), 0 calc(var(--u) * 2.6) calc(var(--u) * 3) rgb(0 0 0 / 0.5); }
+.pulsador.apagado .boton-rojo { filter: saturate(0.2) brightness(0.5); }
+.pulsador.primero .boton-rojo { transform: translateY(calc(var(--u) * 1.4)); box-shadow: 0 calc(var(--u) * 0.3) 0 rgb(from var(--c) r g b / 0.45), 0 0 calc(var(--u) * 8) var(--c); }
+.pulsador.primero::before { content: "¡Contesta!"; font: 700 calc(var(--u) * 2.4) Fredoka, sans-serif; color: #1d1300; background: var(--oro); padding: 0.2em 0.8em; border-radius: 999px; animation: latir .8s steps(1) infinite; }
+.pulsador b { font: 700 calc(var(--u) * 2.4) Fredoka, sans-serif; }
+.pulsador small { color: var(--tinta-tenue); font-size: calc(var(--u) * 1.6); }
+.reloj { position: absolute; right: calc(var(--u) * 6); top: calc(var(--u) * 14); width: calc(var(--u) * 13); aspect-ratio: 1; display: grid; place-items: center; }
+.reloj svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.reloj b { font: 700 calc(var(--u) * 5) Fredoka, sans-serif; }
+
+/* ---------- Recuento entre pruebas: el marcador es el protagonista ---------- */
+.recuento { display: grid; grid-template-columns: 1fr 1.4fr; gap: calc(var(--u) * 6); height: calc(100% - var(--u) * 7); align-items: center; }
+.resultado-prueba li { display: flex; align-items: center; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 1.3) 0; border-bottom: 1px solid var(--filo); font-size: calc(var(--u) * 2.4); }
+.resultado-prueba ol { list-style: none; padding: 0; margin-top: calc(var(--u) * 2); }
+.resultado-prueba li b { margin-left: auto; font: 700 calc(var(--u) * 2.8) Fredoka, sans-serif; color: var(--oro); }
+.resultado-prueba li i { width: calc(var(--u) * 2); height: calc(var(--u) * 2); border-radius: 50%; background: var(--c); }
+.podio { display: flex; align-items: end; justify-content: center; gap: calc(var(--u) * 2.4); height: calc(var(--u) * 64); }
+.columna { width: calc(var(--u) * 17); display: grid; justify-items: center; gap: calc(var(--u) * 1); }
+.columna .barra { width: 100%; height: var(--h); border-radius: var(--r) var(--r) 0 0; display: grid; place-items: start center; padding-top: calc(var(--u) * 1.4);
+  background: linear-gradient(var(--c), rgb(from var(--c) r g b / 0.2)); font: 700 calc(var(--u) * 5) Fredoka, sans-serif; color: #fff;
+  animation: subir 1.2s cubic-bezier(.2,.8,.2,1) backwards; box-shadow: 0 0 calc(var(--u) * 5) rgb(from var(--c) r g b / 0.4); }
+@keyframes subir { from { height: calc(var(--h) - var(--suma) * var(--u) * 4); } }
+.columna .suma { font: 700 calc(var(--u) * 2.6) Fredoka, sans-serif; color: var(--oro); }
+.columna .puesto { font: 600 calc(var(--u) * 1.6) Barlow, sans-serif; letter-spacing: .2em; color: var(--tinta-suave); }
+.columna b.nombre { font: 700 calc(var(--u) * 2.4) Fredoka, sans-serif; }
+.siguiente { margin-top: calc(var(--u) * 4); padding: calc(var(--u) * 2.4); border-radius: var(--r-grande); background: linear-gradient(90deg, rgb(255 197 58 / 0.18), transparent); box-shadow: inset 0 0 0 1px rgb(255 197 58 / 0.4); }
+.siguiente .titular { font-size: calc(var(--u) * 4.4); }
+
+/* ---------- Coronación ---------- */
+.corona { display: grid; justify-items: center; align-content: center; text-align: center; height: 100%; gap: calc(var(--u) * 1.4); }
+.corona svg.trofeo { width: calc(var(--u) * 26); filter: drop-shadow(0 0 calc(var(--u) * 6) rgb(255 197 58 / 0.7)); animation: posar 3s ease-in-out infinite alternate; }
+@keyframes posar { to { transform: translateY(calc(var(--u) * -1.5)) rotate(-2deg); } }
+.corona .titular { font-size: calc(var(--u) * 13); color: var(--e2); text-shadow: 0 0 calc(var(--u) * 5) rgb(63 182 255 / 0.6); }
+.corona .gracia { font-size: calc(var(--u) * 3); color: var(--tinta-suave); }
+.corona .clasificacion { display: flex; gap: calc(var(--u) * 3); margin-top: calc(var(--u) * 3); }
+.confeti { position: absolute; inset: 0; pointer-events: none; }
+.confeti i { position: absolute; top: -5%; width: calc(var(--u) * 1); height: calc(var(--u) * 2); background: var(--c); animation: caer var(--t) linear infinite; animation-delay: var(--d); }
+@keyframes caer { to { transform: translateY(115vh) rotate(720deg); } }
+
+/* ---------- Invitación de Navidad: un panel lateral, no un aviso que tapa ---------- */
+.invitacion { position: absolute; right: calc(var(--u) * 3); top: calc(var(--u) * 13); width: calc(var(--u) * 44); z-index: 5;
+  padding: calc(var(--u) * 2.6); border-radius: var(--r-grande); background: linear-gradient(160deg, #13284a, #0b1426); box-shadow: var(--sombra), inset 0 0 0 1px rgb(255 197 58 / 0.35);
+  animation: asomar .6s cubic-bezier(.2,.8,.2,1) 1.2s backwards; }
+@keyframes asomar { from { opacity: 0; transform: translateX(calc(var(--u) * 6)); } }
+.invitacion h4 { font: 700 calc(var(--u) * 2.8) Fredoka, sans-serif; color: var(--oro); }
+.invitacion p { color: var(--tinta-suave); margin: calc(var(--u) * 0.8) 0 calc(var(--u) * 2); }
+.invitacion .fila { display: flex; gap: calc(var(--u) * 1); }
+.invitacion .boton { padding: calc(var(--u) * 1.2) calc(var(--u) * 2.4); font-size: calc(var(--u) * 2); }
+.invitacion label { display: flex; gap: calc(var(--u) * 1); align-items: center; margin-top: calc(var(--u) * 1.6); font-size: calc(var(--u) * 1.8); color: var(--tinta-suave); }
+.invitacion .cerrar { position: absolute; right: calc(var(--u) * 1.6); top: calc(var(--u) * 1.2); color: var(--tinta-tenue); font-size: calc(var(--u) * 2.4); }
+.invitacion svg { position: absolute; right: calc(var(--u) * 5); top: calc(var(--u) * -2.4); width: calc(var(--u) * 7); }
+/* La nieve y las luces solo existen con la ambientación de Navidad */
+.nieve, .guirnalda { display: none; }
+[data-ambiente="navidad"] .nieve { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+[data-ambiente="navidad"] .nieve i { position: absolute; top: -2%; width: calc(var(--u) * 0.7); aspect-ratio: 1; border-radius: 50%; background: #fff; opacity: .7; animation: caer var(--t) linear infinite; animation-delay: var(--d); }
+[data-ambiente="navidad"] .guirnalda { display: flex; justify-content: space-around; position: absolute; top: 0; left: 0; right: 0; height: calc(var(--u) * 3); z-index: 4; }
+[data-ambiente="navidad"] .guirnalda i { width: calc(var(--u) * 1.2); aspect-ratio: 1; border-radius: 50%; background: var(--c); box-shadow: 0 0 calc(var(--u) * 1.6) var(--c); margin-top: calc(var(--u) * (1 + var(--y))); animation: latir 1.6s steps(1) infinite; animation-delay: var(--d); }
+
+/* Barra del prototipo (no es parte del diseño) */
+.guia { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 9; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #000c; font: 500 13px Barlow, sans-serif; }
+.guia button { padding: 6px 12px; border-radius: 999px; color: #aab; }
+.guia button[aria-current] { background: #fff2; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="plato">
+  <i class="haz haz--1"></i><i class="haz haz--2"></i>
+  <div class="guirnalda" aria-hidden="true"></div>
+  <div class="nieve" aria-hidden="true"></div>
+
+  <!-- Símbolo de la marca: una corona propia hecha de un bocadillo de diálogo -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="corona" viewBox="0 0 64 52">
+        <path d="M6 40 L2 10 L18 22 L32 2 L46 22 L62 10 L58 40 Z" fill="#ffc53a"/>
+        <path d="M6 40 h52 v6 a4 4 0 0 1-4 4 H22 l-8 6 v-6 h-4 a4 4 0 0 1-4-4z" fill="#ffd766"/>
+        <circle cx="32" cy="22" r="4" fill="#07080d"/><circle cx="18" cy="28" r="3" fill="#07080d"/><circle cx="46" cy="28" r="3" fill="#07080d"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- 1. HOME -->
+  <section class="pantalla activa" data-nombre="Inicio">
+    <header class="canal">
+      <span class="marca"><svg viewBox="0 0 64 56"><use href="#corona"/></svg><b>SABELO<i>TODO</i></b></span>
+      <nav><button aria-current="page">Inicio</button><button>Noche de concurso</button><button>Pruebas</button><button>Contenidos</button><button>Récords</button><button>Ajustes</button></nav>
+    </header>
+    <div class="home">
+      <div>
+        <p class="rotulo">Esta noche, en tu salón</p>
+        <h1 class="home__titular">Una familia.<span>Una sola corona.</span></h1>
+        <p class="home__lema">Varios equipos, diez pruebas y un marcador que no perdona. ¿Quién se lleva la corona de Sabelotodo?</p>
+        <div class="home__acciones">
+          <button class="boton boton--principal">Comenzar a jugar <kbd>Intro</kbd></button>
+          <button class="boton">Ver las pruebas</button>
+        </div>
+        <div class="recientes">
+          <p class="rotulo">Lo último que habéis jugado</p>
+          <ul>
+            <li class="chip" style="--c: var(--mimica)"><i></i>Mímica Contrarreloj</li>
+            <li class="chip" style="--c: var(--desactiva)"><i></i>Desactiva la Bomba</li>
+            <li class="chip" style="--c: var(--subasta)"><i></i>La Subasta</li>
+          </ul>
+        </div>
+      </div>
+      <button class="cartel" aria-label="Noche de concurso">
+        <div class="cartel__texto">
+          <p class="rotulo" style="color: var(--oro)">El gran evento</p>
+          <p class="titular">Noche de<br>concurso</p>
+          <p style="color: var(--tinta-suave); max-width: 20em">De 2 a 4 equipos, las pruebas que elijáis y una gran final a puntos dobles.</p>
+        </div>
+        <div class="cartel__atriles">
+          <div class="atril" style="--c: var(--e1); height: calc(var(--u) * 16)">2</div>
+          <div class="atril" style="--c: var(--e2); height: calc(var(--u) * 22)">1</div>
+          <div class="atril" style="--c: var(--e3); height: calc(var(--u) * 12)">3</div>
+        </div>
+      </button>
+    </div>
+    <aside class="invitacion" aria-labelledby="inv-t">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 L24 14 L37 14 L26 22 L30 35 L20 27 L10 35 L14 22 L3 14 L16 14Z" fill="#ffc53a"/></svg>
+      <button class="cerrar" aria-label="Cerrar">×</button>
+      <h4 id="inv-t">¡La Navidad ha llegado a Sabelotodo!</h4>
+      <p>¿Jugamos con nieve, luces y un plató de fiesta? Las pruebas siguen siendo las mismas.</p>
+      <div class="fila"><button class="boton boton--principal" data-navidad="si">Activar Navidad</button><button class="boton" data-navidad="no">Ahora no</button></div>
+      <label><input type="checkbox"> Recordar mi elección</label>
+    </aside>
+  </section>
+
+  <!-- 2. CATÁLOGO -->
+  <section class="pantalla" data-nombre="Pruebas">
+    <header class="canal">
+      <span class="marca"><svg viewBox="0 0 64 56"><use href="#corona"/></svg><b>SABELO<i>TODO</i></b></span>
+      <nav><button>Inicio</button><button>Noche de concurso</button><button aria-current="page">Pruebas</button><button>Contenidos</button><button>Récords</button><button>Ajustes</button></nav>
+    </header>
+    <p class="rotulo" style="margin-top: calc(var(--u) * 2)">La parrilla · 12 pruebas</p>
+    <div class="parrilla">
+      <button class="prueba prueba--grande" style="--c: var(--pulsadores)">
+        <svg viewBox="0 0 100 80"><ellipse cx="50" cy="62" rx="40" ry="12" fill="currentColor" opacity=".3"/><ellipse cx="50" cy="44" rx="30" ry="22" fill="currentColor"/><ellipse cx="42" cy="36" rx="8" ry="5" fill="#fff8"/></svg>
+        <span class="rotulo">Reflejos · con móviles</span>
+        <h3>Pulsadores</h3>
+        <p>El más rápido contesta. Si falla, rebota a los demás.</p>
+        <div class="meta"><span>2 a 8 jugadores</span><span>· Presentador</span></div>
+      </button>
+      <button class="prueba prueba--grande" style="--c: var(--desactiva)">
+        <svg viewBox="0 0 100 90"><circle cx="45" cy="52" r="32" fill="currentColor"/><path d="M68 28 q10 -16 24 -12" stroke="currentColor" stroke-width="5" fill="none"/><circle cx="93" cy="15" r="5" fill="#ffc53a"/></svg>
+        <span class="rotulo">Tensión · por equipos</span>
+        <h3>Desactiva la Bomba</h3>
+        <p>Corta cables acertando antes de que se acabe el tiempo.</p>
+        <div class="meta"><span>1 a 4 equipos</span><span>· Presentador</span></div>
+      </button>
+      <button class="prueba prueba--media" style="--c: var(--subasta)"><span class="rotulo">Estrategia</span><h3>La Subasta</h3><p>Puja cuántas sabes… y dilas.</p></button>
+      <button class="prueba prueba--media" style="--c: var(--mimica)"><span class="rotulo">Sin hablar</span><h3>Mímica Contrarreloj</h3><p>Represéntalo antes de que se acabe el tiempo.</p></button>
+      <button class="prueba prueba--media" style="--c: var(--enigma)"><span class="rotulo">Deducción</span><h3>Enigma</h3><p>Descifra el mensaje en clave.</p></button>
+      <button class="prueba prueba--media" style="--c: var(--alturas)"><span class="rotulo">Riesgo</span><h3>Cinco alturas</h3><p>Cuanto más alto, más vale.</p></button>
+      <button class="prueba prueba--media" style="--c: var(--vetadas)"><span class="rotulo">Palabra</span><h3>Palabras vetadas</h3><p>Explícalo sin decir lo prohibido.</p></button>
+      <button class="prueba prueba--media" style="--c: var(--precio)"><span class="rotulo">Cálculo</span><h3>Sin pasarse</h3><p>Precios y cifras, sin pasarse.</p></button>
+    </div>
+  </section>
+
+  <!-- 3. PRESENTACIÓN DE UNA PRUEBA -->
+  <section class="pantalla" data-nombre="Ficha de prueba">
+    <header class="canal">
+      <span class="marca"><svg viewBox="0 0 64 56"><use href="#corona"/></svg><b>SABELO<i>TODO</i></b></span>
+      <nav><button>← Pruebas</button></nav>
+    </header>
+    <div class="ficha">
+      <div class="ficha__escena">
+        <svg viewBox="0 0 200 170" aria-hidden="true">
+          <circle cx="90" cy="100" r="62" fill="#1b1430" stroke="#b98bff" stroke-width="4"/>
+          <rect x="70" y="30" width="40" height="18" rx="4" fill="#b98bff"/>
+          <path d="M60 92 h60 M60 106 h60 M60 120 h60" stroke-width="7" stroke-linecap="round" stroke="#ff8a3d"/>
+          <path d="M60 92 h60" stroke-width="7" stroke-linecap="round" stroke="#3fb6ff" transform="translate(0 0)"/>
+          <path d="M60 120 h22 M98 120 h22" stroke-width="7" stroke-linecap="round" stroke="#ffd23f"/>
+          <path d="M110 30 q20 -24 46 -16" stroke="#e8dcb8" stroke-width="4" fill="none"/>
+          <circle cx="158" cy="14" r="7" fill="#ffc53a"/>
+        </svg>
+        <span class="cuenta">0:45</span>
+      </div>
+      <div>
+        <p class="rotulo" style="color: var(--c)">Tensión · de 1 a 4 equipos</p>
+        <h1 class="titular">Desactiva<br>la Bomba</h1>
+        <ol class="pasos">
+          <li>El presentador lee una pregunta; cada acierto corta un cable.</li>
+          <li>Cada fallo quita 10 segundos al reloj de la bomba.</li>
+          <li>Corta todos los cables antes de cero y pasa a una bomba más difícil.</li>
+        </ol>
+        <div class="ajustes">
+          <span class="chip">Equipos <b>3</b></span>
+          <span class="chip">Bombas por turno <b>3</b></span>
+          <span class="chip">Tiempo <b>60 s</b></span>
+          <span class="chip">Preguntas <b>General · mezclado</b></span>
+        </div>
+        <div class="home__acciones">
+          <button class="boton boton--principal">Jugar <kbd>Intro</kbd></button>
+          <button class="boton">Cambiar ajustes</button>
+          <button class="boton">Mis preguntas</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PLATÓ DE LA NOCHE, DURANTE UNA PRUEBA -->
+  <section class="pantalla" data-nombre="Plató: prueba">
+    <header class="cabecera">
+      <span class="marca"><svg viewBox="0 0 64 56"><use href="#corona"/></svg><b>SABELO<i>TODO</i></b></span>
+      <span class="rotulo">La noche de los Gómez · Prueba 3 de 5 · <span style="color: var(--pulsadores)">Pulsadores</span></span>
+      <span class="progreso" aria-label="Prueba 3 de 5"><i class="hecha"></i><i class="hecha"></i><i class="ahora"></i><i></i><i class="final"></i></span>
+    </header>
+    <div class="duelo">
+      <p class="pregunta"><span class="rotulo">Pregunta 7 · vale 2</span>¿Qué planeta del sistema solar tiene el día más largo que su año?</p>
+      <div class="pulsadores">
+        <div class="pulsador apagado" style="--c: var(--e1)"><span class="boton-rojo"></span><b>Los Leones</b><small>Ya ha fallado</small></div>
+        <div class="pulsador primero" style="--c: var(--e2)"><span class="boton-rojo"></span><b>Las Abuelas</b><small>Pulsó en 0,8 s</small></div>
+        <div class="pulsador" style="--c: var(--e3)"><span class="boton-rojo"></span><b>Primos FC</b><small>Preparado</small></div>
+      </div>
+    </div>
+    <div class="reloj" aria-label="8 segundos para contestar">
+      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#ffffff22" stroke-width="8" fill="none"/><circle cx="50" cy="50" r="44" stroke="#ffc53a" stroke-width="8" fill="none" stroke-dasharray="276" stroke-dashoffset="90" stroke-linecap="round"/></svg>
+      <b>6</b>
+    </div>
+    <div class="tira" aria-label="Marcador de la noche">
+      <div class="lider" style="--c: var(--e2)"><i></i>Las Abuelas <b>8</b></div>
+      <div style="--c: var(--e1)"><i></i>Los Leones <b>6</b> <small>−2</small></div>
+      <div style="--c: var(--e3)"><i></i>Primos FC <b>3</b> <small>−5</small></div>
+    </div>
+  </section>
+
+  <!-- 5. RECUENTO -->
+  <section class="pantalla" data-nombre="Plató: recuento">
+    <header class="cabecera">
+      <span class="marca"><svg viewBox="0 0 64 56"><use href="#corona"/></svg><b>SABELO<i>TODO</i></b></span>
+      <span class="rotulo">Recuento tras la prueba 3</span>
+      <span class="progreso"><i class="hecha"></i><i class="hecha"></i><i class="hecha"></i><i class="ahora"></i><i class="final"></i></span>
+    </header>
+    <div class="recuento">
+      <div class="resultado-prueba">
+        <p class="rotulo" style="color: var(--pulsadores)">Resultado de Pulsadores</p>
+        <ol>
+          <li style="--c: var(--e2)"><i></i>Las Abuelas <span style="color: var(--tinta-tenue)">· 14 puntos</span><b>+5</b></li>
+          <li style="--c: var(--e3)"><i></i>Primos FC <span style="color: var(--tinta-tenue)">· 9 puntos</span><b>+3</b></li>
+          <li style="--c: var(--e1)"><i></i>Los Leones <span style="color: var(--tinta-tenue)">· 4 puntos</span><b>+2</b></li>
+        </ol>
+        <div class="siguiente">
+          <p class="rotulo" style="color: var(--oro)">A continuación · prueba 4</p>
+          <p class="titular">Mímica Contrarreloj</p>
+        </div>
+      </div>
+      <div class="podio" aria-label="Clasificación de la noche">
+        <div class="columna"><span class="suma">+2</span><div class="barra" style="--c: var(--e1); --h: calc(var(--u) * 30); --suma: 2">8</div><b class="nombre">Los Leones</b><span class="puesto">2.º</span></div>
+        <div class="columna"><span class="suma">+5</span><div class="barra" style="--c: var(--e2); --h: calc(var(--u) * 48); --suma: 5">13</div><b class="nombre">Las Abuelas</b><span class="puesto">1.º · +5</span></div>
+        <div class="columna"><span class="suma">+3</span><div class="barra" style="--c: var(--e3); --h: calc(var(--u) * 22); --suma: 3">6</div><b class="nombre">Primos FC</b><span class="puesto">3.º</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. CORONACIÓN -->
+  <section class="pantalla" data-nombre="Coronación">
+    <div class="confeti" aria-hidden="true"></div>
+    <div class="corona">
+      <svg class="trofeo" viewBox="0 0 64 56"><use href="#corona"/></svg>
+      <p class="rotulo" style="color: var(--oro)">Campeonas de la noche</p>
+      <h1 class="titular">Las Abuelas</h1>
+      <p class="gracia">Ochenta años de experiencia no se improvisan.</p>
+      <div class="clasificacion">
+        <span class="chip" style="--c: var(--e2)"><i></i>1.º Las Abuelas · 21</span>
+        <span class="chip" style="--c: var(--e1)"><i></i>2.º Los Leones · 15</span>
+        <span class="chip" style="--c: var(--e3)"><i></i>3.º Primos FC · 10</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="guia" role="tablist" aria-label="Pantallas del prototipo"></div>
+
+<script>
+// Navegación del prototipo y adornos generados (confeti, nieve, luces)
+const pantallas = [...document.querySelectorAll(".pantalla")];
+const guia = document.querySelector(".guia");
+let actual = 0;
+function ir(n) {
+  actual = (n + pantallas.length) % pantallas.length;
+  pantallas.forEach((p, i) => p.classList.toggle("activa", i === actual));
+  [...guia.children].forEach((b, i) => b.toggleAttribute("aria-current", i === actual));
+}
+pantallas.forEach((p, i) => {
+  const b = document.createElement("button");
+  b.textContent = p.dataset.nombre;
+  b.onclick = () => ir(i);
+  guia.append(b);
+});
+const amb = document.createElement("button");
+amb.textContent = "Ambientación (N)";
+amb.onclick = () => cambiar();
+guia.append(amb);
+function cambiar(valor) {
+  const html = document.documentElement;
+  html.dataset.ambiente = valor ?? (html.dataset.ambiente === "navidad" ? "normal" : "navidad");
+}
+document.querySelectorAll("[data-navidad]").forEach((b) => (b.onclick = () => { cambiar(b.dataset.navidad === "si" ? "navidad" : "normal"); b.closest(".invitacion").remove(); }));
+document.querySelector(".invitacion .cerrar").onclick = (e) => e.target.closest(".invitacion").remove();
+addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") ir(actual + 1);
+  if (e.key === "ArrowLeft") ir(actual - 1);
+  if (e.key.toLowerCase() === "n") cambiar();
+});
+ir(0);
+const colores = ["var(--e1)", "var(--e2)", "var(--e3)", "var(--e4)", "var(--oro)"];
+const lluvia = (caja, n, f) => { for (let i = 0; i < n; i++) { const p = document.createElement("i"); f(p, i); caja.append(p); } };
+lluvia(document.querySelector(".confeti"), 70, (p) => p.style.cssText = `left:${Math.random() * 100}%;--c:${colores[Math.floor(Math.random() * 5)]};--t:${3 + Math.random() * 3}s;--d:${-Math.random() * 6}s`);
+lluvia(document.querySelector(".nieve"), 60, (p) => p.style.cssText = `left:${Math.random() * 100}%;--t:${8 + Math.random() * 8}s;--d:${-Math.random() * 16}s`);
+lluvia(document.querySelector(".guirnalda"), 28, (p, i) => p.style.cssText = `--c:${["#ffd766", "#ffb4b4", "#bfe3ff", "#fff3c4"][i % 4]};--y:${Math.sin(i / 2.2)};--d:${-(i % 3) * 0.5}s`);
+</script>
+</body>
+</html>

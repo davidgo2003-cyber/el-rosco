@@ -4,7 +4,17 @@ import { opcionesPara, sortearReto } from "../datos/retos";
 import { sortearTema, type TemaSubasta } from "../datos/subasta";
 import { barajarPalabras, type PalabraMimica } from "../datos/mimica";
 import { sortearTablero, type CategoriaAltura, type Tablero } from "../datos/alturas";
-import { juntarAlturas, juntarMimica, juntarSubasta, SIN_PROPIOS, type JuegosPropios } from "../datos/propios";
+import {
+  juntarAlturas,
+  juntarMimica,
+  juntarPrecios,
+  juntarSubasta,
+  juntarVetadas,
+  SIN_PROPIOS,
+  type JuegosPropios
+} from "../datos/propios";
+import { barajarPrecios, type ObjetoPrecio } from "../datos/precios";
+import { barajarVetadas, type TarjetaVetada } from "../datos/vetadas";
 import { esCorrecta } from "../datos/correccion";
 import type { Casilla, Formacion } from "../datos/formaciones";
 import { FUTBOLISTAS, sortearOnce } from "../datos/futbol";
@@ -53,7 +63,13 @@ export interface Sesion {
   motor: Motor;
   tematicas: Readable<readonly string[]>;
   /** Lo del juego más lo propio de La Subasta, Mímica y Cinco alturas. */
-  contenidos: Readable<{ subasta: TemaSubasta[]; mimica: PalabraMimica[]; alturas: CategoriaAltura[] }>;
+  contenidos: Readable<{
+    subasta: TemaSubasta[];
+    mimica: PalabraMimica[];
+    alturas: CategoriaAltura[];
+    vetadas: TarjetaVetada[];
+    precios: ObjetoPrecio[];
+  }>;
   /** Últimos ajustes usados. Se conservan al volver al inicio. */
   ajustes: Readable<Ajustes>;
   /**
@@ -86,6 +102,10 @@ export interface Sesion {
   barajarMimica(filtro: Filtro): PalabraMimica[];
   /** Un tablero de Cinco alturas. Las cartas se apuntan como vistas al elegirlas. */
   sortearAlturas(tematica: string): Tablero;
+  /** Las tarjetas de Palabras vetadas en el orden en que saldrán. No apunta ninguna como vista. */
+  barajarVetadas(filtro: Filtro): TarjetaVetada[];
+  /** Los objetos de Sin pasarse en el orden en que saldrán. No apunta ninguno como visto. */
+  barajarPrecios(tematica: string): ObjetoPrecio[];
 }
 
 /** Recuerdo de las preguntas que ya han salido, aunque se cierre la app. */
@@ -116,7 +136,9 @@ export function crearSesion(
   const contenidos = derived(juegos, (j) => ({
     subasta: juntarSubasta(j.subasta),
     mimica: juntarMimica(j.mimica),
-    alturas: juntarAlturas(j.alturas)
+    alturas: juntarAlturas(j.alturas),
+    vetadas: juntarVetadas(j.vetadas),
+    precios: juntarPrecios(j.precios)
   }));
   const ajustes = writable<Ajustes>({
     juego: "rosco",
@@ -171,6 +193,8 @@ export function crearSesion(
     contenidos,
     barajarMimica: (filtro) => barajarPalabras(get(contenidos).mimica, filtro, vistas),
     sortearAlturas: (tematica) => sortearTablero(get(contenidos).alturas, tematica, vistas),
+    barajarVetadas: (filtro) => barajarVetadas(get(contenidos).vetadas, filtro, vistas),
+    barajarPrecios: (tematica) => barajarPrecios(get(contenidos).precios, tematica, vistas),
 
     sacarTema(tematica, usados) {
       const tema = sortearTema(get(contenidos).subasta, tematica, usados, vistas);

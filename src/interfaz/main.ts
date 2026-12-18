@@ -22,6 +22,7 @@ import "./estilos/mimica.css";
 import "./estilos/desactiva.css";
 import "./estilos/enigma.css";
 import "./estilos/alturas.css";
+import "./estilos/precio.css";
 import "./estilos/preguntas.css";
 import "./estilos/menu.css";
 import "./estilos/estadisticas.css";

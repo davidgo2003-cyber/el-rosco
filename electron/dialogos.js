@@ -53,7 +53,9 @@ const CONTENIDOS = {
   futbolistas: { titulo: "futbolistas", limpiar: limpiarFutbolistas },
   subasta: { titulo: "temas de La Subasta", limpiar: limpiarUno("subasta") },
   mimica: { titulo: "palabras de Mímica", limpiar: limpiarUno("mimica") },
-  alturas: { titulo: "categorías de Cinco alturas", limpiar: limpiarUno("alturas") }
+  alturas: { titulo: "categorías de Cinco alturas", limpiar: limpiarUno("alturas") },
+  vetadas: { titulo: "tarjetas de Palabras vetadas", limpiar: limpiarUno("vetadas") },
+  precios: { titulo: "objetos de Sin pasarse", limpiar: limpiarUno("precios") }
 };
 
 /** Como importarPreguntas, para cualquier contenido. Lo revisa la interfaz. */

@@ -1,0 +1,98 @@
+[
+  {
+    "categoria": "Animales",
+    "tematica": "general",
+    "tarjetas": [
+      { "palabra": "Perro", "vetadas": ["Ladrar", "Gato", "Mascota", "Hueso"], "dificultad": 1 },
+      { "palabra": "Elefante", "vetadas": ["Trompa", "Grande", "Colmillos", "África"], "dificultad": 1 },
+      { "palabra": "Jirafa", "vetadas": ["Cuello", "Largo", "Manchas", "Alta"], "dificultad": 1 },
+      { "palabra": "Pingüino", "vetadas": ["Hielo", "Ave", "Frío", "Blanco y negro"], "dificultad": 1 },
+      { "palabra": "Abeja", "vetadas": ["Miel", "Picar", "Insecto", "Flor"], "dificultad": 1 },
+      { "palabra": "Camaleón", "vetadas": ["Color", "Lengua", "Reptil", "Cambiar"], "dificultad": 2 },
+      { "palabra": "Canguro", "vetadas": ["Saltar", "Bolsa", "Australia", "Cría"], "dificultad": 2 },
+      { "palabra": "Murciélago", "vetadas": ["Volar", "Noche", "Cueva", "Vampiro"], "dificultad": 2 },
+      { "palabra": "Pulpo", "vetadas": ["Tentáculos", "Ocho", "Mar", "Tinta"], "dificultad": 2 },
+      { "palabra": "Oso perezoso", "vetadas": ["Lento", "Árbol", "Dormir", "Colgado"], "dificultad": 3 },
+      { "palabra": "Ornitorrinco", "vetadas": ["Pico", "Pato", "Huevos", "Australia"], "dificultad": 3 }
+    ]
+  },
+  {
+    "categoria": "Casa",
+    "tematica": "general",
+    "tarjetas": [
+      { "palabra": "Nevera", "vetadas": ["Frío", "Comida", "Cocina", "Congelador"], "dificultad": 1 },
+      { "palabra": "Almohada", "vetadas": ["Cama", "Cabeza", "Dormir", "Funda"], "dificultad": 1 },
+      { "palabra": "Escoba", "vetadas": ["Barrer", "Suelo", "Bruja", "Polvo"], "dificultad": 1 },
+      { "palabra": "Ventana", "vetadas": ["Cristal", "Abrir", "Mirar", "Persiana"], "dificultad": 1 },
+      { "palabra": "Lavadora", "vetadas": ["Ropa", "Lavar", "Agua", "Tambor"], "dificultad": 1 },
+      { "palabra": "Microondas", "vetadas": ["Calentar", "Cocina", "Minutos", "Plato"], "dificultad": 2 },
+      { "palabra": "Enchufe", "vetadas": ["Pared", "Luz", "Electricidad", "Cable"], "dificultad": 2 },
+      { "palabra": "Grifo", "vetadas": ["Agua", "Abrir", "Lavabo", "Fregadero"], "dificultad": 2 },
+      { "palabra": "Felpudo", "vetadas": ["Puerta", "Pies", "Entrada", "Limpiar"], "dificultad": 3 },
+      { "palabra": "Perchero", "vetadas": ["Abrigo", "Colgar", "Entrada", "Gancho"], "dificultad": 3 }
+    ]
+  },
+  {
+    "categoria": "Deportes",
+    "tematica": "general",
+    "tarjetas": [
+      { "palabra": "Fútbol", "vetadas": ["Balón", "Gol", "Portero", "Equipo"], "dificultad": 1 },
+      { "palabra": "Natación", "vetadas": ["Piscina", "Agua", "Nadar", "Bañador"], "dificultad": 1 },
+      { "palabra": "Tenis", "vetadas": ["Raqueta", "Pelota", "Red", "Pista"], "dificultad": 1 },
+      { "palabra": "Baloncesto", "vetadas": ["Canasta", "Balón", "Altos", "Encestar"], "dificultad": 1 },
+      { "palabra": "Ciclismo", "vetadas": ["Bicicleta", "Pedalear", "Etapa", "Carrera"], "dificultad": 2 },
+      { "palabra": "Esquí", "vetadas": ["Nieve", "Montaña", "Bastones", "Pista"], "dificultad": 2 },
+      { "palabra": "Ajedrez", "vetadas": ["Tablero", "Rey", "Jaque", "Piezas"], "dificultad": 2 },
+      { "palabra": "Maratón", "vetadas": ["Correr", "Kilómetros", "Carrera", "Larga"], "dificultad": 2 },
+      { "palabra": "Esgrima", "vetadas": ["Espada", "Careta", "Florete", "Tocado"], "dificultad": 3 },
+      { "palabra": "Surf", "vetadas": ["Ola", "Tabla", "Mar", "Playa"], "dificultad": 3 }
+    ]
+  },
+  {
+    "categoria": "Comida",
+    "tematica": "general",
+    "tarjetas": [
+      { "palabra": "Pizza", "vetadas": ["Italia", "Queso", "Horno", "Masa"], "dificultad": 1 },
+      { "palabra": "Helado", "vetadas": ["Frío", "Cucurucho", "Verano", "Bola"], "dificultad": 1 },
+      { "palabra": "Tortilla", "vetadas": ["Huevo", "Patata", "Sartén", "Cebolla"], "dificultad": 1 },
+      { "palabra": "Plátano", "vetadas": ["Amarillo", "Fruta", "Mono", "Pelar"], "dificultad": 1 },
+      { "palabra": "Paella", "vetadas": ["Arroz", "Valencia", "Marisco", "Sartén"], "dificultad": 1 },
+      { "palabra": "Gazpacho", "vetadas": ["Tomate", "Frío", "Sopa", "Andalucía"], "dificultad": 2 },
+      { "palabra": "Palomitas", "vetadas": ["Maíz", "Cine", "Microondas", "Explotar"], "dificultad": 2 },
+      { "palabra": "Churros", "vetadas": ["Chocolate", "Desayuno", "Freír", "Masa"], "dificultad": 2 },
+      { "palabra": "Croqueta", "vetadas": ["Bechamel", "Jamón", "Freír", "Pan rallado"], "dificultad": 3 },
+      { "palabra": "Sushi", "vetadas": ["Japón", "Arroz", "Pescado", "Palillos"], "dificultad": 3 }
+    ]
+  },
+  {
+    "categoria": "Lugares",
+    "tematica": "general",
+    "tarjetas": [
+      { "palabra": "Playa", "vetadas": ["Arena", "Mar", "Verano", "Toalla"], "dificultad": 1 },
+      { "palabra": "Hospital", "vetadas": ["Médico", "Enfermo", "Ambulancia", "Urgencias"], "dificultad": 1 },
+      { "palabra": "Colegio", "vetadas": ["Profesor", "Niños", "Clase", "Recreo"], "dificultad": 1 },
+      { "palabra": "Biblioteca", "vetadas": ["Libros", "Silencio", "Leer", "Préstamo"], "dificultad": 2 },
+      { "palabra": "Aeropuerto", "vetadas": ["Avión", "Maleta", "Volar", "Pista"], "dificultad": 2 },
+      { "palabra": "Museo", "vetadas": ["Cuadros", "Arte", "Exposición", "Visitar"], "dificultad": 2 },
+      { "palabra": "Faro", "vetadas": ["Luz", "Barcos", "Costa", "Torre"], "dificultad": 3 },
+      { "palabra": "Desierto", "vetadas": ["Arena", "Calor", "Camello", "Seco"], "dificultad": 3 }
+    ]
+  },
+  {
+    "categoria": "Navidad",
+    "tematica": "navidad",
+    "tarjetas": [
+      { "palabra": "Turrón", "vetadas": ["Almendra", "Dulce", "Duro", "Blando"], "dificultad": 1 },
+      { "palabra": "Belén", "vetadas": ["Figuras", "Pesebre", "Portal", "Pastores"], "dificultad": 1 },
+      { "palabra": "Muñeco de nieve", "vetadas": ["Zanahoria", "Bufanda", "Frío", "Bolas"], "dificultad": 1 },
+      { "palabra": "Árbol de Navidad", "vetadas": ["Bolas", "Estrella", "Abeto", "Luces"], "dificultad": 1 },
+      { "palabra": "Villancico", "vetadas": ["Canción", "Cantar", "Pandereta", "Zambomba"], "dificultad": 2 },
+      { "palabra": "Uvas", "vetadas": ["Doce", "Campanadas", "Nochevieja", "Fruta"], "dificultad": 2 },
+      { "palabra": "Roscón", "vetadas": ["Reyes", "Sorpresa", "Haba", "Nata"], "dificultad": 2 },
+      { "palabra": "Cabalgata", "vetadas": ["Reyes", "Carrozas", "Caramelos", "Desfile"], "dificultad": 2 },
+      { "palabra": "Polvorón", "vetadas": ["Deshacer", "Dulce", "Almendra", "Harina"], "dificultad": 3 },
+      { "palabra": "Lotería", "vetadas": ["Gordo", "Número", "Premio", "Bombo"], "dificultad": 3 },
+      { "palabra": "Muérdago", "vetadas": ["Beso", "Planta", "Colgar", "Puerta"], "dificultad": 3 }
+    ]
+  }
+]

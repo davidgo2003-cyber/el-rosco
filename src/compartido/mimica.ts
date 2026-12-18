@@ -1,4 +1,4 @@
-/* Lo que enseña una partida de Mímica Contrarreloj en la pantalla grande. */
+/* Lo que enseña una partida de Mímica Contrarreloj o de Palabras vetadas en la pantalla grande. */
 import type { Cara } from "../datos/grupo";
 import { equipoEnJuego, type EstadoMimica, type PasoMimica } from "../motor/mimica";
 import type { Fase } from "../motor/tipos";
@@ -10,7 +10,7 @@ import type { Decorado } from "./vista";
  * Al añadir un campo, hay que añadirlo también en electron/minijuegos.js.
  */
 export interface VistaMimica {
-  minijuego: "mimica";
+  minijuego: "mimica" | "vetadas";
   decorado: Decorado;
   fase: Exclude<Fase, "configuracion">;
   equipos: { nombre: string; cara: Cara; puntos: number }[];
@@ -26,6 +26,10 @@ export interface VistaMimica {
   aciertos: string[];
   /** Solo con el turno acabado. */
   pasadas: string[] | null;
+  /** Palabras vetadas: cuántas veces se ha dicho una vetada en el turno (cada una resta 1). */
+  castigos: number;
+  /** Palabras vetadas: las que se perdieron por decir una vetada. Solo con el turno acabado. */
+  vetadas: string[] | null;
   /** La que se estaba actuando cuando se acabó el tiempo. Solo con el turno acabado. */
   enElAire: string | null;
   segundos: number;
@@ -39,7 +43,8 @@ export function crearVistaMimica(
   estado: EstadoMimica,
   equipos: readonly { nombre: string; cara: Cara }[],
   mazo: readonly { palabra: string; categoria: string }[],
-  decorado: Decorado
+  decorado: Decorado,
+  juego: VistaMimica["minijuego"] = "mimica"
 ): VistaMimica | null {
   const { fase, paso, empatados, ganadores } = estado;
   if (fase === "configuracion") return null;
@@ -48,7 +53,7 @@ export function crearVistaMimica(
   const palabra = (n: number) => mazo[n]?.palabra ?? "";
   const acabado = paso === "resultado";
   return {
-    minijuego: "mimica",
+    minijuego: juego,
     decorado,
     fase,
     equipos: estado.equipos.map(({ puntos }, i) => ({
@@ -64,6 +69,8 @@ export function crearVistaMimica(
     categoria: paso === "actuando" ? (mazo[estado.palabra]?.categoria ?? "") : "",
     aciertos: estado.aciertos.map(palabra),
     pasadas: acabado ? estado.pasadas.map(palabra) : null,
+    castigos: estado.vetadas.length,
+    vetadas: acabado ? estado.vetadas.map(palabra) : null,
     enElAire: acabado ? palabra(estado.palabra) || null : null,
     segundos: paso === "preparado" ? Math.ceil(estado.duracionMs / 1000) : Math.ceil(estado.restanteMs / 1000),
     duracion: Math.ceil(estado.duracionMs / 1000),

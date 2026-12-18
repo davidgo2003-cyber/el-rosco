@@ -1,14 +1,9 @@
 <script module lang="ts">
   import type { Nivel } from "../datos/banco";
-  // Se conservan al salir y volver, hasta que se cierra la app
-  const elegidos = $state({
-    tematica: "general",
-    nivel: "mezclado" as Nivel,
-    turnos: 2,
-    segundos: 60,
-    cuantos: 2,
-    nombres: ["", "", "", ""]
-  });
+  // Se conservan al salir y volver, hasta que se cierra la app. Cada juego (Mímica y Palabras vetadas), los suyos
+  const nuevos = () => ({ tematica: "general", nivel: "mezclado" as Nivel, turnos: 2, segundos: 60, cuantos: 2, nombres: ["", "", "", ""] });
+  const deMimica = $state(nuevos());
+  const deVetadas = $state(nuevos());
 </script>
 
 <script lang="ts">
@@ -21,6 +16,7 @@
   import type { Decorado } from "../compartido/vista";
   import { alternarNombre, MAX_NOMBRE, repartirCaras, type Cara, type Grupo } from "../datos/grupo";
   import { type PalabraMimica } from "../datos/mimica";
+  import type { TarjetaVetada } from "../datos/vetadas";
   import { claveDe } from "../datos/puntuaciones";
   import { crearMotorDe } from "../motor/motor";
   import {
@@ -46,7 +42,9 @@
     noche?: { equipos: readonly string[]; terminar: (resultado: { marcas: number[]; ganadores: number[] }) => void };
     /** Abrir el editor de su contenido o crearlo con IA. */
     contenidos?: { editar: () => void; crearConIA: () => void };
-    sesion: Pick<Sesion, "barajarMimica" | "apuntarVistas">;
+    sesion: Pick<Sesion, "barajarMimica" | "barajarVetadas" | "apuntarVistas">;
+    /** Mímica Contrarreloj o Palabras vetadas, que comparten reglas y pantalla. */
+    juego?: "mimica" | "vetadas";
     /** Las del juego más las propias. */
     tematicas: readonly string[];
     grupo: Grupo;
@@ -58,7 +56,17 @@
     alternarPantalla: () => void;
     alternarSilencio: () => void;
   }
-  const { noche, contenidos, sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
+  const { juego = "mimica", noche, contenidos, sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
+
+  // svelte-ignore state_referenced_locally
+  const elegidos = juego === "vetadas" ? deVetadas : deMimica;
+  // svelte-ignore state_referenced_locally
+  const vetadas = juego === "vetadas";
+  const TEXTOS = vetadas
+    ? { titulo: "Palabras vetadas", lema: "Explícala sin decir las palabras prohibidas", quien: "explica", que: "tus tarjetas" }
+    : { titulo: "Mímica Contrarreloj", lema: "Represéntalo sin hablar antes de que se acabe el tiempo", quien: "representa", que: "tus palabras" };
+  const barajar = (filtro: { tematica: string; nivel: Nivel }): (PalabraMimica | TarjetaVetada)[] =>
+    vetadas ? sesion.barajarVetadas(filtro) : sesion.barajarMimica(filtro);
 
   $effect.pre(() => {
     if (!tematicas.includes(elegidos.tematica)) elegidos.tematica = tematicas[0]!;
@@ -88,7 +96,7 @@
     if (resultado) noche?.terminar(resultado);
   }
   let equipos = $state.raw<{ id: string; nombre: string; cara: Cara }[]>([]);
-  let mazo = $state.raw<PalabraMimica[]>([]);
+  let mazo = $state.raw<(PalabraMimica | TarjetaVetada)[]>([]);
 
   // ---- Preparar ----
   const escritos = $derived(elegidos.nombres.slice(0, elegidos.cuantos));
@@ -112,7 +120,7 @@
       .map((e) => ({ e, orden: Math.random() }))
       .sort((a, b) => a.orden - b.orden)
       .map(({ e }) => e);
-    mazo = sesion.barajarMimica(filtro());
+    mazo = barajar(filtro());
     const { turnos, segundos } = elegidos;
     motor.enviar({ tipo: "configurar", equipos: equipos.map((e) => e.id), turnos, segundos });
   }
@@ -127,6 +135,7 @@
   const paso = $derived($partida.paso);
   const actuando = $derived(paso === "actuando" && fase === "jugando");
   const palabra = $derived(mazo[$partida.palabra] ?? null);
+  const prohibidas = $derived(palabra && "vetadas" in palabra ? (palabra as TarjetaVetada).vetadas : null);
   const actua = $derived(equipos.find((e) => e.id === equipoEnJuego($partida)) ?? null);
 
   // Cada palabra que se enseña queda apuntada; si el mazo se acaba, se baraja otro detrás
@@ -135,7 +144,7 @@
     const numero = $partida.palabra;
     if (!actuando) return;
     untrack(() => {
-      if (numero >= mazo.length - 5) mazo = [...mazo, ...sesion.barajarMimica(filtro())];
+      if (numero >= mazo.length - 5) mazo = [...mazo, ...barajar(filtro())];
       if (numero === apuntada || !mazo[numero]) return;
       apuntada = numero;
       sesion.apuntarVistas([mazo[numero].id]);
@@ -145,6 +154,9 @@
   function acertar() {
     motor.enviar({ tipo: "acierto" });
   }
+  function vetar() {
+    motor.enviar({ tipo: "vetada" });
+  }
   function pasar() {
     const antes = $partida.pasadas.length;
     motor.enviar({ tipo: "pasar" });
@@ -153,12 +165,13 @@
 
   /** Las palabras del turno, para el repaso del presentador. */
   const delTurno = $derived([
-    ...$partida.aciertos.map((n) => ({ n, acertada: true })),
-    ...$partida.pasadas.map((n) => ({ n, acertada: false }))
+    ...$partida.aciertos.map((n) => ({ n, acertada: true, vetada: false })),
+    ...$partida.pasadas.map((n) => ({ n, acertada: false, vetada: false })),
+    ...$partida.vetadas.map((n) => ({ n, acertada: false, vetada: true }))
   ].sort((a, b) => a.n - b.n));
 
   // ---- Lo que se ve ----
-  const vista = $derived(crearVistaMimica($partida, equipos, mazo, decorado));
+  const vista = $derived(crearVistaMimica($partida, equipos, mazo, decorado, juego));
   // El motor avisa diez veces por segundo: solo se publica si cambia algo de lo que se ve
   const enTexto = $derived(JSON.stringify(vista));
   let previa: VistaMimica | null = null;
@@ -189,6 +202,7 @@
       motor.enviar({ tipo: fase === "jugando" ? "pausar" : "reanudar" });
     } else if (actuando && (tecla === "a" || tecla === "arrowright")) acertar();
     else if (actuando && (tecla === " " || tecla === "arrowleft")) pasar();
+    else if (actuando && vetadas && tecla === "v") vetar();
     else if (tecla !== "enter") return;
     else if (fase === "listo") motor.enviar({ tipo: "empezar" });
     else if (fase === "pausa") motor.enviar({ tipo: "reanudar" });
@@ -214,8 +228,8 @@
 {#if fase === "configuracion"}
   <form class="inicio inicio--arbol" autocomplete="off" onsubmit={alEnviar}>
     <header>
-      <h1 class="inicio__titulo inicio__titulo--largo">Mímica Contrarreloj</h1>
-      <p class="inicio__modo">Represéntalo sin hablar antes de que se acabe el tiempo</p>
+      <h1 class="inicio__titulo inicio__titulo--largo">{TEXTOS.titulo}</h1>
+      <p class="inicio__modo">{TEXTOS.lema}</p>
     </header>
 
     <fieldset class="campo">
@@ -255,7 +269,7 @@
           {/each}
         </select>
       </div>
-      {#if contenidos}<AccesosContenido {...contenidos} que="tus palabras" />{/if}
+      {#if contenidos}<AccesosContenido {...contenidos} que={TEXTOS.que} />{/if}
       <fieldset class="campo">
         <legend class="campo__nombre">Nivel</legend>
         <div class="opciones">
@@ -307,17 +321,22 @@
         <p class="tarjeta-mimica__ayuda">Partida terminada.</p>
       {:else if paso === "preparado"}
         <p class="tarjeta-mimica__ayuda">
-          Que salga quien representa de <strong>{actua?.nombre}</strong> y mire aquí. La palabra aparece al pulsar «¡Adelante!».
+          Que salga quien {TEXTOS.quien} de <strong>{actua?.nombre}</strong> y mire aquí. La {vetadas ? "tarjeta" : "palabra"} aparece al pulsar «¡Adelante!».
         </p>
       {:else if paso === "actuando" && palabra}
         <span class="tarjeta-mimica__categoria">{palabra.categoria}</span>
         {#key $partida.palabra}
           <strong class="tarjeta-mimica__palabra">{fase === "pausa" ? "En pausa" : palabra.palabra}</strong>
+          {#if prohibidas && fase !== "pausa"}
+            <ul class="tarjeta-mimica__vetadas" aria-label="Palabras vetadas">
+              {#each prohibidas as v (v)}<li>{v}</li>{/each}
+            </ul>
+          {/if}
         {/key}
       {:else if paso === "resultado"}
         <ul class="tarjeta-mimica__repaso" aria-label="Palabras del turno">
-          {#each delTurno as { n, acertada } (n)}
-            <li data-acertada={acertada}>{mazo[n]?.palabra}</li>
+          {#each delTurno as { n, acertada, vetada } (n)}
+            <li data-acertada={acertada}>{mazo[n]?.palabra}{vetada ? " (vetada, −1)" : ""}</li>
           {/each}
           {#if palabra}<li data-aire="true">{palabra.palabra} (sin acabar)</li>{/if}
         </ul>
@@ -341,6 +360,7 @@
         {@render boton("¡Adelante!", "Intro", "btn--acierto", () => motor.enviar({ tipo: "arrancar" }))}
       {:else if paso === "actuando"}
         {@render boton("Pasar", "Espacio", "btn--pasar", pasar)}
+        {#if vetadas}{@render boton("¡Vetada!", "V", "btn--fallo", vetar)}{/if}
         {@render boton("¡Acertada!", "A", "btn--acierto", acertar)}
       {:else}
         {@render boton($partida.turno + 1 < ($partida.empatados?.length ?? $partida.turnos * equipos.length) ? "Siguiente equipo" : "Ver el resultado", "Intro", "btn--acierto", () => motor.enviar({ tipo: "siguiente" }))}

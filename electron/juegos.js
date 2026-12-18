@@ -1,9 +1,11 @@
-// Revisa los contenidos propios de La Subasta, Mímica y Cinco alturas (archivo juegos.json).
+// Revisa los contenidos propios de La Subasta, Mímica, Cinco alturas, Palabras vetadas y Sin pasarse (archivo juegos.json).
 // Aquí se comprueban los tipos y tamaños; las reglas del juego están en src/datos/propios.ts.
 const { esLista, esTexto } = require("./preguntas");
 
 const MAX = 500;
 const esObjeto = (dato) => dato !== null && typeof dato === "object" && !Array.isArray(dato);
+/** Un texto que puede ir vacío (la pista o la unidad de Sin pasarse). */
+const hastaN = (valor, maximo) => typeof valor === "string" && valor.length <= maximo;
 const textos = (lista, max, largo) => esLista(lista, max) && lista.every((t) => esTexto(t, largo));
 
 function copiarTema(t) {
@@ -36,9 +38,35 @@ function copiarCategoria(c) {
   return { categoria: c.categoria, tematica: c.tematica, alturas };
 }
 
-const COPIAR = { subasta: copiarTema, mimica: copiarGrupo, alturas: copiarCategoria };
+function copiarVetadas(g) {
+  if (!esObjeto(g) || !esTexto(g.categoria, 60) || !esTexto(g.tematica, 60) || !esLista(g.tarjetas, 300)) return null;
+  const tarjetas = g.tarjetas.map((t) =>
+    esObjeto(t) && esTexto(t.palabra, 80) && textos(t.vetadas, 8, 60) && [1, 2, 3].includes(t.dificultad)
+      ? { palabra: t.palabra, vetadas: [...t.vetadas], dificultad: t.dificultad }
+      : null
+  );
+  return tarjetas.includes(null) ? null : { categoria: g.categoria, tematica: g.tematica, tarjetas };
+}
 
-/** Copia limpia de los tres juegos, o null si algo no es válido. Lo que falte, vacío. */
+function copiarPrecios(g) {
+  if (!esObjeto(g) || !esTexto(g.categoria, 60) || !esTexto(g.tematica, 60) || !esLista(g.objetos, 300)) return null;
+  const objetos = g.objetos.map((o) =>
+    esObjeto(o) &&
+    esTexto(o.objeto, 120) &&
+    hastaN(o.pista ?? "", 200) &&
+    hastaN(o.unidad ?? "", 20) &&
+    Number.isInteger(o.cifra) &&
+    o.cifra >= 0 &&
+    o.cifra <= 10_000_000_000
+      ? { objeto: o.objeto, pista: o.pista ?? "", cifra: o.cifra, unidad: o.unidad ?? "" }
+      : null
+  );
+  return objetos.includes(null) ? null : { categoria: g.categoria, tematica: g.tematica, objetos };
+}
+
+const COPIAR = { subasta: copiarTema, mimica: copiarGrupo, alturas: copiarCategoria, vetadas: copiarVetadas, precios: copiarPrecios };
+
+/** Copia limpia de todos los juegos, o null si algo no es válido. Lo que falte, vacío. */
 function limpiarJuegos(dato) {
   if (!esObjeto(dato)) return null;
   const limpio = {};

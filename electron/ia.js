@@ -172,7 +172,20 @@ Juego: Cinco alturas. Un tablero de categorías con cinco alturas de dificultad:
 - "cartas": exactamente 3 por altura (15 en total), todas de la categoría.
 - "pregunta": una pregunta de 160 caracteres como mucho, que se entienda al oírla una vez y que tenga una única respuesta. No puede contener la respuesta.
 - "respuesta": corta, de 40 caracteres como mucho.
-- La dificultad tiene que subir de verdad de una altura a la siguiente.`
+- La dificultad tiene que subir de verdad de una altura a la siguiente.`,
+  vetadas: `${COMUNES}
+
+Juego: Palabras vetadas. Alguien explica una palabra a su equipo sin poder decir otras cuatro, las vetadas.
+- "tarjetas": 24 tarjetas de la categoría, sin palabras repetidas. "palabra": una palabra o expresión corta (hasta tres palabras).
+- "vetadas": exactamente 4, las que más ayudarían a explicarla. Ninguna puede ser la propia palabra ni repetirse.
+- "dificultad": 1 fácil de explicar, 2 media, 3 difícil. Más o menos un tercio de cada.`,
+  precios: `${COMUNES}
+
+Juego: Sin pasarse. Sale algo que se puede contar o medir y los equipos dicen una cifra; gana quien más se acerca sin pasarse.
+- "objetos": 20 cartas de la categoría. Pueden ser precios o cualquier otra cifra exacta y que no cambie: cuántos huesos tiene el cuerpo, metros de una montaña, en qué año pasó algo, patas de un animal... Elige lo que mejor encaje con la categoría y, si cabe, mezcla.
+- "objeto": lo que hay que adivinar, dicho sin pregunta («Un kilo de manzanas», «Huesos del cuerpo de un adulto», «Llegada de Colón a América»). "pista": un detalle corto que ayuda («En el supermercado», «¿En qué año?»), o vacía.
+- "cifra": un número entero. Un precio, el habitual en España hoy en euros redondeados; cualquier otra, un dato comprobado, nunca un récord que se pueda batir ni algo que dependa del año en curso. Si no hay una cifra clara, no pongas esa carta.
+- "unidad": lo que va detrás de la cifra («€», «huesos», «metros», «km/h»); vacía si es un año.`
 };
 
 const ESQUEMAS_JUEGOS = {
@@ -228,10 +241,46 @@ const ESQUEMAS_JUEGOS = {
     },
     required: ["cartas"],
     additionalProperties: false
+  },
+  vetadas: {
+    type: "object",
+    properties: {
+      tarjetas: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            palabra: { type: "string" },
+            vetadas: { type: "array", items: { type: "string" } },
+            dificultad: { type: "integer", enum: [1, 2, 3] }
+          },
+          required: ["palabra", "vetadas", "dificultad"],
+          additionalProperties: false
+        }
+      }
+    },
+    required: ["tarjetas"],
+    additionalProperties: false
+  },
+  precios: {
+    type: "object",
+    properties: {
+      objetos: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: { objeto: { type: "string" }, pista: { type: "string" }, cifra: { type: "integer" }, unidad: { type: "string" } },
+          required: ["objeto", "pista", "cifra", "unidad"],
+          additionalProperties: false
+        }
+      }
+    },
+    required: ["objetos"],
+    additionalProperties: false
   }
 };
 
-/** Petición de La Subasta, Mímica o Cinco alturas: el tema, para quién y lo que ya hay. */
+/** Petición de un juego con contenidos propios: el tema, para quién y lo que ya hay. */
 const esPeticionJuego = (juego) => (p) =>
   p !== null &&
   typeof p === "object" &&
@@ -278,7 +327,9 @@ const ENCARGOS = {
   },
   subasta: encargoDe("subasta", null, /"respuesta"\s*:\s*"([^"]+)"/gu),
   mimica: encargoDe("mimica", "palabras", /"palabra"\s*:\s*"([^"]+)"/gu),
-  alturas: encargoDe("alturas", "cartas", /"respuesta"\s*:\s*"([^"]+)"/gu)
+  alturas: encargoDe("alturas", "cartas", /"respuesta"\s*:\s*"([^"]+)"/gu),
+  vetadas: encargoDe("vetadas", "tarjetas", /"palabra"\s*:\s*"([^"]+)"/gu),
+  precios: encargoDe("precios", "objetos", /"objeto"\s*:\s*"([^"]+)"/gu)
 };
 
 /** Traduce un error del SDK a un código que la interfaz sabe explicar. */
@@ -400,7 +451,7 @@ function crearIA(avisarAvance) {
     pedirFutbolistas: (peticion) => pedir(ENCARGOS.futbol, peticion),
     /** Un tema de La Subasta, una categoría de Mímica o una de Cinco alturas. */
     pedirJuego: (peticion) =>
-      ["subasta", "mimica", "alturas"].includes(peticion?.juego)
+      ["subasta", "mimica", "alturas", "vetadas", "precios"].includes(peticion?.juego)
         ? pedir(ENCARGOS[peticion.juego], peticion)
         : Promise.resolve({ bien: false, error: "peticion" }),
 

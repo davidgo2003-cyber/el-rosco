@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { efectosDeMimica } from "./gestos";
 
-const base: Parameters<typeof efectosDeMimica>[1] = { fase: "jugando", turno: 0, paso: "actuando", aciertos: [], segundos: 30, desempate: false, enJuego: 0 };
+const base: Parameters<typeof efectosDeMimica>[1] = { fase: "jugando", turno: 0, paso: "actuando", aciertos: [],
+  castigos: 0, segundos: 30, desempate: false, enJuego: 0 };
 
 describe("sonidos de Mímica", () => {
   it("suena el acierto, la cuenta atrás y el final del tiempo", () => {

@@ -373,7 +373,7 @@ const MAX_PALABRAS_TURNO = 200;
 
 function limpiarMimica(dato) {
   const { fase, equipos, turno, turnos, desempate, enJuego, paso, categoria, aciertos, pasadas, enElAire } = dato;
-  const { segundos, duracion, empatados, ganadores } = dato;
+  const { castigos, vetadas, segundos, duracion, empatados, ganadores } = dato;
   if (!Array.isArray(equipos) || equipos.length < MIN_JUGADORES || equipos.length > MAX_SUBASTA) return null;
   if (!equipos.every(esPostor)) return null;
   const esSitio = (sitio) => esEntero(sitio, 0, equipos.length - 1);
@@ -389,6 +389,8 @@ function limpiarMimica(dato) {
     esTexto(categoria, 40) &&
     esLista(aciertos) &&
     (pasadas === null || esLista(pasadas)) &&
+    esEntero(castigos, 0, MAX_PALABRAS_TURNO) &&
+    (vetadas === null || esLista(vetadas)) &&
     (enElAire === null || esTexto(enElAire, 60)) &&
     esEntero(segundos, 0, 120) &&
     esEntero(duracion, 1, 120) &&
@@ -409,6 +411,8 @@ function limpiarMimica(dato) {
     categoria: paso === "actuando" ? categoria : "",
     aciertos: [...aciertos],
     pasadas: acabado && pasadas ? [...pasadas] : null,
+    castigos,
+    vetadas: acabado && vetadas ? [...vetadas] : null,
     enElAire: acabado ? enElAire : null,
     segundos,
     duracion,
@@ -583,8 +587,64 @@ function limpiarAlturas(dato) {
   };
 }
 
+const PASOS_PRECIO = ["pensando", "resultado"];
+const esPrecio = (n) => esEntero(n, 0, 10_000_000_000);
+
+function limpiarPrecio(dato) {
+  const { fase, equipos, ronda, rondas, desempate, paso, objeto, pista, categoria, precio, unidad, segundos, duracion, ganadores } = dato;
+  if (!Array.isArray(equipos) || equipos.length < 2 || equipos.length > 4) return null;
+  const destapado = paso === "resultado";
+  const esEquipo = (e) =>
+    esPostor(e) &&
+    typeof e.contesto === "boolean" &&
+    (e.apuesta === null || esPrecio(e.apuesta)) &&
+    esEntero(e.ganados, 0, 3) &&
+    typeof e.juega === "boolean";
+  const valida =
+    FASES_MECHA.includes(fase) &&
+    equipos.every(esEquipo) &&
+    esEntero(rondas, 1, 99) &&
+    esEntero(ronda, 0, 999) &&
+    typeof desempate === "boolean" &&
+    PASOS_PRECIO.includes(paso) &&
+    esTexto(objeto, 120) &&
+    esTexto(pista, 200) &&
+    esTexto(categoria, 60) &&
+    (precio === null || esPrecio(precio)) &&
+    esTexto(unidad, 20) &&
+    esEntero(segundos, 0, 60) &&
+    esEntero(duracion, 1, 60) &&
+    (ganadores === null || (Array.isArray(ganadores) && ganadores.length <= equipos.length && ganadores.every((g) => esEntero(g, 0, equipos.length - 1))));
+  if (!valida) return null;
+  return {
+    fase,
+    // Lo que dice cada equipo y el precio, solo al destapar
+    equipos: equipos.map(({ nombre, cara, puntos, contesto, apuesta, ganados, juega }) => ({
+      nombre,
+      cara: copiarCara(cara),
+      puntos,
+      contesto,
+      apuesta: destapado ? apuesta : null,
+      ganados: destapado ? ganados : 0,
+      juega
+    })),
+    ronda,
+    rondas,
+    desempate,
+    paso,
+    objeto,
+    pista,
+    categoria,
+    precio: destapado ? precio : null,
+    unidad,
+    segundos,
+    duracion,
+    ganadores: fase === "fin" && ganadores ? [...ganadores] : null
+  };
+}
+
 const FASES_NOCHE = ["presentacion", "recuento", "fin"];
-const JUEGOS_NOCHE = ["pulsadores", "subasta", "mimica", "desactiva", "enigma", "alturas", "arbol"];
+const JUEGOS_NOCHE = ["pulsadores", "subasta", "mimica", "desactiva", "enigma", "alturas", "arbol", "vetadas", "precio"];
 
 function limpiarNoche(dato) {
   const { fase, numero, pruebas, doble, equipos, eliminadoAhora, ganadores } = dato;
@@ -599,7 +659,7 @@ function limpiarNoche(dato) {
   const valida =
     FASES_NOCHE.includes(fase) &&
     pruebas.length >= 2 &&
-    pruebas.length <= 7 &&
+    pruebas.length <= 9 &&
     pruebas.every((p) => JUEGOS_NOCHE.includes(p)) &&
     esEntero(numero, 0, pruebas.length - 1) &&
     typeof doble === "boolean" &&
@@ -630,11 +690,13 @@ function limpiarNoche(dato) {
 
 const LIMPIAR = new Map([
   ["noche", limpiarNoche],
+  ["precio", limpiarPrecio],
   ["alturas", limpiarAlturas],
   ["arbol", limpiarArbol],
   ["enigma", limpiarEnigma],
   ["desactiva", limpiarDesactiva],
   ["mimica", limpiarMimica],
+  ["vetadas", limpiarMimica],
   ["subasta", limpiarSubasta],
   ["campanadas", limpiarCampanadas],
   ["mecha", limpiarConSala(limpiarPartidaMecha)],

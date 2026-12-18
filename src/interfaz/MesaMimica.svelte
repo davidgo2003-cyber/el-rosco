@@ -16,6 +16,9 @@
   const actua = $derived(vista.equipos[vista.enJuego]);
   const corre = $derived(!acabada && vista.paso === "actuando");
 
+  const vetadas = $derived(vista.minijuego === "vetadas");
+  const castigo = $derived(vista.castigos > 0 ? ` y ${contar(vista.castigos, "vetada")}` : "");
+
   const maximo = $derived(Math.max(1, ...vista.equipos.map((e) => e.puntos)));
   const alturaDe = (puntos: number) => Math.max(0, puntos) / maximo;
 
@@ -33,12 +36,16 @@
     if (vista.fase === "pausa") return "En pausa";
     if (vista.paso === "preparado") return `Le toca a ${nombre(vista.enJuego)}`;
     if (vista.paso === "actuando") return vista.categoria;
-    return `${nombre(vista.enJuego)}: ${contar(vista.aciertos.length, "acierto")}`;
+    return `${nombre(vista.enJuego)}: ${contar(vista.aciertos.length, "acierto")}${castigo}`;
   });
 
   const nota = $derived.by(() => {
-    if (acabada) return `${contar(maximo, "acierto")} tras ${contar(vista.turno + 1, "turno")}.`;
-    if (vista.paso === "preparado") return "Quien representa mira la palabra en el panel del presentador. ¡Sin hablar!";
+    if (acabada) return `${contar(maximo, "punto")} tras ${contar(vista.turno + 1, "turno")}.`;
+    if (vista.paso === "preparado") {
+      return vetadas
+        ? "Quien explica mira la tarjeta en el panel del presentador. ¡Sin decir las palabras vetadas!"
+        : "Quien representa mira la palabra en el panel del presentador. ¡Sin hablar!";
+    }
     if (vista.paso === "actuando") return "Categoría";
     return vista.aciertos.length === 0 ? "Esta vez no ha salido ninguna." : "";
   });
@@ -48,7 +55,7 @@
   {#if !acabada}
     <header class="subasta__cabecera">
       <span>{vista.desempate ? "Desempate" : `Turno ${vista.turno + 1} de ${vista.turnos}`}</span>
-      <strong class="subasta__tema">Mímica Contrarreloj</strong>
+      <strong class="subasta__tema">{vetadas ? "Palabras vetadas" : "Mímica Contrarreloj"}</strong>
     </header>
   {/if}
 
@@ -73,8 +80,8 @@
         {:else if vista.paso === "preparado" && actua}
           <span class="martillo__cara"><Avatar cara={actua.cara} /></span>
         {:else}
-          {#key vista.aciertos.length}
-            <strong class="martillo__cifra">{vista.aciertos.length}</strong>
+          {#key vista.aciertos.length - vista.castigos}
+            <strong class="martillo__cifra">{vista.aciertos.length - vista.castigos}</strong>
           {/key}
         {/if}
       </div>
@@ -88,10 +95,11 @@
     </div>
   </div>
 
-  {#if !acabada && (vista.aciertos.length > 0 || vista.pasadas?.length || vista.enElAire)}
+  {#if !acabada && (vista.aciertos.length > 0 || vista.pasadas?.length || vista.vetadas?.length || vista.enElAire)}
     <ul class="respuestas" aria-label="Palabras del turno">
       {#each vista.aciertos as p, i (i)}<li class="respuestas__una" data-dicha="true">{p}</li>{/each}
       {#each vista.pasadas ?? [] as p, i (i)}<li class="respuestas__una" data-falta="true">{p}</li>{/each}
+      {#each vista.vetadas ?? [] as p, i (i)}<li class="respuestas__una" data-falta="true">{p} <small>(vetada, −1)</small></li>{/each}
       {#if vista.enElAire}<li class="respuestas__una mimica__aire" data-falta="true">{vista.enElAire} <small>(sin acabar)</small></li>{/if}
     </ul>
   {/if}

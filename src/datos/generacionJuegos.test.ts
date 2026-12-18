@@ -10,6 +10,40 @@ describe("lo que escribe la IA para los juegos", () => {
     expect(convertirRespuestaIA("subasta", [{ tema: "Ríos", respuestas: respuestas.slice(0, 5) }], "Ríos", "g", () => "x")).toBeNull();
   });
 
+  it("Palabras vetadas: quita vetadas repetidas o iguales a la palabra y tarjetas con pocas", () => {
+    const grupo = convertirRespuestaIA(
+      "vetadas",
+      [
+        { palabra: "Faro", vetadas: ["Luz", "luz", "Faro", "Barcos", "Costa", "Torre"], dificultad: 2 },
+        { palabra: "Sol", vetadas: ["Luz"], dificultad: 1 }
+      ],
+      "Lugares",
+      "general",
+      () => "x"
+    );
+    expect(grupo).toEqual({ categoria: "Lugares", tematica: "general", tarjetas: [{ palabra: "Faro", vetadas: ["Luz", "Barcos", "Costa", "Torre"], dificultad: 2 }] });
+  });
+
+  it("Sin pasarse: solo cifras enteras y sin repetidos", () => {
+    const grupo = convertirRespuestaIA(
+      "precios",
+      [
+        { objeto: "Un kilo de manzanas", pista: "", cifra: 3, unidad: "€" },
+        { objeto: "un kilo de manzanas", pista: "", cifra: 4, unidad: "€" },
+        { objeto: "Un café", pista: "En un bar", cifra: 1.5, unidad: "€" },
+        { objeto: "Llegada de Colón a América", pista: "¿En qué año?", cifra: 1492, unidad: "" }
+      ],
+      "Compra",
+      "general",
+      () => "x"
+    );
+    expect(grupo).toEqual({ categoria: "Compra", tematica: "general", objetos: [
+        { objeto: "Un kilo de manzanas", pista: "", cifra: 3, unidad: "€" },
+        { objeto: "Llegada de Colón a América", pista: "¿En qué año?", cifra: 1492, unidad: "" }
+      ]
+    });
+  });
+
   it("Mímica: agrupa por dificultad y descarta lo que no vale", () => {
     const grupo = convertirRespuestaIA(
       "mimica",

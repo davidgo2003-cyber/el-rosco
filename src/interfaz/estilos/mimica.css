@@ -58,6 +58,28 @@
   animation: palabra-entra 0.3s ease-out backwards;
 }
 
+/* Palabras vetadas: las que no se pueden decir, tachadas en rojo de fallo */
+.tarjeta-mimica__vetadas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 0.6rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta-mimica__vetadas li {
+  padding: 0.25rem 0.7rem;
+  border: 2px solid var(--red);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 1.15em;
+  font-weight: 700;
+  text-decoration: line-through;
+  text-decoration-color: var(--red);
+}
+
 .tarjeta-mimica__repaso {
   margin: 0;
   padding: 0;

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es" data-ambiente="normal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo K: Sabelotodo, gran gala</title>
+<style>
+/* Dirección K: una gran gala. Escenario con telón, letreros de bombillas, marcos dorados de art déco
+   y un foco cenital. Flechas para cambiar de pantalla, N para la Navidad. */
+@font-face { font-family: Fredoka; font-weight: 700; src: url("../src/interfaz/fuentes/fredoka-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 500; src: url("../src/interfaz/fuentes/barlow-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 600; src: url("../src/interfaz/fuentes/barlow-latin-600-normal.woff2") format("woff2"); }
+:root {
+  --u: min(1vh, 0.5625vw);
+  --fondo: #0b0710; --telon: #3a0f2a; --telon-2: #1d0716; --marco: #d9a441; --oro: #ffc53a; --bombilla: #fff1c2;
+  --tinta: #fbf4ea; --suave: #c9b8a8; --bien: #22c35f; --mal: #ee3048;
+  --e1: #ff8a3d; --e2: #3fb6ff; --e3: #b06bff;
+  color-scheme: dark;
+}
+[data-ambiente="navidad"] { --telon: #123a2e; --telon-2: #07201a; --fondo: #06100d; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #000; color: var(--tinta); font: 500 calc(var(--u) * 2.2)/1.35 Barlow, sans-serif; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.plato { position: fixed; inset: 0; margin: auto; width: calc(var(--u) * 177.78); height: calc(var(--u) * 100); overflow: hidden;
+  background: radial-gradient(35% 60% at 50% 0%, #fff3d633, transparent 70%), var(--fondo); }
+/* Telón a los lados, con pliegues */
+.telon { position: absolute; top: 0; bottom: 0; width: 14%; background: repeating-linear-gradient(90deg, var(--telon) 0 calc(var(--u) * 3), var(--telon-2) calc(var(--u) * 4.5), var(--telon) calc(var(--u) * 6)); box-shadow: inset 0 0 calc(var(--u) * 8) #000; }
+.telon--i { left: 0; border-radius: 0 0 60% 0; } .telon--d { right: 0; border-radius: 0 0 0 60%; }
+.bambalina { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--u) * 7); background: repeating-radial-gradient(ellipse at 50% 0%, var(--telon) 0 calc(var(--u) * 3), var(--telon-2) calc(var(--u) * 5)); box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) #000a; }
+.tablas { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: repeating-linear-gradient(90deg, #3a2414 0 calc(var(--u) * 9), #2c1a0e calc(var(--u) * 9) calc(var(--u) * 9.3)); transform: perspective(calc(var(--u) * 50)) rotateX(40deg); transform-origin: bottom; filter: brightness(0.7); }
+.pantalla { position: absolute; inset: calc(var(--u) * 9) 16% calc(var(--u) * 6); display: none; }
+.pantalla.activa { display: block; animation: abrir .6s ease-out; }
+@keyframes abrir { from { opacity: 0; transform: scale(1.04); } }
+
+/* Letrero de bombillas */
+.letrero { position: relative; display: inline-block; padding: calc(var(--u) * 2) calc(var(--u) * 5); border: calc(var(--u) * 0.6) solid var(--marco); border-radius: calc(var(--u) * 2);
+  background: #120a06; font: 700 calc(var(--u) * 7) Fredoka, sans-serif; letter-spacing: 0.06em; color: var(--oro); text-shadow: 0 0 calc(var(--u) * 2) #ffb300aa; }
+.letrero::before { content: ""; position: absolute; inset: calc(var(--u) * -1.6); border-radius: calc(var(--u) * 3);
+  background: radial-gradient(circle, var(--bombilla) 30%, transparent 40%) 0 0 / calc(var(--u) * 3) calc(var(--u) * 3); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  padding: calc(var(--u) * 1.2); filter: drop-shadow(0 0 calc(var(--u) * 0.8) #ffcf55); animation: guinar 1s steps(2) infinite; }
+@keyframes guinar { 50% { opacity: 0.6; } }
+.marco { border: 2px solid var(--marco); border-radius: calc(var(--u) * 1.5); padding: calc(var(--u) * 3); background: linear-gradient(#1a1009ee, #0d0806ee); box-shadow: 0 0 0 calc(var(--u) * 0.6) #0d0806, 0 0 0 calc(var(--u) * 0.8) var(--marco), 0 calc(var(--u) * 2) calc(var(--u) * 5) #000; }
+.rotulo { font: 600 calc(var(--u) * 1.6) Barlow, sans-serif; letter-spacing: 0.3em; text-transform: uppercase; color: var(--marco); }
+.titular { font: 700 calc(var(--u) * 6) Fredoka, sans-serif; line-height: 1; }
+.boton { padding: calc(var(--u) * 1.8) calc(var(--u) * 4); border-radius: 999px; font: 700 calc(var(--u) * 2.6) Fredoka, sans-serif; border: 2px solid var(--marco); color: var(--oro); }
+.boton--principal { background: linear-gradient(#ffe08a, #d9a441); color: #2a1600; border-color: #fff0c0; box-shadow: 0 0 calc(var(--u) * 4) #ffc53a66; }
+nav { display: flex; justify-content: center; gap: calc(var(--u) * 3); font-weight: 600; color: var(--suave); letter-spacing: 0.08em; }
+nav b { color: var(--oro); }
+
+.inicio { display: grid; justify-items: center; text-align: center; gap: calc(var(--u) * 3); padding-top: calc(var(--u) * 4); }
+.inicio .lema { font-size: calc(var(--u) * 3); color: var(--suave); }
+.inicio .fila { display: flex; gap: calc(var(--u) * 2.4); }
+.cartelera { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 2.4); width: 100%; margin-top: calc(var(--u) * 2); }
+.cartelera .marco { text-align: left; }
+.cartelera .marco .titular { font-size: calc(var(--u) * 3.4); margin-top: calc(var(--u) * 0.6); }
+
+/* Parrilla como cartelera de teatro: carteles con marco dorado, el estreno destacado */
+.carteles { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; grid-template-rows: repeat(2, 1fr); gap: calc(var(--u) * 2); height: calc(100% - var(--u) * 10); margin-top: calc(var(--u) * 3); }
+.cartel { text-align: left; display: flex; flex-direction: column; justify-content: end; padding: calc(var(--u) * 2.4); border-radius: calc(var(--u) * 1.4);
+  background: radial-gradient(80% 60% at 50% 20%, rgb(from var(--c) r g b / 0.5), transparent 70%), #140c08; box-shadow: inset 0 0 0 2px var(--marco); }
+.cartel h3 { font: 700 calc(var(--u) * 3) Fredoka, sans-serif; } .cartel p { color: var(--suave); font-size: calc(var(--u) * 1.7); }
+.cartel.estreno { grid-row: span 2; } .cartel.estreno h3 { font-size: calc(var(--u) * 5.4); }
+
+/* Plató: la pregunta en un marco, atriles de madera con su luz */
+.pregunta { text-align: center; font: 600 calc(var(--u) * 4.2)/1.2 Barlow, sans-serif; margin-top: calc(var(--u) * 6); }
+.atriles { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 2); display: flex; justify-content: center; gap: calc(var(--u) * 5); }
+.atril { width: calc(var(--u) * 20); display: grid; justify-items: center; gap: calc(var(--u) * 1); }
+.atril .luz { width: calc(var(--u) * 7); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff9, var(--c) 45%); box-shadow: 0 0 calc(var(--u) * 3) var(--c); }
+.atril.apagado .luz { filter: grayscale(1) brightness(0.4); box-shadow: none; }
+.atril.primero .luz { box-shadow: 0 0 calc(var(--u) * 9) var(--c), 0 0 0 calc(var(--u) * 0.8) var(--oro); }
+.atril .mueble { width: 100%; padding: calc(var(--u) * 1.6); text-align: center; border-radius: calc(var(--u) * 1) calc(var(--u) * 1) 0 0; background: linear-gradient(#5a3a22, #2c1a0e); border-top: calc(var(--u) * 0.6) solid var(--c); }
+.atril .mueble b { display: block; font: 700 calc(var(--u) * 4) Fredoka, sans-serif; }
+.foco { position: absolute; left: 50%; top: calc(var(--u) * -9); width: calc(var(--u) * 40); height: 120%; transform: translateX(-50%); background: linear-gradient(#fff3d644, transparent 80%); clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); pointer-events: none; }
+.reloj { position: absolute; right: 0; top: 0; }
+
+.corona { display: grid; justify-items: center; text-align: center; gap: calc(var(--u) * 2.4); padding-top: calc(var(--u) * 6); }
+.corona .letrero { font-size: calc(var(--u) * 10); }
+.corona p { font-size: calc(var(--u) * 3); color: var(--suave); }
+.nieve { display: none; }
+[data-ambiente="navidad"] .nieve { display: block; position: absolute; inset: 0; pointer-events: none; }
+.nieve i { position: absolute; top: -2%; width: calc(var(--u) * 0.6); aspect-ratio: 1; border-radius: 50%; background: #fff; opacity: .8; animation: caer var(--t) linear infinite; animation-delay: var(--d); }
+@keyframes caer { to { transform: translateY(105vh); } }
+.guia { position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 9; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #000c; font: 500 13px Barlow, sans-serif; }
+.guia button { padding: 6px 12px; border-radius: 999px; color: #aab; }
+.guia button[aria-current] { background: #fff2; color: #fff; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="plato">
+  <div class="tablas"></div><div class="telon telon--i"></div><div class="telon telon--d"></div><div class="bambalina"></div>
+  <div class="nieve" aria-hidden="true"></div>
+
+  <section class="pantalla activa" data-nombre="Inicio">
+    <div class="inicio">
+      <nav><b>Inicio</b><span>Noche de concurso</span><span>Pruebas</span><span>Contenidos</span><span>Récords</span><span>Ajustes</span></nav>
+      <p class="letrero">SABELOTODO</p>
+      <p class="lema">Una familia. Varios equipos. Una sola corona.</p>
+      <div class="fila"><button class="boton boton--principal">Que empiece la función</button><button class="boton">Ver la cartelera</button></div>
+      <div class="cartelera">
+        <div class="marco"><p class="rotulo">Gran estreno</p><p class="titular">Noche de concurso</p></div>
+        <div class="marco"><p class="rotulo">Hoy en cartel</p><p class="titular">Mímica Contrarreloj</p></div>
+        <div class="marco"><p class="rotulo">Récord de la casa</p><p class="titular">Las Abuelas · 21</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pantalla" data-nombre="Pruebas">
+    <p class="rotulo" style="text-align: center">En cartel esta temporada</p>
+    <div class="carteles">
+      <button class="cartel estreno" style="--c: #3fd4ff"><p class="rotulo">Reflejos</p><h3>Pulsadores</h3><p>El más rápido contesta; si falla, rebota.</p></button>
+      <button class="cartel" style="--c: #b98bff"><h3>Desactiva la Bomba</h3><p>Tensión por equipos.</p></button>
+      <button class="cartel" style="--c: #ff9f5a"><h3>La Subasta</h3><p>Puja y cumple.</p></button>
+      <button class="cartel" style="--c: #ff6fb1"><h3>Mímica</h3><p>Sin hablar.</p></button>
+      <button class="cartel" style="--c: #4fd8c0"><h3>Enigma</h3><p>Mensajes en clave.</p></button>
+      <button class="cartel" style="--c: #6f8dff"><h3>Cinco alturas</h3><p>Riesgo y puntos.</p></button>
+      <button class="cartel" style="--c: #ffd86b"><h3>Sin pasarse</h3><p>Cifras exactas.</p></button>
+    </div>
+  </section>
+
+  <section class="pantalla" data-nombre="Plató: prueba">
+    <div class="foco"></div>
+    <p class="rotulo" style="text-align: center">Tercer acto · Pulsadores · pregunta 7</p>
+    <p class="pregunta marco">¿Qué planeta del sistema solar tiene el día más largo que su año?</p>
+    <div class="atriles">
+      <div class="atril apagado" style="--c: var(--e1)"><span class="luz"></span><div class="mueble">Los Leones<b>6</b></div></div>
+      <div class="atril primero" style="--c: var(--e2)"><span class="luz"></span><div class="mueble">Las Abuelas<b>8</b></div></div>
+      <div class="atril" style="--c: var(--e3)"><span class="luz"></span><div class="mueble">Primos FC<b>3</b></div></div>
+    </div>
+  </section>
+
+  <section class="pantalla" data-nombre="Coronación">
+    <div class="foco"></div>
+    <div class="corona">
+      <p class="rotulo">Y la corona de esta noche es para…</p>
+      <p class="letrero">LAS ABUELAS</p>
+      <p>Ochenta años de experiencia no se improvisan.</p>
+    </div>
+  </section>
+</div>
+<div class="guia"></div>
+<script>
+const pantallas = [...document.querySelectorAll(".pantalla")], guia = document.querySelector(".guia");
+let actual = 0;
+const ir = (n) => { actual = (n + pantallas.length) % pantallas.length; pantallas.forEach((p, i) => p.classList.toggle("activa", i === actual)); [...guia.children].forEach((b, i) => b.toggleAttribute("aria-current", i === actual)); };
+pantallas.forEach((p, i) => { const b = document.createElement("button"); b.textContent = p.dataset.nombre; b.onclick = () => ir(i); guia.append(b); });
+const n = document.createElement("button"); n.textContent = "Navidad (N)"; guia.append(n);
+const navidad = () => { const h = document.documentElement; h.dataset.ambiente = h.dataset.ambiente === "navidad" ? "normal" : "navidad"; };
+n.onclick = navidad;
+addEventListener("keydown", (e) => { if (e.key === "ArrowRight") ir(actual + 1); if (e.key === "ArrowLeft") ir(actual - 1); if (e.key.toLowerCase() === "n") navidad(); });
+ir(0);
+for (let i = 0; i < 60; i++) { const p = document.createElement("i"); p.style.cssText = `left:${Math.random() * 100}%;--t:${8 + Math.random() * 8}s;--d:${-Math.random() * 16}s`; document.querySelector(".nieve").append(p); }
+</script>
+</body>
+</html>

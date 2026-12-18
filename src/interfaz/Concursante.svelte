@@ -54,7 +54,7 @@
     <MesaEnigma {vista} />
   {:else if esMinijuego(vista) && vista.minijuego === "desactiva"}
     <MesaDesactiva {vista} />
-  {:else if esMinijuego(vista) && vista.minijuego === "mimica"}
+  {:else if esMinijuego(vista) && (vista.minijuego === "mimica" || vista.minijuego === "vetadas")}
     <MesaMimica {vista} />
   {:else if esMinijuego(vista) && vista.minijuego === "subasta"}
     <MesaSubasta {vista} />

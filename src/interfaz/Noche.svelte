@@ -18,7 +18,9 @@
     desactiva: "Desactiva la Bomba",
     enigma: "Enigma",
     alturas: "Cinco alturas",
-    arbol: "El árbol"
+    arbol: "El árbol",
+    vetadas: "Palabras vetadas",
+    precio: "Sin pasarse"
   };
 </script>
 

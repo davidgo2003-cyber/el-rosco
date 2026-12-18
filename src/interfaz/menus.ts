@@ -6,7 +6,7 @@ import type { Juego, Modo } from "./sesion";
 export type Nivel = "menu" | "jugar" | "modos" | "futbol" | "taller";
 export type Destino =
   | Exclude<Nivel, "menu">
-  | "noche" | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "puntuaciones" | "preguntas" | "vestuario" | "juegos" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
+  | "noche" | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "vetadas" | "precio" | "puntuaciones" | "preguntas" | "vestuario" | "juegos" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
 
 export interface Opcion {
   /** Ficha que la representa. No se puede repetir dentro del mismo nivel. */
@@ -44,11 +44,13 @@ export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
     { letra: "I", nombre: "Mímica Contrarreloj", detalle: "Represéntalo sin hablar antes de que se acabe el tiempo", color: "#ff7eb6", va: "mimica" },
     { letra: "D", nombre: "Desactiva la Bomba", detalle: "Corta los cables acertando antes de que explote", color: "#c58bff", va: "desactiva" },
     { letra: "E", nombre: "Enigma", detalle: "Descifra el mensaje secreto antes que nadie", color: "#62e0ff", va: "enigma" },
-    { letra: "L", nombre: "Cinco alturas", detalle: "Elige categoría y altura: cuanto más alto, más vale", color: "#ffc53a", va: "alturas" }
+    { letra: "L", nombre: "Cinco alturas", detalle: "Elige categoría y altura: cuanto más alto, más vale", color: "#ffc53a", va: "alturas" },
+    { letra: "V", nombre: "Palabras vetadas", detalle: "Explícala sin decir las palabras prohibidas", color: "#ff9f5a", va: "vetadas" },
+    { letra: "Q", nombre: "Sin pasarse", detalle: "Precios y cifras: gana quien más se acerca sin pasarse", color: "#7be495", va: "precio" }
   ],
   taller: [
     { letra: "P", nombre: "Mis preguntas", detalle: "Crea, corrige y comparte", color: "#62e0ff", va: "preguntas" },
-    { letra: "T", nombre: "Temas y palabras", detalle: "La Subasta, Mímica y Cinco alturas", color: "#7be495", va: "juegos" },
+    { letra: "T", nombre: "Temas y palabras", detalle: "Subasta, Mímica, Cinco alturas, Palabras vetadas y Sin pasarse", color: "#7be495", va: "juegos" },
     { letra: "V", nombre: "Vestuario", detalle: "Tus futbolistas, por temas", color: "#4fd8c0", va: "vestuario" },
     { letra: "C", nombre: "Crear con IA", detalle: "Un rosco o un once sobre tu tema", color: "#b79bff", va: "ia" }
   ],

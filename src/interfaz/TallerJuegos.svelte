@@ -2,9 +2,17 @@
   import { untrack } from "svelte";
   import { CATEGORIAS_ALTURAS, NOMBRES_ALTURA } from "../datos/alturas";
   import { PALABRAS_MIMICA } from "../datos/mimica";
+  import { OBJETOS_PRECIO } from "../datos/precios";
+  import { TARJETAS_VETADAS } from "../datos/vetadas";
   import {
     anadirPropios,
     cartasATexto,
+    objetosATexto,
+    tarjetasATexto,
+    textoAObjetos,
+    textoATarjetas,
+    type Guardado,
+    type VetadasGuardadas,
     claveDe,
     copiarDelJuego,
     corrigeAlJuego,
@@ -18,8 +26,7 @@
     type CategoriaGuardada,
     type GrupoGuardado,
     type JuegoPropio,
-    type JuegosPropios,
-    type TemaGuardado
+    type JuegosPropios
   } from "../datos/propios";
   import { TEMAS_SUBASTA } from "../datos/subasta";
   import { costeDe, type Edad } from "../datos/generacion";
@@ -31,7 +38,7 @@
   import type { Taller } from "./juegosPropios";
   import { conMayuscula, contar } from "./texto";
 
-  /** Temas de La Subasta, palabras de Mímica y categorías de Cinco alturas: crear, corregir, importar y exportar. */
+  /** Contenidos de La Subasta, Mímica, Cinco alturas, Palabras vetadas y Sin pasarse: crear, corregir, importar y exportar. */
   interface Props {
     taller: Taller;
     puente:
@@ -49,18 +56,26 @@
   });
   const { propios, aviso } = $derived(taller);
 
-  const NOMBRES: Record<JuegoPropio, string> = { subasta: "La Subasta", mimica: "Mímica", alturas: "Cinco alturas" };
+  const NOMBRES: Record<JuegoPropio, string> = {
+    subasta: "La Subasta",
+    mimica: "Mímica",
+    alturas: "Cinco alturas",
+    vetadas: "Palabras vetadas",
+    precios: "Sin pasarse"
+  };
   const QUE: Record<JuegoPropio, [string, string]> = {
     subasta: ["tema", "temas"],
     mimica: ["categoría", "categorías"],
-    alturas: ["categoría", "categorías"]
+    alturas: ["categoría", "categorías"],
+    vetadas: ["categoría", "categorías"],
+    precios: ["categoría", "categorías"]
   };
 
   // svelte-ignore state_referenced_locally
   let juego = $state<JuegoPropio>(inicial);
   let mensaje = $state("");
 
-  type Dato = TemaGuardado | GrupoGuardado | CategoriaGuardada;
+  type Dato = Guardado;
   interface Fila {
     clave: string;
     nombre: string;
@@ -75,12 +90,18 @@
       ? contar(d.respuestas.length, "respuesta")
       : "palabras" in d
         ? contar(Object.values(d.palabras).flat().length, "palabra")
-        : contar(Object.values(d.alturas).flat().length, "carta");
+        : "tarjetas" in d
+          ? contar(d.tarjetas.length, "tarjeta")
+          : "objetos" in d
+            ? contar(d.objetos.length, "carta")
+            : contar(Object.values(d.alturas).flat().length, "carta");
 
   /** Lo del juego que todavía no se ha corregido, para enseñarlo debajo de lo tuyo. */
   function delJuego(j: JuegoPropio): Dato[] {
     if (j === "subasta") return TEMAS_SUBASTA.map((t) => copiarDelJuego("subasta", t.id)!);
     if (j === "mimica") return [...new Set(PALABRAS_MIMICA.map((p) => p.categoria))].map((c) => copiarDelJuego("mimica", c)!);
+    if (j === "vetadas") return [...new Set(TARJETAS_VETADAS.map((t) => t.categoria))].map((c) => copiarDelJuego("vetadas", c)!);
+    if (j === "precios") return [...new Set(OBJETOS_PRECIO.map((o) => o.categoria))].map((c) => copiarDelJuego("precios", c)!);
     return CATEGORIAS_ALTURAS.map((c) => copiarDelJuego("alturas", c.categoria)!);
   }
 
@@ -123,7 +144,7 @@
         id: `propio-${crypto.randomUUID()}`,
         nombre: "",
         tematica: "",
-        textos: juego === "subasta" ? [""] : juego === "mimica" ? ["", "", ""] : ["", "", "", "", ""]
+        textos: juego === "subasta" || juego === "precios" ? [""] : juego === "mimica" || juego === "vetadas" ? ["", "", ""] : ["", "", "", "", ""]
       };
       return;
     }
@@ -141,7 +162,11 @@
           ? [respuestasATexto(dato.respuestas)]
           : "palabras" in dato
             ? (["1", "2", "3"] as const).map((n) => palabrasATexto(dato.palabras[n]))
-            : (["1", "2", "3", "4", "5"] as const).map((n) => cartasATexto(dato.alturas[n]))
+            : "tarjetas" in dato
+              ? [1, 2, 3].map((n) => tarjetasATexto(dato.tarjetas.filter((t) => t.dificultad === n)))
+              : "objetos" in dato
+                ? [objetosATexto(dato.objetos)]
+                : (["1", "2", "3", "4", "5"] as const).map((n) => cartasATexto(dato.alturas[n]))
     };
   }
 
@@ -202,6 +227,8 @@
     if (!dato) return "";
     if ("respuestas" in dato) return dato.respuestas.map((r) => (typeof r === "string" ? r : r[0])).join("\n");
     if ("palabras" in dato) return Object.values(dato.palabras).flat().join("\n");
+    if ("tarjetas" in dato) return dato.tarjetas.map((t) => t.palabra).join("\n");
+    if ("objetos" in dato) return dato.objetos.map((o) => o.objeto).join("\n");
     return Object.values(dato.alturas).flat().map(([, r]) => r).join("\n");
   }
 
@@ -217,6 +244,13 @@
       });
       return { categoria: nombre, tematica, palabras };
     }
+    if (juego === "vetadas") {
+      const tarjetas: VetadasGuardadas["tarjetas"] = b.textos.flatMap((t, i) =>
+        textoATarjetas(t).map((x) => ({ ...x, dificultad: (i + 1) as 1 | 2 | 3 }))
+      );
+      return { categoria: nombre, tematica, tarjetas };
+    }
+    if (juego === "precios") return { categoria: nombre, tematica, objetos: textoAObjetos(b.textos[0]!) };
     const alturas = Object.fromEntries(b.textos.map((t, i) => [String(i + 1), textoACartas(t)])) as CategoriaGuardada["alturas"];
     return { categoria: nombre, tematica, alturas };
   }
@@ -284,6 +318,12 @@
   const ETIQUETAS: Record<JuegoPropio, string[]> = {
     subasta: ["Respuestas: una por línea. Si vale de varias formas, sepáralas con « / » (Blancanieves / Blanca Nieves)."],
     mimica: ["Fáciles (una por línea)", "Medias", "Difíciles"],
+    vetadas: [
+      "Fáciles: una por línea, «palabra: vetada, vetada, vetada» (de 3 a 5 vetadas)",
+      "Medias",
+      "Difíciles"
+    ],
+    precios: ["Cartas: una por línea, «qué | pista | cifra unidad» o «qué | cifra unidad» (Una lavadora | 450 €, Huesos de un adulto | 206 huesos, Llegada de Colón a América | ¿En qué año? | 1492)"],
     alturas: NOMBRES_ALTURA.map((n, i) => `${n} (${i + 1} ${i ? "puntos" : "punto"}): una por línea, «pregunta | respuesta»`)
   };
 </script>

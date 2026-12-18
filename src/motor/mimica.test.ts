@@ -126,4 +126,23 @@ describe("Mímica Contrarreloj", () => {
     expect(orden).toEqual(["a", "b", "a", "b"]);
     expect(p.estado.ganadores).toEqual(["a"]);
   });
+
+  it("Palabras vetadas: decir una vetada resta 1 y sale la siguiente", () => {
+    const p = partida();
+    p.enviar({ tipo: "arrancar" });
+    p.enviar({ tipo: "acierto" });
+    p.enviar({ tipo: "vetada" });
+    p.enviar({ tipo: "vetada" });
+    expect(p.estado.vetadas).toEqual([1, 2]);
+    expect(p.estado.palabra).toBe(3);
+    // Ctrl+Z quita la última vetada
+    p.enviar({ tipo: "corregir" });
+    p.enviar({ tipo: "reanudar" });
+    expect(p.estado.vetadas).toEqual([1]);
+    p.enviar({ tipo: "tick" }, 61_000);
+    // 1 acierto y 1 vetada: 0
+    expect(puntos(p.estado)).toEqual([0, 0]);
+    p.enviar({ tipo: "siguiente" });
+    expect(p.estado.vetadas).toEqual([]);
+  });
 });

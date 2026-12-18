@@ -53,15 +53,15 @@ export function tematicasMimica(palabras: readonly PalabraMimica[] = PALABRAS_MI
  * después las de la temática con otro nivel, después General y, al final, las ya vistas, de la más antigua a la más reciente.
  * @param vistas ids que ya han salido, del más antiguo al más reciente
  */
-export function barajarPalabras(
-  palabras: readonly PalabraMimica[],
+export function barajarPalabras<P extends Pick<PalabraMimica, "id" | "tematica" | "dificultad">>(
+  palabras: readonly P[],
   filtro: Filtro,
   vistas: readonly string[] = [],
   azar: () => number = Math.random
-): PalabraMimica[] {
+): P[] {
   const niveles: readonly Dificultad[] = NIVELES[filtro.nivel];
   const cuando = new Map(vistas.map((id, i) => [id, i]));
-  const prioridad = (p: PalabraMimica) => {
+  const prioridad = (p: P) => {
     const tema = p.tematica === filtro.tematica ? 0 : p.tematica === TEMATICA_GENERAL ? 1 : 2;
     return tema * 2 + (niveles.includes(p.dificultad) ? 0 : 1);
   };

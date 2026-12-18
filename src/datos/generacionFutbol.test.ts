@@ -90,7 +90,7 @@ it("con un tema, salen los suyos y los puestos que faltan se completan con los d
       expect(rival[0]!.respuesta).not.toBe("Iker Casillas");
     }
   }
-});
+}, 20_000); // Muchos sorteos: con toda la batería a la vez tarda más de 5 s
 
 it("guarda cada tema por separado, y sin futbolistas desaparece", () => {
   const de = (tema: string, nombre: string) => ({ ...FUTBOLISTAS[0]!, id: nombre, nombre, tema });

@@ -13,6 +13,7 @@ import type { VistaDesactiva } from "./desactiva";
 import type { VistaEnigma } from "./enigma";
 import type { VistaAlturas } from "./alturas";
 import type { VistaNoche } from "./noche";
+import type { VistaPrecio } from "./precio";
 import type { JugadorMovil } from "./moviles";
 import type { Decorado, VistaPublica } from "./vista";
 
@@ -62,7 +63,7 @@ export interface VistaPulsadores {
 }
 
 /** Para añadir un minijuego, se suma aquí su vista. */
-export type VistaMinijuego = VistaCampanadas | VistaMecha | VistaArbol | VistaPulsadores | VistaSubasta | VistaMimica | VistaDesactiva | VistaEnigma | VistaAlturas | VistaNoche;
+export type VistaMinijuego = VistaCampanadas | VistaMecha | VistaArbol | VistaPulsadores | VistaSubasta | VistaMimica | VistaDesactiva | VistaEnigma | VistaAlturas | VistaNoche | VistaPrecio;
 
 /** Todo lo que puede llegar a la pantalla del concursante. */
 export type VistaPantalla = VistaPublica | VistaMinijuego;

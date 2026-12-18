@@ -13,6 +13,7 @@ import "./estilos/mimica.css";
 import "./estilos/desactiva.css";
 import "./estilos/enigma.css";
 import "./estilos/alturas.css";
+import "./estilos/precio.css";
 import "./estilos/grupo.css";
 import "./estilos/arbol.css";
 

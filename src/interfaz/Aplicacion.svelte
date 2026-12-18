@@ -16,6 +16,8 @@
   import { tematicasSubasta } from "../datos/subasta";
   import { tematicasMimica } from "../datos/mimica";
   import { tematicasAlturas } from "../datos/alturas";
+  import { tematicasPrecios } from "../datos/precios";
+  import { tematicasVetadas } from "../datos/vetadas";
   import VestuarioEditor from "./Vestuario.svelte";
   import TallerJuegos from "./TallerJuegos.svelte";
   import Noche from "./Noche.svelte";
@@ -42,6 +44,7 @@
   import Desactiva from "./Desactiva.svelte";
   import Enigma from "./Enigma.svelte";
   import Alturas from "./Alturas.svelte";
+  import Precio from "./Precio.svelte";
   import Puntuaciones from "./Puntuaciones.svelte";
   import Repaso from "./Repaso.svelte";
   import Rosco from "./Rosco.svelte";
@@ -88,7 +91,7 @@
   let viendoEntrada = $state(preferencias.leerEntrada() && !movimientoReducido());
   $effect(() => preferencias.guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | Nivel | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "vestuario" | "juegos" | "noche" | "ia" | "ajustes" | "jugadores";
+  type Nombre = "entrada" | Nivel | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "vetadas" | "precio" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "vestuario" | "juegos" | "noche" | "ia" | "ajustes" | "jugadores";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
   let seccion = $state.raw<{ nombre: Nombre; tematica?: string; jugador?: string; desde?: Nombre; juego?: JuegoPropio; conIA?: boolean }>({
@@ -113,9 +116,9 @@
     editar: () => abrir({ nombre: "preguntas", desde }),
     crearConIA: () => abrir({ nombre: "ia", desde })
   });
-  const deJuego = (juego: JuegoPropio) => ({
-    editar: () => abrir({ nombre: "juegos", desde: juego, juego }),
-    crearConIA: () => abrir({ nombre: "juegos", desde: juego, juego, conIA: true })
+  const deJuego = (juego: JuegoPropio, desde: Nombre = juego === "precios" ? "precio" : juego) => ({
+    editar: () => abrir({ nombre: "juegos", desde, juego }),
+    crearConIA: () => abrir({ nombre: "juegos", desde, juego, conIA: true })
   });
 
   function elegir(destino: Destino) {
@@ -504,6 +507,35 @@
       contenidos={deJuego("alturas")}
       {sesion}
       tematicas={tematicasAlturas($contenidos.alturas)}
+      grupo={$grupo}
+      {decorado}
+      sonar={sonidos.tocar}
+      publicar={(nueva) => (minijuego = nueva)}
+      {pantalla}
+      {alternarPantalla}
+      {alternarSilencio}
+    />
+  {:else if nombre === "vetadas"}
+    <Mimica
+      juego="vetadas"
+      {noche}
+      contenidos={deJuego("vetadas")}
+      {sesion}
+      tematicas={tematicasVetadas($contenidos.vetadas)}
+      grupo={$grupo}
+      {decorado}
+      sonar={sonidos.tocar}
+      publicar={(nueva) => (minijuego = nueva)}
+      {pantalla}
+      {alternarPantalla}
+      {alternarSilencio}
+    />
+  {:else if nombre === "precio"}
+    <Precio
+      {noche}
+      contenidos={deJuego("precios")}
+      {sesion}
+      tematicas={tematicasPrecios($contenidos.precios)}
       grupo={$grupo}
       {decorado}
       sonar={sonidos.tocar}

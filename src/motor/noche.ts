@@ -9,17 +9,18 @@ import type { EstadoArbol } from "./arbol";
 import type { EstadoDesactiva } from "./desactiva";
 import type { EstadoEnigma } from "./enigma";
 import type { EstadoMimica } from "./mimica";
+import type { EstadoPrecio } from "./precio";
 import type { EstadoPulsadores } from "./pulsadores";
 import type { EstadoSubasta } from "./subasta";
 
 /** Juegos que se pueden jugar por equipos dentro de la noche. */
-export const JUEGOS_NOCHE = ["pulsadores", "subasta", "mimica", "desactiva", "enigma", "alturas", "arbol"] as const;
+export const JUEGOS_NOCHE = ["pulsadores", "subasta", "mimica", "desactiva", "enigma", "alturas", "arbol", "vetadas", "precio"] as const;
 export type JuegoNoche = (typeof JUEGOS_NOCHE)[number];
 
 export const MIN_EQUIPOS = 2;
 export const MAX_EQUIPOS = 4;
 export const MIN_PRUEBAS = 2;
-export const MAX_PRUEBAS = 7;
+export const MAX_PRUEBAS = 9;
 /** Puntos de la noche por puesto en cada prueba: 1.º, 2.º, 3.º y 4.º. */
 export const PUNTOS_PUESTO = [5, 3, 2, 1] as const;
 
@@ -208,7 +209,7 @@ export function reducirNoche(e: EstadoNoche, a: AccionNoche): EstadoNoche {
 }
 
 /* ---- Lo que da cada juego al acabar ---- */
-export type EstadoDeJuego = EstadoAlturas | EstadoArbol | EstadoDesactiva | EstadoEnigma | EstadoMimica | EstadoPulsadores | EstadoSubasta;
+export type EstadoDeJuego = EstadoPrecio | EstadoAlturas | EstadoArbol | EstadoDesactiva | EstadoEnigma | EstadoMimica | EstadoPulsadores | EstadoSubasta;
 
 /**
  * Marcas y ganadores de un juego terminado, en el orden de los equipos de la noche.

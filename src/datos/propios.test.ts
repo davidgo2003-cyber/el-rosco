@@ -11,7 +11,9 @@ import {
   revisarPropios,
   type TemaGuardado
 } from "./propios";
+import { OBJETOS_PRECIO } from "./precios";
 import { TEMAS_SUBASTA } from "./subasta";
+import { TARJETAS_VETADAS } from "./vetadas";
 
 const tema: TemaGuardado = {
   id: "propio-1",
@@ -62,7 +64,9 @@ describe("revisión del proceso principal", async () => {
     const datos = {
       subasta: TEMAS_SUBASTA.map((t) => copiarDelJuego("subasta", t.id)!),
       mimica: [...new Set(PALABRAS_MIMICA.map((p) => p.categoria))].map((c) => copiarDelJuego("mimica", c)!),
-      alturas: CATEGORIAS_ALTURAS.map((c) => copiarDelJuego("alturas", c.categoria)!)
+      alturas: CATEGORIAS_ALTURAS.map((c) => copiarDelJuego("alturas", c.categoria)!),
+      vetadas: [...new Set(TARJETAS_VETADAS.map((t) => t.categoria))].map((c) => copiarDelJuego("vetadas", c)!),
+      precios: [...new Set(OBJETOS_PRECIO.map((o) => o.categoria))].map((c) => copiarDelJuego("precios", c)!)
     };
     expect(limpiarJuegos(datos)).toEqual(datos);
     expect(limpiarJuegos({ subasta: [{ ...tema, respuestas: [42] }] })).toBeNull();
@@ -77,6 +81,29 @@ describe("escribir a mano", async () => {
     expect(p.textoAPalabras(" Perro \n\nGato")).toEqual(["Perro", "Gato"]);
     const cartas: [string, string][] = [["¿Cuánto es 2 | 2?", "Cuatro"]];
     expect(p.textoACartas(p.cartasATexto(cartas))).toEqual([["¿Cuánto es 2 | 2?", "Cuatro"]]);
+  });
+
+  it("tarjetas y objetos van y vuelven igual", () => {
+    const tarjetas = [{ palabra: "Faro", vetadas: ["Luz", "Barcos", "Costa", "Torre"] }];
+    expect(p.textoATarjetas(p.tarjetasATexto(tarjetas))).toEqual(tarjetas);
+    const objetos = [
+      { objeto: "Una bici", pista: "De paseo", cifra: 300, unidad: "€" },
+      { objeto: "Llegada de Colón", pista: "¿En qué año?", cifra: 1492, unidad: "" },
+      { objeto: "Huesos", pista: "", cifra: 206, unidad: "huesos" }
+    ];
+    expect(p.textoAObjetos(p.objetosATexto(objetos))).toEqual(objetos);
+    expect(p.textoAObjetos("Un coche | 18.000 €")).toEqual([{ objeto: "Un coche", pista: "", cifra: 18000, unidad: "€" }]);
+    expect(p.problemaDe("precios", { categoria: "X", tematica: "general", objetos: p.textoAObjetos("Algo | mucho") })).not.toBeNull();
+  });
+
+  it("una categoría propia sustituye a la del juego con el mismo nombre", () => {
+    const navidad = copiarDelJuego("vetadas", "Navidad")!;
+    const suya = { ...navidad, tarjetas: navidad.tarjetas.slice(0, 3) };
+    expect(p.corrigeAlJuego("vetadas", suya)).toBe(true);
+    const todas = p.juntarVetadas([suya]);
+    expect(todas.filter((t) => t.categoria === "Navidad")).toHaveLength(3);
+    const precios = p.juntarPrecios([{ categoria: "Mi casa", tematica: "familia", objetos: [{ objeto: "La tele", pista: "", cifra: 400, unidad: "€" }] }]);
+    expect(precios).toHaveLength(OBJETOS_PRECIO.length + 1);
   });
 
   it("lo importado sustituye a lo que tiene la misma clave", () => {

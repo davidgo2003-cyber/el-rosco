@@ -310,10 +310,28 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Teclas: Intro empieza y pasa al siguiente; A o flecha derecha, acierto; F o flecha izquierda, fallo (o nadie roba); P pausa; Ctrl+Z corrige.
 - En Jugar, con la L. No se guarda en Puntuaciones. Pendiente, si David lo pide: la apuesta final.
 
+### Palabras vetadas
+
+- Pedido por David el 18 de diciembre de 2026 («Explicar sin decir»). Es Mímica con otra tarjeta: el mismo motor (`motor/mimica.ts`, acción `vetada`), la misma pantalla (`Mimica.svelte` con `juego="vetadas"`, con sus ajustes aparte) y la misma mesa (`MesaMimica.svelte`).
+- Alguien del equipo explica la palabra sin decir sus 3 a 5 palabras vetadas. Acertada +1, pasar no resta y «¡Vetada!» (V) resta 1 y se pierde la tarjeta. La cifra del equipo es aciertos menos vetadas.
+- **La palabra y sus vetadas solo las ve el presentador.** La pantalla grande ve las acertadas y, al acabar el turno, las demás (`castigos` y `vetadas` en la vista).
+- Tarjetas en `datos/vetadas.json` (por categoría, temática y dificultad; `id` sale de la palabra, `ve-...`). Ninguna vetada puede ser la palabra ni repetirse.
+- En Jugar, con la V.
+
+### Sin pasarse
+
+- Pedido por David el 18 de diciembre de 2026 («Adivinar el precio»). De 2 a 4 equipos con presentador. Rondas (5 a 15) y segundos para pensar (15 a 60) ajustables.
+- **No solo precios** (pedido por David): cada carta es una cifra exacta con su unidad (precios en €, huesos, metros, un año...). Nada que cambie con el tiempo ni récords que se puedan batir.
+- **Reglas** (`motor/precio.ts`; ahí la cifra se llama `precio`): en cada ronda sale una carta; cada equipo dice una cifra en secreto y el presentador lo apunta. Al destapar (o al acabarse el tiempo), gana 1 punto el más cercano sin pasarse y 3 si lo clava; los empatados ganan los dos. Si todos se pasan, nadie. Con empate al final, rondas de desempate solo entre los empatados. Ctrl+Z corrige el último destape.
+- **La pantalla grande no ve ninguna cifra hasta destapar**: solo quién ha contestado (`contesto`). Lo revisa `electron/minijuegos.js`.
+- Cartas en `datos/precios.json`: `objeto` (lo que hay que adivinar), `pista`, `cifra` (entero) y `unidad` (vacía en los años). Los precios, aproximados en España. `id` `pr-...`. `leerApuesta` entiende «1.250», «1250 €», «1250,00» y «206 huesos». `conUnidad` las escribe como se leen en España.
+- `Precio.svelte` (presentador, con una caja por equipo: Intro apunta y pasa a la siguiente), `MesaPrecio.svelte` (las dos ventanas; atriles de Pulsadores), `compartido/precio.ts`, `etiquetas.ts` (sonidos) y `precio.css`.
+- En Jugar, con la Q. No se guarda en Puntuaciones.
+
 ### Noche de concurso (lógica)
 
 - Pedido por David: primero la lógica entera y después la interfaz (Etapa B). La pantalla actual es sencilla, sin el diseño.
-- **Reglas** (`motor/noche.ts`): de 2 a 4 equipos y de 2 a 7 pruebas en el orden elegido (se puede sortear), entre Pulsadores, La Subasta, Mímica, Desactiva la Bomba, Enigma, Cinco alturas y El árbol. Cada prueba se juega con sus reglas y sus ajustes de siempre. Puntos de la noche por puesto: 5, 3, 2 y 1; los empatados comparten el puesto mejor. La última vale doble (opcional).
+- **Reglas** (`motor/noche.ts`): de 2 a 4 equipos y de 2 a 9 pruebas en el orden elegido (se puede sortear), entre Pulsadores, La Subasta, Mímica, Desactiva la Bomba, Enigma, Cinco alturas, El árbol, Palabras vetadas y Sin pasarse. Cada prueba se juega con sus reglas y sus ajustes de siempre. Puntos de la noche por puesto: 5, 3, 2 y 1; los empatados comparten el puesto mejor. La última vale doble (opcional).
 - Desempates de la noche: más primeros puestos y después quién quedó mejor en la última prueba en la que no empataron. Si siguen igual, comparten la victoria.
 - **Eliminación** (opcional, con 3 o más equipos): al acabar la penúltima prueba se va el último, salvo empate en ese puesto. No juega la final.
 - Fases: configuración → presentación → prueba → recuento → … → fin. «Repetir la prueba» (`corregir`) vuelve a la prueba recién apuntada, también desde el final.
@@ -327,7 +345,7 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 
 - Pedido por David: todos los juegos se pueden personalizar y crear con IA. Los que usan el banco (rosco, campanadas, árbol, Mecha corta, Pulsadores, Desactiva la Bomba y Enigma) ya lo tenían con Preguntas; bajo su temática, `AccesosContenido.svelte` lleva a Preguntas o a Crear con IA y se vuelve al juego (`delBanco` en `Aplicacion.svelte`).
 - **Vestuario** (`Vestuario.svelte`, en Preguntas con la V): temas de futbolistas propios. Crear tema, añadir, corregir (también puesto y dificultad, en `RevisarFutbolistas.svelte`), importar y exportar. Un tema importado con un nombre que ya existe entra como «tema (2)» (`importarPlantilla`). Los del juego se corrigen u ocultan en `FutbolistasDelJuego.svelte`: se guardan como propios con su mismo `id` en los temas reservados `@corregidos` y `@ocultos` (`delJuegoCorregidos`), que no salen como temas ni se importan. Si se ocultan todos los de un puesto, el once se completa con todos.
-- **Temas y palabras** (`TallerJuegos.svelte`, con la T): La Subasta, Mímica y Cinco alturas. Se guardan en `juegos.json` (`userData`) **con la misma forma que `subastas.json`, `mimica.json` y `alturas.json`**, así que los revisan las mismas funciones (`datos/propios.ts`) y `electron/juegos.js` comprueba tipos y tamaños. Se escribe una línea por respuesta, palabra o carta («pregunta | respuesta»; alternativas con « / »).
+- **Temas y palabras** (`TallerJuegos.svelte`, con la T): La Subasta, Mímica, Cinco alturas, Palabras vetadas («palabra: vetada, vetada, vetada») y Sin pasarse («qué | pista | cifra unidad»). Se guardan en `juegos.json` (`userData`) **con la misma forma que `subastas.json`, `mimica.json` y `alturas.json`**, así que los revisan las mismas funciones (`datos/propios.ts`) y `electron/juegos.js` comprueba tipos y tamaños. Se escribe una línea por respuesta, palabra o carta («pregunta | respuesta»; alternativas con « / »).
 - **Corregir lo del juego:** se guarda una copia propia con el mismo `id` (La Subasta) o la misma categoría (Mímica y Cinco alturas), que sustituye a la del juego (`juntarSubasta`...). «Deshacer» la borra y vuelve la del juego.
 - `Sesion.contenidos` junta lo del juego y lo propio; las temáticas de esos tres juegos salen de ahí.
 - **IA:** `ENCARGOS` de `subasta`, `mimica` y `alturas` en `electron/ia.js` (`pedirJuego`). Solo se envían el nombre del tema, la edad y lo que ya existe. Lo que llega lo revisa `datos/generacionJuegos.ts` y se abre en el formulario para revisarlo antes de guardar. Los textos de error están en `erroresIA.ts`.
@@ -504,6 +522,8 @@ Del 16 de diciembre de 2026. **Todos se juegan también por separado**, no solo 
 - **Enigma:** hecho (ver su apartado).
 - **La Intro Imposible:** reconocer canciones por un fragmento. (P: con la música que tenga el usuario en su ordenador y melodías de dominio público hechas por código. Nunca canciones con derechos dentro de la app ni del repositorio.)
 - **Mímica Contrarreloj:** hecha (ver su apartado).
+- **Sin pasarse** (hecho; antes «Adivinar el precio», pedido por David el 18 de diciembre de 2026): acertar el precio de objetos sin pasarse. Prueba de estimación e intuición.
+- **Palabras vetadas** (hecho; antes «Explicar sin decir», pedido por David el 18 de diciembre de 2026): explicar un concepto sin usar unas palabras vetadas. Es la «Prohibido decirlo» de la V2.0, que pasa aquí.
 
 #### V2.0
 

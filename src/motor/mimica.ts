@@ -1,4 +1,7 @@
-/* Mímica Contrarreloj: por turnos, cada equipo representa tantas palabras como pueda. Solo cuentas y tiempos, sin las palabras. */
+/*
+ * Mímica Contrarreloj: por turnos, cada equipo representa tantas palabras como pueda. Solo cuentas y tiempos, sin las palabras.
+ * Palabras vetadas usa las mismas reglas, más «vetada»: se dijo una palabra prohibida, resta 1 y sale la siguiente.
+ */
 import type { Fase } from "./tipos";
 
 export const MIN_MIMICA = 2;
@@ -27,6 +30,8 @@ export interface EstadoMimica {
   /** Números de las palabras acertadas y pasadas en este turno. */
   aciertos: readonly number[];
   pasadas: readonly number[];
+  /** Solo en Palabras vetadas: las que se perdieron por decir una vetada. Cada una resta 1. */
+  vetadas: readonly number[];
   restanteMs: number;
   /** Hora de la última cuenta, o null con el reloj parado. */
   marca: number | null;
@@ -46,6 +51,7 @@ export type AccionMimica =
         | "arrancar"
         | "acierto"
         | "pasar"
+        | "vetada"
         | "siguiente"
         | "corregir"
         | "pausar"
@@ -64,6 +70,7 @@ export const mimicaInicial = (): EstadoMimica => ({
   palabra: 0,
   aciertos: [],
   pasadas: [],
+  vetadas: [],
   restanteMs: 0,
   marca: null,
   empatados: null,
@@ -91,7 +98,7 @@ const conAntes = (estado: EstadoMimica): EstadoMimica => ({ ...estado, antes: { 
 /** Se acaba el turno: suma lo acertado. La palabra en juego se queda en el aire. */
 function cerrar(estado: EstadoMimica): EstadoMimica {
   const quien = equipoEnJuego(estado);
-  const suma = estado.aciertos.length;
+  const suma = estado.aciertos.length - estado.vetadas.length;
   return {
     ...estado,
     equipos: estado.equipos.map((e) => (e.id === quien ? { ...e, puntos: e.puntos + suma } : e)),
@@ -120,6 +127,7 @@ function alPreparar(estado: EstadoMimica, turno: number): EstadoMimica {
     palabra: sigue,
     aciertos: [],
     pasadas: [],
+    vetadas: [],
     restanteMs: estado.duracionMs,
     marca: null,
     antes: null
@@ -136,8 +144,8 @@ function siguiente(estado: EstadoMimica): EstadoMimica {
   return { ...estado, fase: "fin", marca: null, ganadores: lideres, antes: null };
 }
 
-/** Acertar o pasar: la palabra queda apuntada y sale la siguiente. */
-function resolver(estado: EstadoMimica, ahora: number, acertada: boolean): EstadoMimica {
+/** Acertar, pasar o decir una vetada: la palabra queda apuntada y sale la siguiente. */
+function resolver(estado: EstadoMimica, ahora: number, como: "aciertos" | "pasadas" | "vetadas"): EstadoMimica {
   if (estado.fase !== "jugando" || estado.paso !== "actuando") return estado;
   const nuevo = alDia(estado, ahora);
   if (nuevo.paso !== "actuando") return nuevo;
@@ -145,8 +153,7 @@ function resolver(estado: EstadoMimica, ahora: number, acertada: boolean): Estad
   return {
     ...conAntes(nuevo),
     palabra: palabra + 1,
-    aciertos: acertada ? [...nuevo.aciertos, palabra] : nuevo.aciertos,
-    pasadas: acertada ? nuevo.pasadas : [...nuevo.pasadas, palabra]
+    [como]: [...nuevo[como], palabra]
   };
 }
 
@@ -181,9 +188,11 @@ export function reducirMimica(estado: EstadoMimica, accion: AccionMimica, ahora:
     case "tick":
       return alDia(estado, ahora);
     case "acierto":
-      return resolver(estado, ahora, true);
+      return resolver(estado, ahora, "aciertos");
     case "pasar":
-      return resolver(estado, ahora, false);
+      return resolver(estado, ahora, "pasadas");
+    case "vetada":
+      return resolver(estado, ahora, "vetadas");
     case "siguiente":
       return jugando && estado.paso === "resultado" ? siguiente(estado) : estado;
     case "corregir": {

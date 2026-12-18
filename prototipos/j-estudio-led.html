@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es" data-ambiente="normal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo J: Sabelotodo, estudio LED</title>
+<style>
+/* Dirección J: un estudio de retransmisión. Negro, paredes de pantallas LED, rótulos inclinados
+   como los gráficos de un directo y luces de piloto. Flechas para cambiar de pantalla, N para la Navidad. */
+@font-face { font-family: Fredoka; font-weight: 700; src: url("../src/interfaz/fuentes/fredoka-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 500; src: url("../src/interfaz/fuentes/barlow-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 600; src: url("../src/interfaz/fuentes/barlow-latin-600-normal.woff2") format("woff2"); }
+:root {
+  --u: min(1vh, 0.5625vw);
+  --negro: #030304; --panel: #0c0d12; --led: #11131c; --filo: #ffffff1a;
+  --tinta: #f5f6fa; --suave: #9aa0b8;
+  --cian: #2ee6ff; --magenta: #ff2e8a; --oro: #ffc53a; --bien: #22c35f; --mal: #ee3048;
+  --e1: #ff8a3d; --e2: #2ee6ff; --e3: #b06bff;
+  color-scheme: dark;
+}
+[data-ambiente="navidad"] { --cian: #7fd4ff; --magenta: #ff5a6e; --led: #0d1a24; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #000; color: var(--tinta); font: 500 calc(var(--u) * 2.2)/1.3 Barlow, sans-serif; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.plato { position: fixed; inset: 0; margin: auto; width: calc(var(--u) * 177.78); height: calc(var(--u) * 100); overflow: hidden; background: var(--negro); }
+/* Pared de LED: una rejilla de píxeles con un vídeo de color que se mueve detrás */
+.pared { position: absolute; inset: 0 0 32%; background:
+  radial-gradient(40% 70% at var(--x, 30%) 50%, rgb(from var(--cian) r g b / 0.35), transparent 70%),
+  radial-gradient(35% 60% at calc(100% - var(--x, 30%)) 60%, rgb(from var(--magenta) r g b / 0.3), transparent 70%), var(--led);
+  animation: mover 10s ease-in-out infinite alternate; }
+.pared::after { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(circle, transparent 55%, var(--negro) 60%) 0 0 / calc(var(--u) * 0.8) calc(var(--u) * 0.8); opacity: 0.85; }
+@property --x { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+@keyframes mover { to { --x: 70%; } }
+/* Paneles de la pared, separados por juntas */
+.juntas { position: absolute; inset: 0 0 32%; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 29.4), #000 0 calc(var(--u) * 0.4)); }
+.suelo { position: absolute; inset: 68% 0 0; background: linear-gradient(#0b0c10, #000); }
+.suelo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(from var(--cian) r g b / 0.12), transparent 40%); transform: scaleY(-1); filter: blur(calc(var(--u) * 2)); }
+.pantalla { position: absolute; inset: 0; display: none; }
+.pantalla.activa { display: block; animation: barrido 0.45s ease-out; }
+@keyframes barrido { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* Rótulos de directo: inclinados, con canto de color */
+.rotulo { display: inline-block; padding: calc(var(--u) * 0.8) calc(var(--u) * 2.4); transform: skewX(-12deg); background: var(--tinta); color: #000;
+  font: 600 calc(var(--u) * 1.8) Barlow, sans-serif; letter-spacing: 0.2em; text-transform: uppercase; box-shadow: calc(var(--u) * -0.8) 0 0 var(--c, var(--cian)); }
+.rotulo > * { display: inline-block; transform: skewX(12deg); }
+.titular { font: 700 calc(var(--u) * 8) Fredoka, sans-serif; line-height: 0.95; text-transform: uppercase; letter-spacing: 0.01em; }
+.marca { position: absolute; left: calc(var(--u) * 5); top: calc(var(--u) * 4); display: flex; align-items: center; gap: calc(var(--u) * 1.4); }
+.marca i { width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); border-radius: 50%; background: var(--mal); box-shadow: 0 0 calc(var(--u) * 1.5) var(--mal); animation: piloto 1.4s steps(1) infinite; }
+@keyframes piloto { 50% { opacity: 0.3; } }
+.marca b { font: 700 calc(var(--u) * 3.4) Fredoka, sans-serif; letter-spacing: 0.08em; }
+.marca small { color: var(--suave); letter-spacing: 0.3em; font-size: calc(var(--u) * 1.4); }
+nav { position: absolute; right: calc(var(--u) * 5); top: calc(var(--u) * 4); display: flex; gap: calc(var(--u) * 0.4); }
+nav button { padding: calc(var(--u) * 1) calc(var(--u) * 2); transform: skewX(-12deg); background: #ffffff10; font-weight: 600; }
+nav button[aria-current] { background: var(--cian); color: #000; }
+
+/* Inicio */
+.inicio { position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * 22); width: 55%; }
+.inicio .titular { font-size: calc(var(--u) * 10); margin: calc(var(--u) * 2) 0; }
+.inicio .titular em { font-style: normal; color: var(--oro); }
+.boton { display: inline-flex; gap: calc(var(--u) * 1); align-items: center; padding: calc(var(--u) * 2) calc(var(--u) * 4); transform: skewX(-12deg);
+  font: 700 calc(var(--u) * 2.8) Fredoka, sans-serif; text-transform: uppercase; background: var(--panel); box-shadow: inset 0 0 0 2px var(--filo); }
+.boton--principal { background: var(--oro); color: #000; box-shadow: calc(var(--u) * 0.8) calc(var(--u) * 0.8) 0 var(--magenta); }
+.acciones { display: flex; gap: calc(var(--u) * 2.4); margin-top: calc(var(--u) * 4); }
+.directo { position: absolute; right: calc(var(--u) * 6); top: calc(var(--u) * 20); width: calc(var(--u) * 58); aspect-ratio: 16/10; background: #000; padding: calc(var(--u) * 0.6);
+  box-shadow: 0 0 0 calc(var(--u) * 0.4) #222, 0 0 calc(var(--u) * 6) rgb(from var(--cian) r g b / 0.3); }
+.directo > div { height: 100%; display: grid; place-content: center; text-align: center; gap: calc(var(--u) * 1.4);
+  background: radial-gradient(60% 80% at 50% 100%, rgb(from var(--magenta) r g b / 0.5), transparent), #07080c; }
+.directo .titular { font-size: calc(var(--u) * 6); }
+.faldon { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 6); height: calc(var(--u) * 6); display: flex; align-items: center; overflow: hidden; background: #000c; border-top: 2px solid var(--cian); }
+.faldon b { padding: 0 calc(var(--u) * 3); height: 100%; display: grid; place-items: center; background: var(--cian); color: #000; font: 700 calc(var(--u) * 2) Fredoka, sans-serif; text-transform: uppercase; }
+.faldon span { white-space: nowrap; padding-left: 100%; animation: rodar 22s linear infinite; color: var(--suave); }
+@keyframes rodar { to { transform: translateX(-100%); } }
+
+/* Parrilla: pantallas del muro, una por prueba */
+.muro { position: absolute; left: calc(var(--u) * 5); right: calc(var(--u) * 5); top: calc(var(--u) * 14); display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 1); }
+.monitor { aspect-ratio: 16/10; position: relative; padding: calc(var(--u) * 2); text-align: left; display: flex; flex-direction: column; justify-content: end;
+  background: radial-gradient(80% 90% at 70% 20%, rgb(from var(--c) r g b / 0.55), transparent 70%), #07080c; box-shadow: inset 0 0 0 1px var(--filo); }
+.monitor:hover { box-shadow: inset 0 0 0 3px var(--c), 0 0 calc(var(--u) * 4) rgb(from var(--c) r g b / 0.5); }
+.monitor h3 { font: 700 calc(var(--u) * 2.8) Fredoka, sans-serif; text-transform: uppercase; }
+.monitor p { color: var(--suave); font-size: calc(var(--u) * 1.6); }
+.monitor .canal { position: absolute; left: calc(var(--u) * 2); top: calc(var(--u) * 1.6); font: 700 calc(var(--u) * 1.6) Fredoka, sans-serif; color: var(--c); }
+.monitor.grande { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.monitor.grande h3 { font-size: calc(var(--u) * 5); }
+
+/* Plató: pregunta en un rótulo enorme, pulsadores en el suelo, marcador de directo arriba a la derecha */
+.marcador { position: absolute; right: calc(var(--u) * 5); top: calc(var(--u) * 4); display: grid; gap: 2px; min-width: calc(var(--u) * 34); }
+.marcador div { display: flex; align-items: center; gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 0.8) calc(var(--u) * 1.6); background: #000d; border-left: calc(var(--u) * 0.8) solid var(--c); font-weight: 600; }
+.marcador div b { margin-left: auto; font: 700 calc(var(--u) * 2.6) Fredoka, sans-serif; }
+.marcador div:first-child { background: rgb(from var(--oro) r g b / 0.2); }
+.pregunta { position: absolute; left: calc(var(--u) * 8); right: calc(var(--u) * 8); top: calc(var(--u) * 24); padding: calc(var(--u) * 3) calc(var(--u) * 4); background: #000d;
+  border-left: calc(var(--u) * 1) solid var(--cian); font: 600 calc(var(--u) * 4.4)/1.2 Barlow, sans-serif; }
+.pregunta .rotulo { position: absolute; top: calc(var(--u) * -2.4); left: calc(var(--u) * 3); }
+.pulsadores { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 9); display: flex; justify-content: center; gap: calc(var(--u) * 10); }
+.pul { display: grid; justify-items: center; gap: calc(var(--u) * 1.4); }
+.pul span { width: calc(var(--u) * 16); height: calc(var(--u) * 7); border-radius: 50% / 40%; background: var(--c); box-shadow: 0 calc(var(--u) * 1.6) 0 rgb(from var(--c) r g b / 0.4); }
+.pul.apagado span { filter: grayscale(1) brightness(0.4); }
+.pul.primero span { box-shadow: 0 0 calc(var(--u) * 8) var(--c); transform: translateY(calc(var(--u) * 1)); }
+.pul b { font: 700 calc(var(--u) * 2.4) Fredoka, sans-serif; text-transform: uppercase; }
+.reloj { position: absolute; left: 50%; top: calc(var(--u) * 46); transform: translateX(-50%); font: 700 calc(var(--u) * 10) Fredoka, sans-serif; color: var(--oro); text-shadow: 0 0 calc(var(--u) * 4) rgb(255 197 58 / 0.6); }
+
+/* Coronación */
+.corona { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: calc(var(--u) * 2); }
+.corona .titular { font-size: calc(var(--u) * 15); color: var(--cian); text-shadow: 0 0 calc(var(--u) * 6) var(--cian); }
+.podio { display: flex; justify-content: center; gap: 2px; }
+.podio div { padding: calc(var(--u) * 1.4) calc(var(--u) * 3); background: #000d; border-top: calc(var(--u) * 0.8) solid var(--c); font-weight: 600; }
+.nieve { display: none; }
+[data-ambiente="navidad"] .nieve { display: block; position: absolute; inset: 0; pointer-events: none; }
+.nieve i { position: absolute; top: -2%; width: calc(var(--u) * 0.6); aspect-ratio: 1; border-radius: 50%; background: #fff; opacity: .8; animation: caer var(--t) linear infinite; animation-delay: var(--d); }
+@keyframes caer { to { transform: translateY(105vh); } }
+.guia { position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 9; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #000c; font: 500 13px Barlow, sans-serif; }
+.guia button { padding: 6px 12px; border-radius: 999px; color: #aab; }
+.guia button[aria-current] { background: #fff2; color: #fff; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="plato">
+  <div class="pared"></div><div class="juntas"></div><div class="suelo"></div>
+  <div class="nieve" aria-hidden="true"></div>
+
+  <section class="pantalla activa" data-nombre="Inicio">
+    <div class="marca"><i></i><div><b>SABELOTODO</b><br><small>EN DIRECTO DESDE TU SALÓN</small></div></div>
+    <nav><button aria-current="page">Inicio</button><button>Noche</button><button>Pruebas</button><button>Contenidos</button><button>Récords</button><button>Ajustes</button></nav>
+    <div class="inicio">
+      <span class="rotulo" style="--c: var(--magenta)"><span>Esta noche</span></span>
+      <h1 class="titular">Una familia.<br>Varios equipos.<br><em>Una sola corona.</em></h1>
+      <div class="acciones"><button class="boton boton--principal">Comenzar a jugar</button><button class="boton">Pruebas</button></div>
+    </div>
+    <div class="directo"><div><span class="rotulo" style="--c: var(--oro)"><span>El gran evento</span></span><p class="titular">Noche de<br>concurso</p><p style="color: var(--suave)">2 a 4 equipos · final a puntos dobles</p></div></div>
+    <div class="faldon"><b>Última hora</b><span>Las Abuelas ganaron la última noche · Récord de Mímica: 14 palabras · Nuevo: Sin pasarse y Palabras vetadas</span></div>
+  </section>
+
+  <section class="pantalla" data-nombre="Pruebas">
+    <div class="marca"><i></i><div><b>SABELOTODO</b><br><small>LA PARRILLA</small></div></div>
+    <div class="muro">
+      <button class="monitor grande" style="--c: #2ee6ff"><span class="canal">CANAL 1 · REFLEJOS</span><h3>Pulsadores</h3><p>El más rápido contesta.</p></button>
+      <button class="monitor" style="--c: #b98bff"><span class="canal">2 · TENSIÓN</span><h3>Desactiva la Bomba</h3><p>Corta cables acertando.</p></button>
+      <button class="monitor" style="--c: #ff9f5a"><span class="canal">3 · ESTRATEGIA</span><h3>La Subasta</h3><p>Puja y cumple.</p></button>
+      <button class="monitor" style="--c: #ff6fb1"><span class="canal">4 · SIN HABLAR</span><h3>Mímica</h3><p>Contrarreloj.</p></button>
+      <button class="monitor" style="--c: #4fd8c0"><span class="canal">5 · DEDUCCIÓN</span><h3>Enigma</h3><p>Mensajes en clave.</p></button>
+      <button class="monitor" style="--c: #6f8dff"><span class="canal">6 · RIESGO</span><h3>Cinco alturas</h3><p>Cuanto más alto, más vale.</p></button>
+      <button class="monitor" style="--c: #ffb86b"><span class="canal">7 · PALABRA</span><h3>Vetadas</h3><p>Sin decir lo prohibido.</p></button>
+      <button class="monitor" style="--c: #ffd86b"><span class="canal">8 · CÁLCULO</span><h3>Sin pasarse</h3><p>Cifras exactas.</p></button>
+      <button class="monitor" style="--c: #8fd16a"><span class="canal">9 · NAVIDAD</span><h3>El árbol</h3><p>A por la estrella.</p></button>
+      <button class="monitor" style="--c: #34d399"><span class="canal">10 · FÚTBOL</span><h3>El once</h3><p>Del portero al 9.</p></button>
+    </div>
+  </section>
+
+  <section class="pantalla" data-nombre="Plató: prueba">
+    <div class="marca"><i></i><div><b>SABELOTODO</b><br><small>PRUEBA 3 DE 5 · PULSADORES</small></div></div>
+    <div class="marcador"><div style="--c: var(--e2)">Las Abuelas <b>8</b></div><div style="--c: var(--e1)">Los Leones <b>6</b></div><div style="--c: var(--e3)">Primos FC <b>3</b></div></div>
+    <p class="pregunta"><span class="rotulo"><span>Pregunta 7 · vale 2</span></span>¿Qué planeta del sistema solar tiene el día más largo que su año?</p>
+    <p class="reloj">6</p>
+    <div class="pulsadores">
+      <div class="pul apagado" style="--c: var(--e1)"><span></span><b>Los Leones</b></div>
+      <div class="pul primero" style="--c: var(--e2)"><span></span><b>Las Abuelas</b></div>
+      <div class="pul" style="--c: var(--e3)"><span></span><b>Primos FC</b></div>
+    </div>
+  </section>
+
+  <section class="pantalla" data-nombre="Coronación">
+    <div class="corona">
+      <span class="rotulo" style="--c: var(--oro); justify-self: center"><span>Campeonas de la noche</span></span>
+      <h1 class="titular">Las Abuelas</h1>
+      <div class="podio"><div style="--c: var(--e2)">1.º · 21</div><div style="--c: var(--e1)">2.º Los Leones · 15</div><div style="--c: var(--e3)">3.º Primos FC · 10</div></div>
+    </div>
+  </section>
+</div>
+<div class="guia"></div>
+<script>
+const pantallas = [...document.querySelectorAll(".pantalla")], guia = document.querySelector(".guia");
+let actual = 0;
+const ir = (n) => { actual = (n + pantallas.length) % pantallas.length; pantallas.forEach((p, i) => p.classList.toggle("activa", i === actual)); [...guia.children].forEach((b, i) => b.toggleAttribute("aria-current", i === actual)); };
+pantallas.forEach((p, i) => { const b = document.createElement("button"); b.textContent = p.dataset.nombre; b.onclick = () => ir(i); guia.append(b); });
+const n = document.createElement("button"); n.textContent = "Navidad (N)"; guia.append(n);
+const navidad = () => { const h = document.documentElement; h.dataset.ambiente = h.dataset.ambiente === "navidad" ? "normal" : "navidad"; };
+n.onclick = navidad;
+addEventListener("keydown", (e) => { if (e.key === "ArrowRight") ir(actual + 1); if (e.key === "ArrowLeft") ir(actual - 1); if (e.key.toLowerCase() === "n") navidad(); });
+ir(0);
+for (let i = 0; i < 60; i++) { const p = document.createElement("i"); p.style.cssText = `left:${Math.random() * 100}%;--t:${8 + Math.random() * 8}s;--d:${-Math.random() * 16}s`; document.querySelector(".nieve").append(p); }
+</script>
+</body>
+</html>

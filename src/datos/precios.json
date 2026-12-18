@@ -1,0 +1,134 @@
+[
+  {
+    "categoria": "En casa",
+    "tematica": "general",
+    "objetos": [
+      { "objeto": "Una barra de pan", "pista": "Del día, en una panadería de barrio", "cifra": 1, "unidad": "€" },
+      { "objeto": "Un litro de leche", "pista": "En el supermercado", "cifra": 1, "unidad": "€" },
+      { "objeto": "Una docena de huevos", "pista": "Normales, en el supermercado", "cifra": 3, "unidad": "€" },
+      { "objeto": "Una tostadora", "pista": "Sencilla, de dos ranuras", "cifra": 25, "unidad": "€" },
+      { "objeto": "Una sartén", "pista": "Antiadherente, de 24 cm", "cifra": 20, "unidad": "€" },
+      { "objeto": "Un microondas", "pista": "Básico, de 20 litros", "cifra": 90, "unidad": "€" },
+      { "objeto": "Una lavadora", "pista": "De 8 kg, de gama media", "cifra": 450, "unidad": "€" },
+      { "objeto": "Un sofá de tres plazas", "pista": "De tela, en una tienda de muebles", "cifra": 600, "unidad": "€" },
+      { "objeto": "Un juego de sábanas", "pista": "Para cama de 150 cm", "cifra": 30, "unidad": "€" },
+      { "objeto": "Una bombilla LED", "pista": "Normal, de rosca", "cifra": 3, "unidad": "€" }
+    ]
+  },
+  {
+    "categoria": "Ocio",
+    "tematica": "general",
+    "objetos": [
+      { "objeto": "Una entrada de cine", "pista": "Una sesión normal, en fin de semana", "cifra": 9, "unidad": "€" },
+      { "objeto": "Un balón de fútbol", "pista": "De entrenamiento, en una tienda de deportes", "cifra": 15, "unidad": "€" },
+      { "objeto": "Una bicicleta de paseo", "pista": "Para adulto, sin motor", "cifra": 300, "unidad": "€" },
+      { "objeto": "Un libro de bolsillo", "pista": "Una novela, en una librería", "cifra": 11, "unidad": "€" },
+      { "objeto": "Una tienda de campaña", "pista": "Para dos personas, sencilla", "cifra": 50, "unidad": "€" },
+      { "objeto": "Un puzle de 1000 piezas", "pista": "En una juguetería", "cifra": 18, "unidad": "€" },
+      { "objeto": "Una raqueta de tenis", "pista": "De iniciación", "cifra": 35, "unidad": "€" },
+      { "objeto": "Un monopatín", "pista": "Completo, para empezar", "cifra": 60, "unidad": "€" }
+    ]
+  },
+  {
+    "categoria": "Comida y bebida",
+    "tematica": "general",
+    "objetos": [
+      { "objeto": "Un café con leche", "pista": "En un bar, en la barra", "cifra": 2, "unidad": "€" },
+      { "objeto": "Un kilo de plátanos", "pista": "En el supermercado", "cifra": 2, "unidad": "€" },
+      { "objeto": "Un menú del día", "pista": "En un restaurante normal", "cifra": 14, "unidad": "€" },
+      { "objeto": "Una pizza mediana a domicilio", "pista": "De cuatro quesos", "cifra": 13, "unidad": "€" },
+      { "objeto": "Un kilo de jamón serrano", "pista": "Loncheado, en el supermercado", "cifra": 20, "unidad": "€" },
+      { "objeto": "Una botella de aceite de oliva virgen extra", "pista": "De un litro", "cifra": 8, "unidad": "€" },
+      { "objeto": "Una lata de refresco", "pista": "En una máquina expendedora", "cifra": 2, "unidad": "€" },
+      { "objeto": "Una tarta de cumpleaños", "pista": "Para ocho personas, en una pastelería", "cifra": 30, "unidad": "€" }
+    ]
+  },
+  {
+    "categoria": "Viajes y servicios",
+    "tematica": "general",
+    "objetos": [
+      { "objeto": "Un billete de metro", "pista": "Un viaje sencillo en una gran ciudad", "cifra": 2, "unidad": "€" },
+      { "objeto": "Llenar el depósito de un coche", "pista": "Un coche pequeño, de gasolina, 40 litros", "cifra": 65, "unidad": "€" },
+      { "objeto": "Un corte de pelo", "pista": "De caballero, en una peluquería de barrio", "cifra": 15, "unidad": "€" },
+      { "objeto": "Una noche de hotel", "pista": "Habitación doble, tres estrellas, en temporada baja", "cifra": 80, "unidad": "€" },
+      { "objeto": "Un sello para una carta", "pista": "Carta normal dentro de España", "cifra": 1, "unidad": "€" },
+      { "objeto": "Una revisión del coche", "pista": "Cambio de aceite y filtros en un taller", "cifra": 150, "unidad": "€" }
+    ]
+  },
+  {
+    "categoria": "Navidad",
+    "tematica": "navidad",
+    "objetos": [
+      { "objeto": "Una tableta de turrón", "pista": "De almendra, de marca blanca", "cifra": 3, "unidad": "€" },
+      { "objeto": "Un décimo de lotería de Navidad", "pista": "Su precio oficial", "cifra": 20, "unidad": "€" },
+      { "objeto": "Un roscón de Reyes", "pista": "Mediano, con nata, de pastelería", "cifra": 25, "unidad": "€" },
+      { "objeto": "Un árbol de Navidad artificial", "pista": "De 1,80 metros, sin adornos", "cifra": 60, "unidad": "€" },
+      { "objeto": "Una caja de bolas de Navidad", "pista": "Doce bolas de plástico", "cifra": 8, "unidad": "€" },
+      { "objeto": "Una tira de luces de Navidad", "pista": "LED, de 10 metros", "cifra": 12, "unidad": "€" },
+      { "objeto": "Un kilo de uvas", "pista": "Para Nochevieja, en el supermercado", "cifra": 4, "unidad": "€" },
+      { "objeto": "Un jersey navideño", "pista": "De punto, con un reno", "cifra": 25, "unidad": "€" }
+    ]
+  },
+  {
+    "categoria": "El cuerpo humano",
+    "tematica": "general",
+    "objetos": [
+      { "objeto": "Huesos del cuerpo de un adulto", "pista": "", "cifra": 206, "unidad": "huesos" },
+      { "objeto": "Dientes de un adulto", "pista": "Con las muelas del juicio", "cifra": 32, "unidad": "dientes" },
+      { "objeto": "Dientes de leche de un niño", "pista": "", "cifra": 20, "unidad": "dientes" },
+      { "objeto": "Cromosomas de una célula humana", "pista": "", "cifra": 46, "unidad": "cromosomas" },
+      { "objeto": "Pares de costillas", "pista": "", "cifra": 12, "unidad": "pares" },
+      { "objeto": "Litros de sangre de un adulto", "pista": "Más o menos", "cifra": 5, "unidad": "litros" },
+      { "objeto": "Vértebras de la columna", "pista": "Contando las que van soldadas", "cifra": 33, "unidad": "vértebras" }
+    ]
+  },
+  {
+    "categoria": "Animales",
+    "tematica": "general",
+    "objetos": [
+      { "objeto": "Corazones de un pulpo", "pista": "", "cifra": 3, "unidad": "corazones" },
+      { "objeto": "Patas de una araña", "pista": "", "cifra": 8, "unidad": "patas" },
+      { "objeto": "Vértebras del cuello de una jirafa", "pista": "Las mismas que una persona", "cifra": 7, "unidad": "vértebras" },
+      { "objeto": "Meses de embarazo de una elefanta", "pista": "", "cifra": 22, "unidad": "meses" },
+      { "objeto": "Velocidad máxima de un guepardo", "pista": "En una carrera corta", "cifra": 110, "unidad": "km/h" },
+      { "objeto": "Patas de un insecto", "pista": "", "cifra": 6, "unidad": "patas" }
+    ]
+  },
+  {
+    "categoria": "Geografía",
+    "tematica": "general",
+    "objetos": [
+      { "objeto": "Altura del Teide", "pista": "", "cifra": 3715, "unidad": "metros" },
+      { "objeto": "Altura del Everest", "pista": "", "cifra": 8849, "unidad": "metros" },
+      { "objeto": "Provincias de España", "pista": "", "cifra": 50, "unidad": "provincias" },
+      { "objeto": "Comunidades autónomas de España", "pista": "Sin contar Ceuta y Melilla", "cifra": 17, "unidad": "comunidades" },
+      { "objeto": "Distancia de la Tierra a la Luna", "pista": "Por término medio", "cifra": 384400, "unidad": "km" },
+      { "objeto": "Estados de Estados Unidos", "pista": "", "cifra": 50, "unidad": "estados" },
+      { "objeto": "Islas Canarias habitadas", "pista": "", "cifra": 8, "unidad": "islas" }
+    ]
+  },
+  {
+    "categoria": "¿En qué año?",
+    "tematica": "general",
+    "objetos": [
+      { "objeto": "Llegada de Colón a América", "pista": "", "cifra": 1492, "unidad": "" },
+      { "objeto": "Primera persona que pisa la Luna", "pista": "", "cifra": 1969, "unidad": "" },
+      { "objeto": "La Constitución española actual", "pista": "", "cifra": 1978, "unidad": "" },
+      { "objeto": "Caída del Muro de Berlín", "pista": "", "cifra": 1989, "unidad": "" },
+      { "objeto": "Juegos Olímpicos de Barcelona", "pista": "", "cifra": 1992, "unidad": "" },
+      { "objeto": "Primera parte del Quijote", "pista": "", "cifra": 1605, "unidad": "" },
+      { "objeto": "Monedas y billetes de euro en la calle", "pista": "", "cifra": 2002, "unidad": "" }
+    ]
+  },
+  {
+    "categoria": "Cifras de Navidad",
+    "tematica": "navidad",
+    "objetos": [
+      { "objeto": "Uvas que se comen en Nochevieja", "pista": "", "cifra": 12, "unidad": "uvas" },
+      { "objeto": "Primer sorteo de la Lotería de Navidad", "pista": "¿En qué año?", "cifra": 1812, "unidad": "" },
+      { "objeto": "Cifras de un número de la Lotería de Navidad", "pista": "", "cifra": 5, "unidad": "cifras" },
+      { "objeto": "Puntas de un copo de nieve", "pista": "", "cifra": 6, "unidad": "puntas" },
+      { "objeto": "Reyes Magos de la tradición", "pista": "", "cifra": 3, "unidad": "reyes" }
+    ]
+  }
+]
