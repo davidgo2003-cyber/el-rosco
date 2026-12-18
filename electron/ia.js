@@ -153,6 +153,111 @@ function redactarFutbol({ tema, nivel, puestos, evitar, correcciones }) {
     .join("\n");
 }
 
+const COMUNES = `Escribes contenido para un juego familiar en español de España. Todo es apto para todos los públicos, sin marcas ni personajes con dueño salvo como respuesta de un tema que trate de ellos. Los datos tienen que ser ciertos: si dudas de algo, no lo pongas.`;
+
+const INSTRUCCIONES_JUEGOS = {
+  subasta: `${COMUNES}
+
+Juego: La Subasta. Los equipos pujan cuántas respuestas de un tema son capaces de decir en voz alta y después las dicen.
+- Devuelve un solo tema: "tema" es el título, con la idea que se pide («Películas de animación de Disney»).
+- "respuestas": entre 25 y 40, todas indiscutibles y distintas, de lo más conocido a lo menos. Cada una con su forma más habitual en "respuesta" y, en "alternativas", otras formas que también valen (apellido solo, nombre en otra lengua). Lista vacía si no hay.`,
+  mimica: `${COMUNES}
+
+Juego: Mímica. Alguien representa una palabra sin hablar y su equipo la adivina.
+- "palabras": 30 palabras o expresiones cortas (hasta tres palabras) de la categoría, que se puedan representar con gestos. Sin repetidas.
+- "dificultad": 1 muy fácil de representar, 2 media, 3 difícil. Más o menos un tercio de cada.`,
+  alturas: `${COMUNES}
+
+Juego: Cinco alturas. Un tablero de categorías con cinco alturas de dificultad: 1 fácil, 2 medio, 3 difícil, 4 muy difícil y 5 extremo.
+- "cartas": exactamente 3 por altura (15 en total), todas de la categoría.
+- "pregunta": una pregunta de 160 caracteres como mucho, que se entienda al oírla una vez y que tenga una única respuesta. No puede contener la respuesta.
+- "respuesta": corta, de 40 caracteres como mucho.
+- La dificultad tiene que subir de verdad de una altura a la siguiente.`
+};
+
+const ESQUEMAS_JUEGOS = {
+  subasta: {
+    type: "object",
+    properties: {
+      tema: { type: "string" },
+      respuestas: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: { respuesta: { type: "string" }, alternativas: { type: "array", items: { type: "string" } } },
+          required: ["respuesta", "alternativas"],
+          additionalProperties: false
+        }
+      }
+    },
+    required: ["tema", "respuestas"],
+    additionalProperties: false
+  },
+  mimica: {
+    type: "object",
+    properties: {
+      palabras: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: { palabra: { type: "string" }, dificultad: { type: "integer", enum: [1, 2, 3] } },
+          required: ["palabra", "dificultad"],
+          additionalProperties: false
+        }
+      }
+    },
+    required: ["palabras"],
+    additionalProperties: false
+  },
+  alturas: {
+    type: "object",
+    properties: {
+      cartas: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            altura: { type: "integer", enum: [1, 2, 3, 4, 5] },
+            pregunta: { type: "string" },
+            respuesta: { type: "string" }
+          },
+          required: ["altura", "pregunta", "respuesta"],
+          additionalProperties: false
+        }
+      }
+    },
+    required: ["cartas"],
+    additionalProperties: false
+  }
+};
+
+/** Petición de La Subasta, Mímica o Cinco alturas: el tema, para quién y lo que ya hay. */
+const esPeticionJuego = (juego) => (p) =>
+  p !== null &&
+  typeof p === "object" &&
+  p.juego === juego &&
+  esTexto(p.tema, 60) &&
+  Object.hasOwn(EDADES, p.edad) &&
+  sonTextos(p.evitar, 300, 120);
+
+const redactarJuego = ({ tema, edad, evitar }) =>
+  [
+    `Tema o categoría: ${tema}`,
+    `Para: ${EDADES[edad]}.`,
+    evitar.length > 0 && `Ya existe esto, no lo repitas: ${evitar.join(", ")}.`
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+const encargoDe = (juego, campo, avance) => ({
+  esPeticion: esPeticionJuego(juego),
+  redactar: redactarJuego,
+  instrucciones: INSTRUCCIONES_JUEGOS[juego],
+  esquema: ESQUEMAS_JUEGOS[juego],
+  campo,
+  avance
+});
+
 /** Qué se le pide a la IA para cada juego. */
 const ENCARGOS = {
   rosco: {
@@ -170,7 +275,10 @@ const ENCARGOS = {
     esquema: ESQUEMA_FUTBOL,
     campo: "futbolistas",
     avance: /"puesto"\s*:\s*"([^"]+)"/gu
-  }
+  },
+  subasta: encargoDe("subasta", null, /"respuesta"\s*:\s*"([^"]+)"/gu),
+  mimica: encargoDe("mimica", "palabras", /"palabra"\s*:\s*"([^"]+)"/gu),
+  alturas: encargoDe("alturas", "cartas", /"respuesta"\s*:\s*"([^"]+)"/gu)
 };
 
 /** Traduce un error del SDK a un código que la interfaz sabe explicar. */
@@ -245,7 +353,9 @@ function crearIA(avisarAvance) {
       const texto = mensaje.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
       let lista;
       try {
-        lista = JSON.parse(texto)[encargo.campo];
+        // Sin campo, la respuesta entera es un objeto (un tema de La Subasta)
+        const leido = JSON.parse(texto);
+        lista = encargo.campo ? leido[encargo.campo] : [leido];
       } catch {
         return fallo("respuesta");
       }
@@ -288,6 +398,11 @@ function crearIA(avisarAvance) {
     pedirPreguntas: (peticion) => pedir(ENCARGOS.rosco, peticion),
     /** Un futbolista por puesto. */
     pedirFutbolistas: (peticion) => pedir(ENCARGOS.futbol, peticion),
+    /** Un tema de La Subasta, una categoría de Mímica o una de Cinco alturas. */
+    pedirJuego: (peticion) =>
+      ["subasta", "mimica", "alturas"].includes(peticion?.juego)
+        ? pedir(ENCARGOS[peticion.juego], peticion)
+        : Promise.resolve({ bien: false, error: "peticion" }),
 
     cancelar: () => enCurso?.abort(),
     abrirConsola: () => shell.openExternal(CONSOLA)

@@ -65,6 +65,8 @@ interface Sorteo {
   propios?: readonly Futbolista[];
   /** El once del otro jugador: nadie puede estar en los dos. */
   rival?: readonly Ficha[];
+  /** Los del juego con las correcciones del usuario. Si ha ocultado demasiados, se completa con todos. */
+  juego?: readonly Futbolista[];
 }
 
 /**
@@ -74,11 +76,11 @@ interface Sorteo {
 export function sortearOnce(
   formacion: Formacion,
   nivel: Nivel,
-  { vistas = [], azar = Math.random, propios = [], rival = [] }: Sorteo = {}
+  { vistas = [], azar = Math.random, propios = [], rival = [], juego = FUTBOLISTAS }: Sorteo = {}
 ): Ficha[] {
   const dificultades: readonly Dificultad[] = NIVELES[nivel];
   const delNivel = (lista: readonly Futbolista[]) => lista.filter((f) => dificultades.includes(f.dificultad));
-  const grupos = [delNivel(propios), propios, delNivel(FUTBOLISTAS), FUTBOLISTAS];
+  const grupos = [delNivel(propios), propios, delNivel(juego), juego, FUTBOLISTAS];
   const usados = rival.map((f) => ({ nombre: f.respuesta, alternativas: f.alternativas }));
 
   return FORMACIONES[formacion].map(({ posicion }) => {

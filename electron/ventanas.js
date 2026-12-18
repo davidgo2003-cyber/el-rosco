@@ -3,8 +3,9 @@
 const { app, BrowserWindow, ipcMain, screen } = require("electron");
 const path = require("node:path");
 const { crearAlmacen } = require("./almacen");
-const { exportarPreguntas, importarPreguntas } = require("./dialogos");
+const { exportarContenido, exportarPreguntas, importarContenido, importarPreguntas } = require("./dialogos");
 const { limpiarFutbolistas } = require("./futbolistas");
+const { limpiarJuegos } = require("./juegos");
 const { limpiarGrupo } = require("./grupo");
 const { crearIA } = require("./ia");
 const { crearMoviles } = require("./moviles");
@@ -165,6 +166,8 @@ function atenderMensajes() {
   responderPresentador("preguntas:guardar", (dato) => almacen.guardar(dato));
   responderPresentador("preguntas:importar", () => importarPreguntas(presentador));
   responderPresentador("preguntas:exportar", (dato) => exportarPreguntas(presentador, dato));
+  responderPresentador("contenido:importar", (tipo) => importarContenido(presentador, tipo));
+  responderPresentador("contenido:exportar", (dato) => exportarContenido(presentador, dato));
 
   const puntuaciones = crearAlmacen(enDatos("puntuaciones.json"), limpiarPuntuaciones);
   responderPresentador("puntuaciones:leer", () => puntuaciones.leer());
@@ -173,6 +176,10 @@ function atenderMensajes() {
   const futbolistas = crearAlmacen(enDatos("futbolistas.json"), limpiarFutbolistas);
   responderPresentador("futbolistas:leer", () => futbolistas.leer());
   responderPresentador("futbolistas:guardar", (dato) => futbolistas.guardar(dato));
+
+  const juegos = crearAlmacen(enDatos("juegos.json"), limpiarJuegos);
+  responderPresentador("juegos:leer", () => juegos.leer());
+  responderPresentador("juegos:guardar", (dato) => juegos.guardar(dato));
 
   const grupo = crearAlmacen(enDatos("jugadores.json"), limpiarGrupo);
   responderPresentador("grupo:leer", () => grupo.leer());
@@ -184,6 +191,7 @@ function atenderMensajes() {
   responderPresentador("ia:borrar-clave", () => ia.borrarClave());
   responderPresentador("ia:pedir", (peticion) => ia.pedirPreguntas(peticion));
   responderPresentador("ia:pedir-futbolistas", (peticion) => ia.pedirFutbolistas(peticion));
+  responderPresentador("ia:pedir-juego", (peticion) => ia.pedirJuego(peticion));
   alPresentador("ia:cancelar", () => ia.cancelar());
   alPresentador("ia:consola", () => ia.abrirConsola());
 

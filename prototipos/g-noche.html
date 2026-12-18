@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo G: Noche de concurso</title>
+<style>
+/* La Noche de concurso vista en la pantalla grande: un programa en directo, de la apertura al ganador.
+   Prototipo navegable: flecha derecha o clic para avanzar, flecha izquierda para volver. Sin dependencias. */
+@font-face { font-family: Fredoka; font-weight: 600; src: url("../src/interfaz/fuentes/fredoka-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: Fredoka; font-weight: 700; src: url("../src/interfaz/fuentes/fredoka-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 500; src: url("../src/interfaz/fuentes/barlow-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 600; src: url("../src/interfaz/fuentes/barlow-latin-600-normal.woff2") format("woff2"); }
+:root {
+  --u: min(1vh, 0.5625vw);
+  --fondo: #030718; --cielo: #08206e; --tinta: #f3f7ff; --suave: #b9c8f2;
+  --oro: #ffc53a; --bien: #22c35f; --mal: #ee3048; --ficha: #4a86ff;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--fondo); color: var(--tinta); font: 500 calc(var(--u) * 2.4)/1.3 Barlow, "Segoe UI", sans-serif; }
+h1, h2, h3, .grande { font-family: Fredoka, "Segoe UI", sans-serif; font-weight: 700; line-height: 1.05; text-wrap: balance; }
+
+/* ---- El plató: cielo, focos que barren y suelo con reflejo ---- */
+.plato { position: fixed; inset: 0; background: radial-gradient(120% 80% at 50% 110%, #12348f 0%, var(--cielo) 35%, var(--fondo) 75%); }
+.foco { position: absolute; top: -10%; width: 34vw; height: 130vh; transform-origin: 50% 0; background: linear-gradient(rgb(255 255 255 / 0.16), transparent 80%); clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); filter: blur(6px); mix-blend-mode: screen; animation: barre 9s ease-in-out infinite alternate; }
+.foco:nth-child(1) { left: 2%; --desde: -22deg; --hasta: 14deg; }
+.foco:nth-child(2) { left: 33%; --desde: 12deg; --hasta: -12deg; animation-duration: 11s; }
+.foco:nth-child(3) { right: 2%; --desde: 22deg; --hasta: -14deg; animation-duration: 8s; }
+body[data-tension="alta"] .foco { animation-duration: 2.2s; background: linear-gradient(rgb(255 197 58 / 0.22), transparent 80%); }
+@keyframes barre { from { rotate: var(--desde); } to { rotate: var(--hasta); } }
+.suelo { position: absolute; left: -10%; right: -10%; bottom: 0; height: 24vh; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 8vw), linear-gradient(#0b1f66, #030718); transform: perspective(60vh) rotateX(55deg); transform-origin: 50% 100%; }
+
+/* ---- Escenas: solo se ve la actual; al cambiar, la nueva entra con su animación ---- */
+.escena { position: fixed; inset: 0; display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0s 0.5s; }
+.escena.activa { opacity: 1; visibility: visible; transition: opacity 0.6s 0.15s, visibility 0s; }
+
+/* 1. Apertura */
+.apertura__titulo { font-size: calc(var(--u) * 15); color: var(--oro); text-align: center; text-shadow: 0 0 calc(var(--u) * 5) rgb(255 197 58 / 0.55); }
+.apertura__titulo span { display: inline-block; }
+.activa .apertura__titulo span { animation: letra 0.8s cubic-bezier(0.2, 1.6, 0.4, 1) backwards; animation-delay: calc(var(--i) * 55ms + 0.3s); }
+@keyframes letra { from { opacity: 0; translate: 0 calc(var(--u) * 8); scale: 0.4; rotate: -12deg; } }
+.apertura__sub { margin-top: calc(var(--u) * 3); text-align: center; font-size: calc(var(--u) * 3.4); color: var(--suave); letter-spacing: 0.3em; text-transform: uppercase; }
+.activa .apertura__sub { animation: sube 0.7s 1.6s backwards; }
+@keyframes sube { from { opacity: 0; translate: 0 calc(var(--u) * 3); } }
+
+/* 2. Equipos */
+.equipos { display: flex; gap: calc(var(--u) * 4); align-items: end; }
+.equipo { width: calc(var(--u) * 30); padding: calc(var(--u) * 3); border-radius: calc(var(--u) * 3); background: linear-gradient(rgb(from var(--c) r g b / 0.4), rgb(from var(--c) r g b / 0.08)); border: 2px solid var(--c); text-align: center; box-shadow: 0 0 calc(var(--u) * 6) rgb(from var(--c) r g b / 0.35); }
+.activa .equipo { animation: entra 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; animation-delay: calc(var(--i) * 0.55s + 0.4s); }
+@keyframes entra { from { opacity: 0; translate: 0 50vh; rotate: calc(var(--giro, 8deg)); } }
+.cara { width: calc(var(--u) * 15); aspect-ratio: 1; margin: 0 auto calc(var(--u) * 2); border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #06102e; font: 700 calc(var(--u) * 8) Fredoka, sans-serif; box-shadow: inset 0 calc(var(--u) * -1) 0 rgb(0 0 0 / 0.25); }
+.equipo h2 { font-size: calc(var(--u) * 5); }
+.equipo p { color: var(--suave); }
+.titulo-escena { position: fixed; top: calc(var(--u) * 7); left: 0; right: 0; text-align: center; font-size: calc(var(--u) * 6); }
+body[data-marcador="si"] .titulo-escena { top: calc(var(--u) * 13); }
+
+/* 3. Escaleta de la noche: las pruebas como un camino */
+.ruta { display: flex; align-items: center; gap: calc(var(--u) * 2); }
+.parada { width: calc(var(--u) * 22); padding: calc(var(--u) * 2.4) calc(var(--u) * 1.4); border-radius: calc(var(--u) * 2.4); background: rgb(255 255 255 / 0.07); border: 2px solid rgb(255 255 255 / 0.16); text-align: center; }
+.parada b { display: block; font: 700 calc(var(--u) * 6) Fredoka, sans-serif; color: var(--suave); }
+.parada span { font: 600 calc(var(--u) * 2.6) Fredoka, sans-serif; }
+.parada[data-estado="hecha"] { opacity: 0.5; }
+.parada[data-estado="hecha"] b { color: var(--bien); }
+.parada[data-estado="ahora"] { border-color: var(--oro); box-shadow: 0 0 calc(var(--u) * 4) rgb(255 197 58 / 0.5); scale: 1.12; }
+.parada[data-estado="ahora"] b { color: var(--oro); }
+.ruta i { width: calc(var(--u) * 3); height: 3px; background: rgb(255 255 255 / 0.25); }
+.activa .parada { animation: sube 0.5s backwards; animation-delay: calc(var(--i) * 0.12s + 0.3s); }
+
+/* 4. Entrada a una prueba: telón con el nombre y cuenta atrás */
+.prueba { text-align: center; }
+.prueba__numero { color: var(--suave); font-size: calc(var(--u) * 4); letter-spacing: 0.25em; text-transform: uppercase; }
+.prueba__nombre { font-size: calc(var(--u) * 16); color: var(--oro); margin: calc(var(--u) * 1) 0 calc(var(--u) * 2); }
+.prueba__regla { font-size: calc(var(--u) * 3.4); color: var(--suave); max-width: calc(var(--u) * 120); margin: 0 auto; }
+.activa .prueba__nombre { animation: golpe 0.9s cubic-bezier(0.2, 1.7, 0.4, 1) backwards 0.3s; }
+@keyframes golpe { from { scale: 3; opacity: 0; filter: blur(12px); } }
+.cuenta { margin-top: calc(var(--u) * 5); font: 700 calc(var(--u) * 14) Fredoka, sans-serif; height: calc(var(--u) * 16); }
+.cuenta span { display: inline-block; animation: latido 1s ease-out; }
+@keyframes latido { from { scale: 1.8; opacity: 0; } 30% { opacity: 1; } to { scale: 0.9; opacity: 0.15; } }
+.telon { position: fixed; inset: 0; display: flex; pointer-events: none; }
+.telon::before, .telon::after { content: ""; flex: 1; background: repeating-linear-gradient(90deg, #4a0d1f 0 3vw, #2e0614 3vw 6vw); box-shadow: inset 0 0 8vw #000; }
+.activa .telon::before { animation: abre-izq 1.4s cubic-bezier(0.7, 0, 0.3, 1) forwards 0.2s; }
+.activa .telon::after { animation: abre-der 1.4s cubic-bezier(0.7, 0, 0.3, 1) forwards 0.2s; }
+@keyframes abre-izq { to { translate: -100% 0; } }
+@keyframes abre-der { to { translate: 100% 0; } }
+
+/* 5. Durante la prueba: el juego ocupa el centro y el marcador de la noche queda siempre arriba */
+.marcador { position: fixed; top: calc(var(--u) * 2.4); left: 50%; translate: -50% 0; display: flex; gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 1) calc(var(--u) * 1.4); border-radius: 999px; background: rgb(3 7 24 / 0.72); border: 1px solid rgb(255 255 255 / 0.14); backdrop-filter: blur(8px); z-index: 5; transition: opacity 0.4s, translate 0.4s; }
+body:not([data-marcador="si"]) .marcador { opacity: 0; translate: -50% -150%; }
+.marcador__uno { display: flex; align-items: center; gap: calc(var(--u) * 1); padding-right: calc(var(--u) * 1.6); }
+.marcador__uno .cara { width: calc(var(--u) * 5); margin: 0; font-size: calc(var(--u) * 2.6); }
+.marcador__uno b { font: 700 calc(var(--u) * 3.6) Fredoka, sans-serif; min-width: 2ch; }
+.marcador__prueba { align-self: center; color: var(--suave); padding-left: calc(var(--u) * 1); border-left: 1px solid rgb(255 255 255 / 0.2); font-size: calc(var(--u) * 2); }
+.juego-falso { width: min(80vw, calc(var(--u) * 150)); height: 62vh; border-radius: calc(var(--u) * 3); border: 2px dashed rgb(255 255 255 / 0.25); display: grid; place-items: center; text-align: center; color: var(--suave); background: rgb(255 255 255 / 0.03); }
+.juego-falso h2 { color: var(--tinta); font-size: calc(var(--u) * 6); margin-bottom: calc(var(--u) * 1.5); }
+
+/* 6. Recuento: barras que suben, los puntos de la prueba que se suman y los puestos que se reordenan */
+.recuento { width: min(86vw, calc(var(--u) * 150)); }
+.fila { --alto: calc(var(--u) * 11); position: relative; height: var(--alto); margin-bottom: calc(var(--u) * 2); display: grid; grid-template-columns: calc(var(--u) * 7) calc(var(--u) * 12) 1fr calc(var(--u) * 12); align-items: center; gap: calc(var(--u) * 1.6); transition: translate 0.9s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.fila .puesto { font: 700 calc(var(--u) * 5) Fredoka, sans-serif; color: var(--suave); text-align: center; }
+.fila .cara { width: calc(var(--u) * 10); margin: 0; font-size: calc(var(--u) * 5); }
+.barra { height: calc(var(--u) * 7); border-radius: 999px; background: rgb(255 255 255 / 0.07); overflow: hidden; }
+.barra div { height: 100%; width: calc(var(--p) * 1%); border-radius: inherit; background: linear-gradient(90deg, rgb(from var(--c) r g b / 0.55), var(--c)); transition: width 1.2s cubic-bezier(0.3, 1.2, 0.5, 1); display: flex; align-items: center; justify-content: flex-end; padding-right: calc(var(--u) * 2); font: 700 calc(var(--u) * 3) Fredoka, sans-serif; color: #06102e; white-space: nowrap; }
+.total { font: 700 calc(var(--u) * 6.5) Fredoka, sans-serif; text-align: right; }
+.suma { position: absolute; right: calc(var(--u) * 14); top: 50%; translate: 0 -50%; font: 700 calc(var(--u) * 4.5) Fredoka, sans-serif; color: var(--bien); opacity: 0; }
+.recuento.sumando .suma { animation: suma 1.6s ease-out forwards; }
+@keyframes suma { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; translate: 0 -60%; } 80% { opacity: 1; } 100% { opacity: 0; translate: 0 -160%; } }
+.fila[data-primero="si"] .puesto { color: var(--oro); }
+.leyenda { margin-top: calc(var(--u) * 2); text-align: center; color: var(--suave); }
+
+/* 7. Eliminación (opcional): el último se apaga y sale */
+.fila.eliminada { filter: grayscale(1); opacity: 0.35; }
+.fila.eliminada::after { content: "ELIMINADO"; position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -6deg; padding: calc(var(--u) * 0.6) calc(var(--u) * 3); border: 4px solid var(--mal); border-radius: calc(var(--u) * 1); color: var(--mal); font: 700 calc(var(--u) * 5) Fredoka, sans-serif; letter-spacing: 0.15em; animation: sello 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) backwards; filter: none; }
+@keyframes sello { from { scale: 2.6; opacity: 0; } }
+
+/* 8. Final: podio con el ganador y confeti */
+.podio { display: flex; align-items: end; gap: calc(var(--u) * 3); }
+.escalon { width: calc(var(--u) * 28); text-align: center; }
+.escalon .base { margin-top: calc(var(--u) * 1.6); height: calc(var(--h) * var(--u)); border-radius: calc(var(--u) * 2) calc(var(--u) * 2) 0 0; background: linear-gradient(rgb(from var(--c) r g b / 0.7), rgb(from var(--c) r g b / 0.15)); display: grid; place-items: start center; padding-top: calc(var(--u) * 2); font: 700 calc(var(--u) * 9) Fredoka, sans-serif; color: rgb(255 255 255 / 0.85); }
+.activa .escalon .base { animation: crece 1s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; animation-delay: var(--d); }
+.activa .escalon .cara { animation: sube 0.6s backwards; animation-delay: calc(var(--d) + 0.8s); }
+@keyframes crece { from { height: 0; } }
+.escalon h3 { font-size: calc(var(--u) * 4); }
+.campeon { position: fixed; top: calc(var(--u) * 6); left: 0; right: 0; text-align: center; font-size: calc(var(--u) * 9); color: var(--oro); text-shadow: 0 0 calc(var(--u) * 5) rgb(255 197 58 / 0.6); }
+.activa .campeon { animation: golpe 0.9s cubic-bezier(0.2, 1.7, 0.4, 1) backwards 2.6s; }
+.corona { font-size: calc(var(--u) * 8); color: var(--oro); }
+canvas.confeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+
+/* ---- Guía del prototipo (no es parte del diseño) ---- */
+.guia { position: fixed; bottom: calc(var(--u) * 2); left: 50%; translate: -50% 0; display: flex; gap: calc(var(--u) * 1); align-items: center; padding: calc(var(--u) * 0.8) calc(var(--u) * 1.6); border-radius: 999px; background: rgb(0 0 0 / 0.55); font-size: calc(var(--u) * 1.9); color: var(--suave); z-index: 20; }
+.guia button { font: inherit; color: var(--tinta); background: rgb(255 255 255 / 0.1); border: 0; border-radius: 999px; padding: calc(var(--u) * 0.5) calc(var(--u) * 1.6); cursor: pointer; }
+.guia b { color: var(--tinta); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body data-marcador="no">
+<div class="plato" aria-hidden="true"><div class="foco"></div><div class="foco"></div><div class="foco"></div><div class="suelo"></div></div>
+
+<!-- El marcador de la noche: sale en cuanto empieza la primera prueba y ya no se va -->
+<div class="marcador" id="marcador"></div>
+
+<section class="escena" data-nombre="Apertura">
+  <div>
+    <h1 class="apertura__titulo" id="titulo">Noche de concurso</h1>
+    <p class="apertura__sub">Sabelotodo · en directo desde el salón</p>
+  </div>
+</section>
+
+<section class="escena" data-nombre="Equipos">
+  <h2 class="titulo-escena">Los equipos de esta noche</h2>
+  <div class="equipos" id="equipos"></div>
+</section>
+
+<section class="escena" data-nombre="Escaleta">
+  <h2 class="titulo-escena">Cinco pruebas. Un ganador.</h2>
+  <div class="ruta" id="ruta"></div>
+</section>
+
+<section class="escena" data-nombre="Entrada a la prueba">
+  <div class="telon"></div>
+  <div class="prueba">
+    <p class="prueba__numero">Prueba 2 de 5</p>
+    <h2 class="prueba__nombre">La Subasta</h2>
+    <p class="prueba__regla">Se elige un tema y se puja cuántas sabéis decir. Si llegáis, os lo lleváis; si no, lo perdéis.</p>
+    <div class="cuenta" id="cuenta"></div>
+  </div>
+</section>
+
+<section class="escena" data-nombre="Durante la prueba" data-marcador="si">
+  <div class="juego-falso">
+    <div><h2>Aquí va el juego</h2><p>La Subasta, el rosco, la bomba… con su pantalla de siempre.<br>El marcador de la noche se queda arriba, pequeño, sin estorbar.</p></div>
+  </div>
+</section>
+
+<section class="escena" data-nombre="Recuento" data-marcador="si">
+  <div>
+    <h2 class="titulo-escena">Recuento tras La Subasta</h2>
+    <div class="recuento" id="recuento"></div>
+    <p class="leyenda">En cada prueba: 1.º +5 · 2.º +3 · 3.º +2 · 4.º +1</p>
+  </div>
+</section>
+
+<section class="escena" data-nombre="Eliminación (opcional)" data-marcador="si">
+  <div>
+    <h2 class="titulo-escena">Antes de la gran final…</h2>
+    <div class="recuento" id="eliminacion"></div>
+    <p class="leyenda">Opcional: tras la 4.ª prueba, el último se despide y los demás juegan el rosco final.</p>
+  </div>
+</section>
+
+<section class="escena" data-nombre="Gran final">
+  <h2 class="campeon" id="campeon"></h2>
+  <div class="podio" id="podio"></div>
+</section>
+
+<nav class="guia" aria-label="Guía del prototipo">
+  <button type="button" id="atras">←</button>
+  <span><b id="paso">1</b> / <span id="total"></span> · <span id="nombre"></span></span>
+  <button type="button" id="adelante">→</button>
+</nav>
+
+<script>
+const EQUIPOS = [
+  { nombre: "Los Turrones", c: "#62e0ff", antes: 8, suma: 5 },
+  { nombre: "Abuelos al poder", c: "#c58bff", antes: 10, suma: 2 },
+  { nombre: "Primos", c: "#ff9f5a", antes: 6, suma: 3 },
+  { nombre: "Las Uvas", c: "#ff7eb6", antes: 4, suma: 1 }
+];
+const PRUEBAS = ["El rosco", "La Subasta", "Desactiva la Bomba", "Cinco alturas", "Rosco final"];
+const $ = (id) => document.getElementById(id);
+const cara = (e) => `<span class="cara" style="--c:${e.c}">${e.nombre[0]}</span>`;
+
+// El título, letra a letra
+$("titulo").innerHTML = [...$("titulo").textContent].map((l, i) => `<span style="--i:${i}">${l === " " ? "&nbsp;" : l}</span>`).join("");
+
+$("equipos").innerHTML = EQUIPOS.map((e, i) =>
+  `<article class="equipo" style="--c:${e.c};--i:${i};--giro:${i % 2 ? -10 : 10}deg">${cara(e)}<h2>${e.nombre}</h2><p>${i + 2} jugadores</p></article>`).join("");
+
+$("ruta").innerHTML = PRUEBAS.map((p, i) =>
+  `${i ? "<i></i>" : ""}<div class="parada" style="--i:${i}" data-estado="${i === 0 ? "hecha" : i === 1 ? "ahora" : "luego"}"><b>${i + 1}</b><span>${p}</span></div>`).join("");
+
+function marcador(puntos) {
+  $("marcador").innerHTML = EQUIPOS.map((e, i) => `<div class="marcador__uno">${cara(e)}<b>${puntos[i]}</b></div>`).join("") +
+    `<span class="marcador__prueba">Prueba 2 de 5 · La Subasta</span>`;
+}
+
+/** Dibuja las filas ordenadas por los puntos de antes y, al sumar, las mueve a su nuevo puesto. */
+function recuento(id, conSuma) {
+  const caja = $(id);
+  const total = (e) => e.antes + (conSuma ? e.suma : 0);
+  const orden = [...EQUIPOS].sort((a, b) => b.antes - a.antes);
+  const max = Math.max(...EQUIPOS.map((e) => e.antes + e.suma));
+  caja.className = "recuento";
+  caja.innerHTML = orden.map((e, i) => `
+    <div class="fila" data-nombre="${e.nombre}" style="--c:${e.c}">
+      <span class="puesto">${i + 1}.º</span>${cara(e)}
+      <div class="barra"><div style="--p:${(e.antes / max) * 100}">${e.nombre}</div></div>
+      <span class="total">${e.antes}</span><span class="suma">+${e.suma}</span>
+    </div>`).join("");
+  if (!conSuma) return;
+  setTimeout(() => {
+    caja.classList.add("sumando");
+    for (const fila of caja.children) {
+      const e = EQUIPOS.find((x) => x.nombre === fila.dataset.nombre);
+      fila.querySelector(".barra div").style.setProperty("--p", (total(e) / max) * 100);
+      contar(fila.querySelector(".total"), e.antes, total(e));
+    }
+  }, 900);
+  // Después, cada fila se desliza a su nuevo puesto
+  setTimeout(() => {
+    const nuevo = [...EQUIPOS].sort((a, b) => total(b) - total(a));
+    const alto = caja.children[0].getBoundingClientRect().height + parseFloat(getComputedStyle(caja.children[0]).marginBottom);
+    [...caja.children].forEach((fila, i) => {
+      const destino = nuevo.findIndex((e) => e.nombre === fila.dataset.nombre);
+      fila.style.translate = `0 ${(destino - i) * alto}px`;
+      fila.querySelector(".puesto").textContent = `${destino + 1}.º`;
+      fila.dataset.primero = destino === 0 ? "si" : "no";
+    });
+  }, 2700);
+}
+
+function contar(el, desde, hasta) {
+  const inicio = performance.now();
+  const paso = (t) => {
+    const k = Math.min(1, (t - inicio) / 1200);
+    el.textContent = Math.round(desde + (hasta - desde) * k);
+    if (k < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+
+function eliminacion() {
+  recuento("eliminacion", false);
+  const caja = $("eliminacion");
+  // En este ejemplo, con los puntos de antes, el último es «Las Uvas»
+  setTimeout(() => caja.lastElementChild.classList.add("eliminada"), 1400);
+}
+
+function podio() {
+  const orden = [...EQUIPOS].sort((a, b) => (b.antes + b.suma) - (a.antes + a.suma));
+  const sitio = [1, 0, 2];
+  const alturas = [34, 24, 16];
+  const retraso = [1.4, 0.4, 0];
+  $("podio").innerHTML = sitio.map((p) => {
+    const e = orden[p];
+    return `<div class="escalon" style="--c:${e.c};--h:${alturas[p]};--d:${retraso[p]}s">${p === 0 ? '<div class="corona">♛</div>' : ""}${cara(e)}<h3>${e.nombre}</h3><div class="base">${p + 1}</div></div>`;
+  }).join("");
+  $("campeon").textContent = `¡${orden[0].nombre} gana la noche!`;
+  setTimeout(confeti, 2800);
+}
+
+let cuenta;
+function cuentaAtras() {
+  clearInterval(cuenta);
+  let n = 3;
+  const pon = () => ($("cuenta").innerHTML = `<span>${n > 0 ? n : "¡Ya!"}</span>`);
+  $("cuenta").innerHTML = "";
+  setTimeout(() => { pon(); cuenta = setInterval(() => { n--; pon(); if (n < 0) clearInterval(cuenta); }, 1000); }, 1700);
+}
+
+function confeti() {
+  const lienzo = document.createElement("canvas");
+  lienzo.className = "confeti";
+  document.body.append(lienzo);
+  const ctx = lienzo.getContext("2d");
+  lienzo.width = innerWidth; lienzo.height = innerHeight;
+  const colores = ["#ffc53a", "#62e0ff", "#c58bff", "#ff9f5a", "#ff7eb6", "#ffffff"];
+  const piezas = Array.from({ length: 220 }, () => ({ x: Math.random() * lienzo.width, y: -20 - Math.random() * lienzo.height, v: 2 + Math.random() * 4, g: Math.random() * 6, c: colores[Math.floor(Math.random() * colores.length)], t: 6 + Math.random() * 8 }));
+  const inicio = performance.now();
+  const dibuja = (t) => {
+    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+    for (const p of piezas) {
+      p.y += p.v; p.g += 0.1; p.x += Math.sin(p.g) * 1.5;
+      ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.g); ctx.fillRect(-p.t / 2, -p.t / 4, p.t, p.t / 2); ctx.restore();
+    }
+    if (t - inicio < 6000 && document.body.contains(lienzo)) requestAnimationFrame(dibuja); else lienzo.remove();
+  };
+  requestAnimationFrame(dibuja);
+}
+
+const escenas = [...document.querySelectorAll(".escena")];
+const AL_ENTRAR = { 3: cuentaAtras, 5: () => recuento("recuento", true), 6: eliminacion, 7: podio };
+let actual = 0;
+$("total").textContent = escenas.length;
+
+function ir(n) {
+  actual = Math.max(0, Math.min(escenas.length - 1, n));
+  document.querySelectorAll("canvas.confeti").forEach((c) => c.remove());
+  escenas.forEach((e, i) => {
+    e.classList.remove("activa");
+    if (i === actual) { void e.offsetWidth; e.classList.add("activa"); }
+  });
+  const escena = escenas[actual];
+  document.body.dataset.marcador = escena.dataset.marcador ?? "no";
+  document.body.dataset.tension = actual === 3 || actual === 7 ? "alta" : "baja";
+  marcador(actual >= 5 ? EQUIPOS.map((e) => e.antes + e.suma) : EQUIPOS.map((e) => e.antes));
+  $("paso").textContent = actual + 1;
+  $("nombre").textContent = escena.dataset.nombre;
+  AL_ENTRAR[actual]?.();
+}
+
+$("adelante").onclick = () => ir(actual + 1);
+$("atras").onclick = () => ir(actual - 1);
+addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" || e.key === " ") ir(actual + 1);
+  if (e.key === "ArrowLeft") ir(actual - 1);
+});
+ir(0);
+</script>
+</body>
+</html>

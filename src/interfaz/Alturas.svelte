@@ -4,12 +4,13 @@
 </script>
 
 <script lang="ts">
+  import AccesosContenido from "./AccesosContenido.svelte";
   import { onDestroy, untrack } from "svelte";
   import { readable } from "svelte/store";
   import { crearVistaAlturas, type VistaAlturas } from "../compartido/alturas";
   import type { EstadoPantalla } from "../compartido/puente";
   import type { Decorado } from "../compartido/vista";
-  import { tematicasAlturas, type Tablero } from "../datos/alturas";
+  import { type Tablero } from "../datos/alturas";
   import { alternarNombre, MAX_NOMBRE, repartirCaras, type Cara, type Grupo } from "../datos/grupo";
   import { claveDe } from "../datos/puntuaciones";
   import {
@@ -34,7 +35,11 @@
   import { conMayuscula } from "./texto";
 
   interface Props {
+    /** Abrir el editor de su contenido o crearlo con IA. */
+    contenidos?: { editar: () => void; crearConIA: () => void };
     sesion: Pick<Sesion, "sortearAlturas" | "apuntarVistas">;
+    /** Las del juego más las propias. */
+    tematicas: readonly string[];
     grupo: Grupo;
     decorado: Decorado;
     sonar: Sonidos["tocar"];
@@ -44,9 +49,8 @@
     alternarPantalla: () => void;
     alternarSilencio: () => void;
   }
-  const { sesion, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
+  const { contenidos, sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
 
-  const tematicas = tematicasAlturas();
   $effect.pre(() => {
     if (!tematicas.includes(elegidos.tematica)) elegidos.tematica = tematicas[0]!;
   });
@@ -202,6 +206,7 @@
           {/each}
         </select>
       </div>
+      {#if contenidos}<AccesosContenido {...contenidos} que="tus categorías" />{/if}
       <div class="campo">
         <label class="campo__nombre" for="rondas-alturas">
           Cartas de cada equipo

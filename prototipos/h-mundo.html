@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo H: el mundo de la Noche de concurso</title>
+<style>
+/* Un mundo en 3D (CSS 3D, sin dependencias) con un camino de casillas entre las pruebas.
+   La cámara viaja por el camino y las fichas de los equipos avanzan una casilla por punto.
+   Es la base del futuro modo Tablero. Flecha derecha o → para avanzar. */
+@font-face { font-family: Fredoka; font-weight: 600; src: url("../src/interfaz/fuentes/fredoka-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: Fredoka; font-weight: 700; src: url("../src/interfaz/fuentes/fredoka-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 500; src: url("../src/interfaz/fuentes/barlow-latin-500-normal.woff2") format("woff2"); }
+:root { --u: min(1vh, 0.5625vw); --oro: #ffc53a; --tinta: #f3f7ff; --suave: #b9c8f2; --bien: #22c35f; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #030718; color: var(--tinta); font: 500 calc(var(--u) * 2.4)/1.3 Barlow, "Segoe UI", sans-serif; }
+h1, h2, h3, b.grande { font-family: Fredoka, "Segoe UI", sans-serif; font-weight: 700; line-height: 1.05; }
+
+/* Cielo con estrellas y un horizonte que brilla */
+.cielo { position: fixed; inset: 0; background: radial-gradient(140% 70% at 50% 100%, #1d3fa8 0%, #0a1d63 30%, #050c33 60%, #030718 100%); }
+.cielo::before { content: ""; position: absolute; inset: 0 0 40% 0; background-image: radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 70% 30%, #fff, transparent), radial-gradient(1px 1px at 85% 75%, #fff, transparent), radial-gradient(1px 1px at 50% 10%, #fff, transparent); background-size: 300px 220px; opacity: 0.6; animation: titila 4s ease-in-out infinite alternate; }
+@keyframes titila { to { opacity: 0.25; } }
+
+/* ---- El mundo: un suelo enorme inclinado; la cámara es la transformación del contenedor ---- */
+.vista { position: fixed; inset: 0; perspective: 1100px; perspective-origin: 50% 35%; overflow: hidden; }
+.camara { position: absolute; left: 50%; top: 62%; transform-style: preserve-3d; }
+.suelo { position: absolute; left: 0; top: 0; width: 3600px; height: 2800px; transform-style: preserve-3d;
+  background:
+    radial-gradient(closest-side, #1b4e8a 0%, transparent 100%) 300px 200px / 1300px 1000px no-repeat,
+    radial-gradient(closest-side, #1a5a6e 0%, transparent 100%) 1900px 1300px / 1500px 1200px no-repeat,
+    radial-gradient(closest-side, #2a3d8f 0%, transparent 100%) 500px 1500px / 1300px 1100px no-repeat,
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.04) 0 2px, transparent 2px 120px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 2px, transparent 2px 120px),
+    #071340;
+  border-radius: 200px; box-shadow: 0 0 400px #2d6bff55; }
+svg.camino { position: absolute; inset: 0; overflow: visible; }
+.camino .borde { fill: none; stroke: #0b1a4d; stroke-width: 130; stroke-linecap: round; stroke-linejoin: round; }
+.camino .via { fill: none; stroke: #2a4fb8; stroke-width: 104; stroke-linecap: round; stroke-linejoin: round; }
+.camino .raya { fill: none; stroke: #ffc53a; stroke-width: 6; stroke-dasharray: 30 34; opacity: 0.5; animation: corre 3s linear infinite; }
+@keyframes corre { to { stroke-dashoffset: -128; } }
+
+/* Casillas en el suelo: cada punto es una casilla */
+.casilla { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; background: radial-gradient(#4a86ff, #1747d6); box-shadow: 0 0 0 5px #0d2c9a, 0 0 30px #4a86ff88; display: grid; place-items: center; font: 700 30px Fredoka, sans-serif; color: #fff; }
+.casilla[data-hito="si"] { background: radial-gradient(#ffe08a, #ffc53a); color: #3a2600; box-shadow: 0 0 0 6px #b37d00, 0 0 50px #ffc53a; }
+
+/* Lo que está de pie (pruebas, árboles, fichas): siempre de cara a la cámara */
+.de-pie { position: absolute; left: 0; top: 0; transform-style: preserve-3d;
+  transform: translate(var(--x), var(--y)) rotateZ(calc(var(--rot) * -1)) rotateX(calc(var(--inclina) * -1)); }
+.de-pie > * { position: absolute; left: 0; bottom: 0; translate: -50% 0; }
+
+.prueba { width: 360px; padding: 26px 24px; border-radius: 34px; text-align: center; background: linear-gradient(rgb(from var(--c) r g b / 0.95), rgb(from var(--c) r g b / 0.55)); border: 6px solid #fff3; box-shadow: 0 30px 80px rgb(0 0 0 / 0.5), 0 0 90px rgb(from var(--c) r g b / 0.6); color: #06102e; }
+.prueba b { display: block; font: 700 84px/1 Fredoka, sans-serif; }
+.prueba span { font: 700 36px/1.1 Fredoka, sans-serif; }
+.prueba::after { content: ""; position: absolute; left: 50%; top: 100%; width: 14px; height: 120px; translate: -50% 0; background: linear-gradient(#fff6, #fff0); }
+.prueba[data-estado="hecha"] { filter: saturate(0.3) brightness(0.7); }
+.prueba[data-estado="ahora"] { animation: flota 2s ease-in-out infinite alternate; }
+@keyframes flota { to { translate: -50% -24px; } }
+.anillo { position: absolute; width: 380px; height: 380px; margin: -190px 0 0 -190px; border-radius: 50%; border: 10px solid rgb(from var(--c) r g b / 0.7); box-shadow: 0 0 80px rgb(from var(--c) r g b / 0.7), inset 0 0 80px rgb(from var(--c) r g b / 0.5); animation: pulsa 2.4s ease-in-out infinite; }
+@keyframes pulsa { 50% { scale: 1.12; opacity: 0.6; } }
+
+.arbol { width: 0; height: 0; border-left: 70px solid transparent; border-right: 70px solid transparent; border-bottom: 190px solid #1d4a4d; filter: drop-shadow(0 0 20px #0008); }
+.arbol::after { content: ""; position: absolute; left: -12px; top: 186px; width: 24px; height: 40px; background: #6b4630; }
+
+.escenario-final { width: 620px; height: 330px; border-radius: 40px 40px 10px 10px; background: linear-gradient(#ffd76a, #b37d00); box-shadow: 0 0 160px #ffc53a; display: grid; place-items: center; color: #3a2600; text-align: center; }
+.escenario-final b { font: 700 90px Fredoka, sans-serif; display: block; }
+.escenario-final span { font: 700 40px Fredoka, sans-serif; }
+
+/* Fichas de los equipos: un peón con la cara del equipo */
+.ficha { width: 130px; height: 230px; transition: none; }
+.ficha .cabeza { position: absolute; left: 50%; top: 0; translate: -50% 0; width: 120px; height: 120px; border-radius: 50%; background: var(--c); border: 8px solid #fff; display: grid; place-items: center; font: 700 64px Fredoka, sans-serif; color: #06102e; box-shadow: 0 0 50px rgb(from var(--c) r g b / 0.8); }
+.ficha .cuerpo { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 90px; height: 120px; border-radius: 45px 45px 16px 16px; background: linear-gradient(rgb(from var(--c) r g b / 0.95), rgb(from var(--c) r g b / 0.55)); }
+.ficha .suma { position: absolute; left: 50%; top: -90px; translate: -50% 0; font: 700 80px Fredoka, sans-serif; color: var(--oro); text-shadow: 0 0 30px #000; opacity: 0; }
+.ficha.salta .suma { animation: suma 1.8s ease-out; }
+@keyframes suma { 15% { opacity: 1; translate: -50% -30px; } 80% { opacity: 1; } to { opacity: 0; translate: -50% -110px; } }
+
+/* ---- Lo que va por encima, en 2D: títulos, marcador y guía ---- */
+.rotulo { position: fixed; left: 0; right: 0; top: calc(var(--u) * 7); text-align: center; pointer-events: none; transition: opacity 0.6s, translate 0.6s; }
+.rotulo.oculto { opacity: 0; translate: 0 calc(var(--u) * -4); }
+.rotulo h1 { font-size: calc(var(--u) * 12); color: var(--oro); text-shadow: 0 0 calc(var(--u) * 5) #ffc53a88, 0 calc(var(--u) * 0.6) 0 #0008; }
+.rotulo p { font-size: calc(var(--u) * 3.2); color: var(--suave); margin-top: calc(var(--u) * 1); }
+.marcador { position: fixed; right: calc(var(--u) * 3); top: 50%; translate: 0 -50%; width: calc(var(--u) * 40); display: grid; gap: calc(var(--u) * 1.2); transition: opacity 0.5s, translate 0.5s; }
+.marcador.oculto { opacity: 0; translate: 30% -50%; }
+.puesto { display: grid; grid-template-columns: calc(var(--u) * 4) calc(var(--u) * 6) 1fr auto; gap: calc(var(--u) * 1.2); align-items: center; padding: calc(var(--u) * 1) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 2); background: rgb(3 7 24 / 0.7); border: 1px solid rgb(255 255 255 / 0.12); backdrop-filter: blur(6px); transition: translate 0.8s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.puesto i { font: 700 calc(var(--u) * 3) Fredoka, sans-serif; font-style: normal; color: var(--suave); }
+.puesto .mini { width: calc(var(--u) * 6); aspect-ratio: 1; border-radius: 50%; background: var(--c); display: grid; place-items: center; color: #06102e; font: 700 calc(var(--u) * 3) Fredoka, sans-serif; }
+.puesto span { font: 600 calc(var(--u) * 2.6) Fredoka, sans-serif; }
+.puesto b { font: 700 calc(var(--u) * 4) Fredoka, sans-serif; }
+.puesto:first-child { border-color: var(--oro); }
+.puesto:first-child i { color: var(--oro); }
+canvas.confeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+.guia { position: fixed; bottom: calc(var(--u) * 2); left: 50%; translate: -50% 0; display: flex; gap: calc(var(--u) * 1); align-items: center; padding: calc(var(--u) * 0.8) calc(var(--u) * 1.6); border-radius: 999px; background: rgb(0 0 0 / 0.55); font-size: calc(var(--u) * 1.9); color: var(--suave); z-index: 20; }
+.guia button { font: inherit; color: var(--tinta); background: rgb(255 255 255 / 0.1); border: 0; border-radius: 999px; padding: calc(var(--u) * 0.5) calc(var(--u) * 1.6); cursor: pointer; }
+.guia b { color: var(--tinta); }
+</style>
+</head>
+<body>
+<div class="cielo" aria-hidden="true"></div>
+<div class="vista" aria-hidden="true">
+  <div class="camara" id="camara"><div class="suelo" id="suelo"></div></div>
+</div>
+<div class="rotulo" id="rotulo"><h1 id="rotulo-t"></h1><p id="rotulo-s"></p></div>
+<div class="marcador oculto" id="marcador"></div>
+<nav class="guia" aria-label="Guía del prototipo">
+  <button type="button" id="atras">←</button>
+  <span><b id="paso">1</b> / <span id="total"></span> · <span id="nombre"></span></span>
+  <button type="button" id="adelante">→</button>
+</nav>
+
+<script>
+const EQUIPOS = [
+  { nombre: "Los Turrones", c: "#62e0ff", puntos: 0 },
+  { nombre: "Abuelos al poder", c: "#c58bff", puntos: 0 },
+  { nombre: "Primos", c: "#ff9f5a", puntos: 0 },
+  { nombre: "Las Uvas", c: "#ff7eb6", puntos: 0 }
+];
+// Puntos de la noche por puesto en cada prueba
+const RESULTADOS = [[5, 3, 2, 1], [2, 5, 1, 3], [3, 1, 5, 2]];
+const PRUEBAS = [
+  { nombre: "El rosco", c: "#ffc53a" },
+  { nombre: "La Subasta", c: "#7be495" },
+  { nombre: "Desactiva la Bomba", c: "#c58bff" },
+  { nombre: "Cinco alturas", c: "#62e0ff" },
+  { nombre: "Enigma", c: "#ff7eb6" }
+];
+const CASILLAS = 30;
+const $ = (id) => document.getElementById(id);
+
+// ---- El camino: una curva que serpentea por el mundo ----
+const control = [[500, 2300], [900, 1900], [600, 1450], [1100, 1050], [1700, 1300], [2200, 1700], [2800, 1500], [3000, 950], [2500, 600], [1800, 450], [1200, 380]];
+function catmull(p, pasos = 24) {
+  const r = [];
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[i - 1] ?? p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] ?? p2;
+    for (let t = 0; t < 1; t += 1 / pasos) {
+      const t2 = t * t, t3 = t2 * t;
+      r.push([0, 1].map((k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)));
+    }
+  }
+  r.push(p.at(-1));
+  return r;
+}
+const curva = catmull(control);
+const largos = [0];
+for (let i = 1; i < curva.length; i++) largos.push(largos[i - 1] + Math.hypot(curva[i][0] - curva[i - 1][0], curva[i][1] - curva[i - 1][1]));
+const LARGO = largos.at(-1);
+/** El punto del camino a una fracción f (0 a 1) y su dirección. */
+function enCamino(f) {
+  const d = Math.max(0, Math.min(1, f)) * LARGO;
+  let i = largos.findIndex((l) => l >= d);
+  if (i <= 0) i = 1;
+  const k = (d - largos[i - 1]) / (largos[i] - largos[i - 1] || 1);
+  const [a, b] = [curva[i - 1], curva[i]];
+  return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+}
+const casilla = (n) => enCamino(n / CASILLAS);
+/** Cada prueba está en una casilla; la última es el escenario de la final. */
+const HITOS = [4, 10, 16, 22, 27];
+
+const suelo = $("suelo");
+const svg = `<svg class="camino" viewBox="0 0 3600 2800" width="3600" height="2800"><path class="borde" d="M${curva.join("L")}"/><path class="via" d="M${curva.join("L")}"/><path class="raya" d="M${curva.join("L")}"/></svg>`;
+suelo.insertAdjacentHTML("beforeend", svg);
+for (let n = 0; n <= CASILLAS; n++) {
+  const { x, y } = casilla(n);
+  const hito = HITOS.includes(n);
+  suelo.insertAdjacentHTML("beforeend", `<div class="casilla" data-hito="${hito ? "si" : "no"}" style="left:${x}px;top:${y}px">${n}</div>`);
+}
+const dePie = (x, y, html, extra = "") => `<div class="de-pie" style="--x:${x}px;--y:${y}px;${extra}">${html}</div>`;
+// Árboles para dar vida al mundo, lejos del camino
+for (const [x, y] of [[300, 1700], [1300, 1700], [1500, 700], [2400, 2200], [3200, 1900], [2900, 400], [700, 700], [2000, 2100], [3300, 1200], [200, 1100]]) {
+  suelo.insertAdjacentHTML("beforeend", dePie(x, y, `<div class="arbol"></div>`));
+}
+// Las pruebas, a un lado del camino, con su anillo de luz
+PRUEBAS.forEach((p, i) => {
+  const { x, y, ang } = casilla(HITOS[i]);
+  const px = x + Math.cos(ang - Math.PI / 2) * 260, py = y + Math.sin(ang - Math.PI / 2) * 260;
+  suelo.insertAdjacentHTML("beforeend", `<div class="anillo" style="left:${px}px;top:${py}px;--c:${p.c}"></div>`);
+  suelo.insertAdjacentHTML("beforeend", dePie(px, py, `<div class="prueba" id="prueba-${i}" style="--c:${p.c}"><b>${i + 1}</b><span>${p.nombre}</span></div>`));
+});
+{
+  const { x, y } = casilla(CASILLAS);
+  suelo.insertAdjacentHTML("beforeend", dePie(x, y - 120, `<div class="escenario-final"><div><b>♛</b><span>Gran final</span></div></div>`));
+}
+// Las fichas, una al lado de otra en la casilla
+const fichas = EQUIPOS.map((e, i) => {
+  suelo.insertAdjacentHTML("beforeend", dePie(0, 0, `<div class="ficha" style="--c:${e.c}"><div class="cuerpo"></div><div class="cabeza">${e.nombre[0]}</div><div class="suma"></div></div>`, "") );
+  return { el: suelo.lastElementChild, equipo: e, pos: 0, salto: 0 };
+});
+function colocarFichas() {
+  for (const [i, f] of fichas.entries()) {
+    const { x, y, ang } = casilla(f.pos);
+    const lado = (i - 1.5) * 70;
+    f.el.style.setProperty("--x", `${x + Math.cos(ang + Math.PI / 2) * lado}px`);
+    f.el.style.setProperty("--y", `${y + Math.sin(ang + Math.PI / 2) * lado - f.salto}px`);
+  }
+}
+
+// ---- La cámara ----
+const cam = { x: 1800, y: 1400, zoom: -2600, inclina: 58, rot: 0 };
+const camara = $("camara");
+function pintarCamara() {
+  camara.style.transform = `translateZ(${cam.zoom}px) rotateX(${cam.inclina}deg) rotateZ(${cam.rot}deg) translate(${-cam.x}px, ${-cam.y}px)`;
+  camara.style.setProperty("--rot", `${cam.rot}deg`);
+  camara.style.setProperty("--inclina", `${cam.inclina}deg`);
+}
+let anima = 0;
+const suave = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+/** Mueve la cámara a un sitio, o la hace viajar por el camino entre dos casillas. */
+function moverCamara(destino, ms, porCamino) {
+  cancelAnimationFrame(anima);
+  const desde = { ...cam };
+  const inicio = performance.now();
+  const paso = (t) => {
+    const k = suave(Math.min(1, (t - inicio) / ms));
+    if (porCamino) {
+      const f = porCamino[0] + (porCamino[1] - porCamino[0]) * k;
+      const p = enCamino(f / CASILLAS);
+      cam.x = p.x; cam.y = p.y;
+      // El camino va siempre hacia el fondo de la pantalla
+      const objetivo = -(p.ang * 180) / Math.PI - 90;
+      let dif = ((objetivo - cam.rot + 540) % 360) - 180;
+      cam.rot += dif * 0.06;
+      cam.zoom = desde.zoom + (destino.zoom - desde.zoom) * k;
+      cam.inclina = desde.inclina + (destino.inclina - desde.inclina) * k;
+    } else {
+      for (const clave of Object.keys(destino)) cam[clave] = desde[clave] + (destino[clave] - desde[clave]) * k;
+    }
+    pintarCamara();
+    if (k < 1) anima = requestAnimationFrame(paso);
+  };
+  anima = requestAnimationFrame(paso);
+}
+/** Gira despacio alrededor del mundo, para la apertura. */
+function orbitar() {
+  cancelAnimationFrame(anima);
+  const inicio = performance.now();
+  const base = cam.rot;
+  const paso = (t) => { cam.rot = base + (t - inicio) / 160; pintarCamara(); anima = requestAnimationFrame(paso); };
+  anima = requestAnimationFrame(paso);
+}
+
+// ---- Las fichas avanzan casilla a casilla, saltando ----
+function avanzar(sumas) {
+  fichas.forEach((f, i) => {
+    const meta = f.pos + sumas[i];
+    f.el.querySelector(".suma").textContent = `+${sumas[i]}`;
+    setTimeout(() => {
+      f.el.firstElementChild.classList.remove("salta"); void f.el.offsetWidth; f.el.firstElementChild.classList.add("salta");
+      const saltar = () => {
+        if (f.pos >= meta) return;
+        const inicio = performance.now();
+        const desde = f.pos;
+        const brinco = (t) => {
+          const k = Math.min(1, (t - inicio) / 330);
+          f.pos = desde + k;
+          f.salto = Math.sin(k * Math.PI) * 70;
+          colocarFichas();
+          if (k < 1) requestAnimationFrame(brinco); else { f.pos = desde + 1; f.salto = 0; colocarFichas(); setTimeout(saltar, 60); }
+        };
+        requestAnimationFrame(brinco);
+      };
+      saltar();
+    }, i * 450);
+    f.equipo.puntos += sumas[i];
+  });
+  setTimeout(pintarMarcador, 600);
+}
+
+function pintarMarcador() {
+  const orden = [...EQUIPOS].sort((a, b) => b.puntos - a.puntos);
+  $("marcador").innerHTML = orden.map((e, i) => `<div class="puesto" style="--c:${e.c}"><i>${i + 1}.º</i><span class="mini">${e.nombre[0]}</span><span>${e.nombre}</span><b>${e.puntos}</b></div>`).join("");
+}
+
+function rotulo(t, s = "") {
+  const r = $("rotulo");
+  r.classList.add("oculto");
+  setTimeout(() => { $("rotulo-t").textContent = t; $("rotulo-s").textContent = s; r.classList.toggle("oculto", !t); }, 350);
+}
+function estadoPruebas(actual) {
+  PRUEBAS.forEach((_, i) => $(`prueba-${i}`).dataset.estado = i < actual ? "hecha" : i === actual ? "ahora" : "luego");
+}
+
+function confeti() {
+  const lienzo = document.createElement("canvas");
+  lienzo.className = "confeti"; document.body.append(lienzo);
+  const ctx = lienzo.getContext("2d"); lienzo.width = innerWidth; lienzo.height = innerHeight;
+  const colores = EQUIPOS.map((e) => e.c).concat("#ffc53a", "#fff");
+  const piezas = Array.from({ length: 240 }, () => ({ x: Math.random() * lienzo.width, y: -20 - Math.random() * lienzo.height, v: 2 + Math.random() * 4, g: Math.random() * 6, c: colores[Math.floor(Math.random() * colores.length)], t: 6 + Math.random() * 8 }));
+  const inicio = performance.now();
+  const dibuja = (t) => {
+    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+    for (const p of piezas) { p.y += p.v; p.g += 0.1; p.x += Math.sin(p.g) * 1.5; ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.g); ctx.fillRect(-p.t / 2, -p.t / 4, p.t, p.t / 2); ctx.restore(); }
+    if (t - inicio < 6000 && document.body.contains(lienzo)) requestAnimationFrame(dibuja); else lienzo.remove();
+  };
+  requestAnimationFrame(dibuja);
+}
+
+// ---- Las escenas ----
+const ESCENAS = [
+  { nombre: "El mundo", hacer() { reiniciar(); rotulo("Noche de concurso", "Cinco pruebas por el camino. Un ganador."); cam.rot = 0; Object.assign(cam, { x: 1800, y: 1400, zoom: -2600, inclina: 52 }); pintarCamara(); orbitar(); } },
+  { nombre: "La salida", hacer() { reiniciar(); rotulo("¡Los equipos, a la salida!", EQUIPOS.map((e) => e.nombre).join(" · ")); moverCamara({ ...posCasilla(0), zoom: -900, inclina: 62, rot: -20 }, 2600); $("marcador").classList.remove("oculto"); } },
+  { nombre: "Viaje a la prueba 1", hacer() { reiniciar(); estadoPruebas(0); rotulo(""); moverCamara({ zoom: -1000, inclina: 64 }, 4200, [0, HITOS[0]]); setTimeout(() => rotulo("Prueba 1", PRUEBAS[0].nombre), 3600); } },
+  { nombre: "Recuento: las fichas avanzan", hacer() { prepararHasta(0); estadoPruebas(1); rotulo("Recuento tras El rosco", "1.º +5 · 2.º +3 · 3.º +2 · 4.º +1"); moverCamara({ ...posCasilla(3), zoom: -1500, inclina: 56, rot: cam.rot }, 1200); setTimeout(() => avanzar(RESULTADOS[0]), 1300); } },
+  { nombre: "Viaje a la prueba 2", hacer() { prepararHasta(1); estadoPruebas(1); rotulo(""); moverCamara({ zoom: -1000, inclina: 64 }, 4000, [3, HITOS[1]]); setTimeout(() => rotulo("Prueba 2", PRUEBAS[1].nombre), 3400); } },
+  { nombre: "Gran final", hacer() { prepararHasta(3); estadoPruebas(5); rotulo(""); moverCamara({ zoom: -1300, inclina: 60 }, 5200, [HITOS[1], CASILLAS]); setTimeout(() => { const g = [...EQUIPOS].sort((a, b) => b.puntos - a.puntos)[0]; rotulo(`¡${g.nombre} gana la noche!`, `${g.puntos} puntos`); confeti(); }, 5000); } }
+];
+function posCasilla(n) { const { x, y } = casilla(n); return { x, y }; }
+function reiniciar() { for (const e of EQUIPOS) e.puntos = 0; for (const f of fichas) { f.pos = 0; f.salto = 0; } colocarFichas(); pintarMarcador(); $("marcador").classList.add("oculto"); estadoPruebas(0); }
+/** Deja las fichas como tras las primeras pruebas, para poder saltar de escena. */
+function prepararHasta(n) {
+  reiniciar();
+  $("marcador").classList.remove("oculto");
+  for (let i = 0; i < n; i++) RESULTADOS[i].forEach((s, j) => { EQUIPOS[j].puntos += s; fichas[j].pos += s; });
+  colocarFichas(); pintarMarcador();
+}
+
+let actual = 0;
+$("total").textContent = ESCENAS.length;
+function ir(n) {
+  actual = Math.max(0, Math.min(ESCENAS.length - 1, n));
+  document.querySelectorAll("canvas.confeti").forEach((c) => c.remove());
+  $("paso").textContent = actual + 1;
+  $("nombre").textContent = ESCENAS[actual].nombre;
+  ESCENAS[actual].hacer();
+}
+$("adelante").onclick = () => ir(actual + 1);
+$("atras").onclick = () => ir(actual - 1);
+addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === " ") ir(actual + 1); if (e.key === "ArrowLeft") ir(actual - 1); });
+colocarFichas();
+ir(0);
+</script>
+</body>
+</html>

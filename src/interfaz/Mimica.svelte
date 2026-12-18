@@ -12,13 +12,14 @@
 </script>
 
 <script lang="ts">
+  import AccesosContenido from "./AccesosContenido.svelte";
   import { onDestroy, untrack } from "svelte";
   import { readable } from "svelte/store";
   import { crearVistaMimica, type VistaMimica } from "../compartido/mimica";
   import type { EstadoPantalla } from "../compartido/puente";
   import type { Decorado } from "../compartido/vista";
   import { alternarNombre, MAX_NOMBRE, repartirCaras, type Cara, type Grupo } from "../datos/grupo";
-  import { tematicasMimica, type PalabraMimica } from "../datos/mimica";
+  import { type PalabraMimica } from "../datos/mimica";
   import { claveDe } from "../datos/puntuaciones";
   import { crearMotorDe } from "../motor/motor";
   import {
@@ -40,7 +41,11 @@
   import { conMayuscula } from "./texto";
 
   interface Props {
+    /** Abrir el editor de su contenido o crearlo con IA. */
+    contenidos?: { editar: () => void; crearConIA: () => void };
     sesion: Pick<Sesion, "barajarMimica" | "apuntarVistas">;
+    /** Las del juego más las propias. */
+    tematicas: readonly string[];
     grupo: Grupo;
     decorado: Decorado;
     sonar: Sonidos["tocar"];
@@ -50,9 +55,8 @@
     alternarPantalla: () => void;
     alternarSilencio: () => void;
   }
-  const { sesion, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
+  const { contenidos, sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
 
-  const tematicas = tematicasMimica();
   $effect.pre(() => {
     if (!tematicas.includes(elegidos.tematica)) elegidos.tematica = tematicas[0]!;
   });
@@ -232,6 +236,7 @@
           {/each}
         </select>
       </div>
+      {#if contenidos}<AccesosContenido {...contenidos} que="tus palabras" />{/if}
       <fieldset class="campo">
         <legend class="campo__nombre">Nivel</legend>
         <div class="opciones">

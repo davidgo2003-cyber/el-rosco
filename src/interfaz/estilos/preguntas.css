@@ -483,3 +483,54 @@
   justify-content: flex-end;
   gap: 0.6rem;
 }
+
+/* Vestuario: crear un tema nuevo */
+.vestuario__nuevo {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.8rem 0 0.2rem;
+}
+
+.vestuario__nuevo .campo__entrada {
+  flex: 1;
+}
+
+/* Temas y palabras de La Subasta, Mímica y Cinco alturas */
+.taller__juegos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.taller__juegos [aria-pressed="true"] {
+  outline: 2px solid var(--gold);
+}
+
+.taller__formulario {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 0.6rem;
+  overflow-y: auto;
+}
+
+.taller__formulario label {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.taller__texto {
+  resize: vertical;
+  font: inherit;
+  line-height: 1.4;
+}
+
+/* Accesos a los editores desde la preparación de cada juego */
+.accesos {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: -0.3rem 0 0;
+  font-size: 0.9em;
+  color: var(--ink-soft);
+}

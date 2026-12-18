@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import AccesosContenido from "./AccesosContenido.svelte";
   import { onDestroy, untrack } from "svelte";
   import { readable } from "svelte/store";
   import { crearVistaDesactiva, type VistaDesactiva } from "../compartido/desactiva";
@@ -39,6 +40,8 @@
   import { conMayuscula } from "./texto";
 
   interface Props {
+    /** Abrir el editor de su contenido o crearlo con IA. */
+    contenidos?: { editar: () => void; crearConIA: () => void };
     sesion: Pick<Sesion, "sortearRapidas" | "apuntarVistas">;
     tematicas: readonly string[];
     grupo: Grupo;
@@ -50,7 +53,7 @@
     alternarPantalla: () => void;
     alternarSilencio: () => void;
   }
-  const { sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
+  const { contenidos, sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
 
   const TANDA = 10;
   $effect.pre(() => {
@@ -234,6 +237,7 @@
           {/each}
         </select>
       </div>
+      {#if contenidos}<AccesosContenido {...contenidos} />{/if}
       <div class="campo">
         <label class="campo__nombre" for="bombas-bomba">
           Bombas por turno

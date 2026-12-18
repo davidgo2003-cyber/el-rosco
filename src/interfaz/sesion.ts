@@ -1,13 +1,14 @@
 import { derived, get, readable, readonly, writable, type Readable } from "svelte/store";
 import { gruposPara, listarTematicas, sortearRapidas, sortearRosco, TEMATICA_GENERAL, type Filtro } from "../datos/banco";
 import { opcionesPara, sortearReto } from "../datos/retos";
-import { sortearTema, TEMAS_SUBASTA, type TemaSubasta } from "../datos/subasta";
-import { barajarPalabras, PALABRAS_MIMICA, type PalabraMimica } from "../datos/mimica";
-import { CATEGORIAS_ALTURAS, sortearTablero, type Tablero } from "../datos/alturas";
+import { sortearTema, type TemaSubasta } from "../datos/subasta";
+import { barajarPalabras, type PalabraMimica } from "../datos/mimica";
+import { sortearTablero, type CategoriaAltura, type Tablero } from "../datos/alturas";
+import { juntarAlturas, juntarMimica, juntarSubasta, SIN_PROPIOS, type JuegosPropios } from "../datos/propios";
 import { esCorrecta } from "../datos/correccion";
 import type { Casilla, Formacion } from "../datos/formaciones";
-import { sortearOnce } from "../datos/futbol";
-import { delTema, type FutbolistaPropio } from "../datos/plantilla";
+import { FUTBOLISTAS, sortearOnce } from "../datos/futbol";
+import { delJuegoCorregidos, delTema, type FutbolistaPropio } from "../datos/plantilla";
 import type { Ficha, Pregunta } from "../datos/pregunta";
 import type { Juego, Modo } from "../datos/puntuaciones";
 import type { Tarjeta } from "../compartido/arbol";
@@ -51,6 +52,8 @@ export interface Resultado {
 export interface Sesion {
   motor: Motor;
   tematicas: Readable<readonly string[]>;
+  /** Lo del juego más lo propio de La Subasta, Mímica y Cinco alturas. */
+  contenidos: Readable<{ subasta: TemaSubasta[]; mimica: PalabraMimica[]; alturas: CategoriaAltura[] }>;
   /** Últimos ajustes usados. Se conservan al volver al inicio. */
   ajustes: Readable<Ajustes>;
   /**
@@ -106,9 +109,15 @@ export function crearSesion(
   /** Preguntas del juego, por si el usuario ha ocultado todas las de una letra. */
   reserva: readonly Pregunta[],
   memoria: Memoria = SIN_MEMORIA,
-  futbolistas: Readable<readonly FutbolistaPropio[]> = readable([])
+  futbolistas: Readable<readonly FutbolistaPropio[]> = readable([]),
+  juegos: Readable<JuegosPropios> = readable(SIN_PROPIOS)
 ): Sesion {
   const tematicas = derived(banco, listarTematicas);
+  const contenidos = derived(juegos, (j) => ({
+    subasta: juntarSubasta(j.subasta),
+    mimica: juntarMimica(j.mimica),
+    alturas: juntarAlturas(j.alturas)
+  }));
   const ajustes = writable<Ajustes>({
     juego: "rosco",
     modo: "familiar",
@@ -159,11 +168,12 @@ export function crearSesion(
       return { pregunta, opciones: reto === "opciones" ? opcionesPara(pregunta, todas) : null };
     },
 
-    barajarMimica: (filtro) => barajarPalabras(PALABRAS_MIMICA, filtro, vistas),
-    sortearAlturas: (tematica) => sortearTablero(CATEGORIAS_ALTURAS, tematica, vistas),
+    contenidos,
+    barajarMimica: (filtro) => barajarPalabras(get(contenidos).mimica, filtro, vistas),
+    sortearAlturas: (tematica) => sortearTablero(get(contenidos).alturas, tematica, vistas),
 
     sacarTema(tematica, usados) {
-      const tema = sortearTema(TEMAS_SUBASTA, tematica, usados, vistas);
+      const tema = sortearTema(get(contenidos).subasta, tematica, usados, vistas);
       apuntarVistas([tema.id]);
       return tema;
     },
@@ -178,9 +188,10 @@ export function crearSesion(
       if (elegidos.juego === "futbol") {
         const { formacion, nivel } = elegidos;
         const propios = delTema(get(futbolistas), elegidos.tema);
-        const once = sortearOnce(formacion, nivel, { vistas, propios });
+        const juego = delJuegoCorregidos(FUTBOLISTAS, get(futbolistas));
+        const once = sortearOnce(formacion, nivel, { vistas, propios, juego });
         sorteados.push(once);
-        if (duelo) sorteados.push(sortearOnce(formacion, nivel, { vistas, propios, rival: once }));
+        if (duelo) sorteados.push(sortearOnce(formacion, nivel, { vistas, propios, juego, rival: once }));
       } else {
         const grupos = [...gruposPara(get(banco), elegidos), reserva];
         const rosco = sortearRosco(grupos, vistas);

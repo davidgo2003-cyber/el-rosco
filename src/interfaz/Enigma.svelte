@@ -12,6 +12,7 @@
 </script>
 
 <script lang="ts">
+  import AccesosContenido from "./AccesosContenido.svelte";
   import { onDestroy, untrack } from "svelte";
   import { readable } from "svelte/store";
   import { crearVistaEnigma, type VistaEnigma } from "../compartido/enigma";
@@ -44,6 +45,8 @@
   import { conMayuscula } from "./texto";
 
   interface Props {
+    /** Abrir el editor de su contenido o crearlo con IA. */
+    contenidos?: { editar: () => void; crearConIA: () => void };
     sesion: Pick<Sesion, "sortearRapidas" | "apuntarVistas">;
     tematicas: readonly string[];
     grupo: Grupo;
@@ -55,7 +58,7 @@
     alternarPantalla: () => void;
     alternarSilencio: () => void;
   }
-  const { sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
+  const { contenidos, sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
 
   $effect.pre(() => {
     if (!tematicas.includes(elegidos.tematica)) elegidos.tematica = TEMATICA_GENERAL;
@@ -234,6 +237,7 @@
           {/each}
         </select>
       </div>
+      {#if contenidos}<AccesosContenido {...contenidos} />{/if}
       <fieldset class="campo">
         <legend class="campo__nombre">Nivel</legend>
         <div class="opciones">

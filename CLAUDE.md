@@ -310,6 +310,16 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Teclas: Intro empieza y pasa al siguiente; A o flecha derecha, acierto; F o flecha izquierda, fallo (o nadie roba); P pausa; Ctrl+Z corrige.
 - En Jugar, con la L. No se guarda en Puntuaciones. Pendiente, si David lo pide: la apuesta final.
 
+### Contenidos propios de cada juego
+
+- Pedido por David: todos los juegos se pueden personalizar y crear con IA. Los que usan el banco (rosco, campanadas, árbol, Mecha corta, Pulsadores, Desactiva la Bomba y Enigma) ya lo tenían con Preguntas; bajo su temática, `AccesosContenido.svelte` lleva a Preguntas o a Crear con IA y se vuelve al juego (`delBanco` en `Aplicacion.svelte`).
+- **Vestuario** (`Vestuario.svelte`, en Preguntas con la V): temas de futbolistas propios. Crear tema, añadir, corregir (también puesto y dificultad, en `RevisarFutbolistas.svelte`), importar y exportar. Un tema importado con un nombre que ya existe entra como «tema (2)» (`importarPlantilla`). Los del juego se corrigen u ocultan en `FutbolistasDelJuego.svelte`: se guardan como propios con su mismo `id` en los temas reservados `@corregidos` y `@ocultos` (`delJuegoCorregidos`), que no salen como temas ni se importan. Si se ocultan todos los de un puesto, el once se completa con todos.
+- **Temas y palabras** (`TallerJuegos.svelte`, con la T): La Subasta, Mímica y Cinco alturas. Se guardan en `juegos.json` (`userData`) **con la misma forma que `subastas.json`, `mimica.json` y `alturas.json`**, así que los revisan las mismas funciones (`datos/propios.ts`) y `electron/juegos.js` comprueba tipos y tamaños. Se escribe una línea por respuesta, palabra o carta («pregunta | respuesta»; alternativas con « / »).
+- **Corregir lo del juego:** se guarda una copia propia con el mismo `id` (La Subasta) o la misma categoría (Mímica y Cinco alturas), que sustituye a la del juego (`juntarSubasta`...). «Deshacer» la borra y vuelve la del juego.
+- `Sesion.contenidos` junta lo del juego y lo propio; las temáticas de esos tres juegos salen de ahí.
+- **IA:** `ENCARGOS` de `subasta`, `mimica` y `alturas` en `electron/ia.js` (`pedirJuego`). Solo se envían el nombre del tema, la edad y lo que ya existe. Lo que llega lo revisa `datos/generacionJuegos.ts` y se abre en el formulario para revisarlo antes de guardar. Los textos de error están en `erroresIA.ts`.
+- Importar y exportar cualquier contenido: `importarContenido` y `exportarContenido` (`electron/dialogos.js`, `CONTENIDOS`).
+
 ### Entrada y menús
 
 - `Aplicacion.svelte` guarda en `seccion` qué pantalla se ve: entrada → menú → submenús → preparar la partida (`Inicio.svelte`) o la pantalla que toque. `ANTERIOR` dice a dónde se vuelve.

@@ -6,6 +6,7 @@
 </script>
 
 <script lang="ts">
+  import AccesosContenido from "./AccesosContenido.svelte";
   import { onDestroy } from "svelte";
   import { readable } from "svelte/store";
   import { crearVistaCampanadas, type VistaCampanadas } from "../compartido/minijuegos";
@@ -25,6 +26,8 @@
   import { efectosDe } from "./uvas";
 
   interface Props {
+    /** Abrir el editor de su contenido o crearlo con IA. */
+    contenidos?: { editar: () => void; crearConIA: () => void };
     sesion: Pick<Sesion, "sortearRapidas" | "apuntarVistas">;
     tematicas: readonly string[];
     decorado: Decorado;
@@ -35,7 +38,7 @@
     alternarPantalla: () => void;
     alternarSilencio: () => void;
   }
-  const { sesion, tematicas, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
+  const { contenidos, sesion, tematicas, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
 
   const NIVELES: { valor: Nivel; texto: string }[] = [
     { valor: "facil", texto: "Fácil" },
@@ -141,6 +144,7 @@
         {/each}
       </select>
     </div>
+    {#if contenidos}<AccesosContenido {...contenidos} />{/if}
 
     <fieldset class="campo">
       <legend class="campo__nombre">Dificultad</legend>

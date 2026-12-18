@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import AccesosContenido from "./AccesosContenido.svelte";
   import { onDestroy, tick, untrack } from "svelte";
   import { readable } from "svelte/store";
   import type { EstadoPantalla } from "../compartido/puente";
@@ -11,7 +12,7 @@
   import type { Decorado } from "../compartido/vista";
   import { alternarNombre, MAX_NOMBRE, repartirCaras, type Cara, type Grupo } from "../datos/grupo";
   import { claveDe } from "../datos/puntuaciones";
-  import { buscarRespuesta, tematicasSubasta, type TemaSubasta } from "../datos/subasta";
+  import { buscarRespuesta, type TemaSubasta } from "../datos/subasta";
   import { crearMotorDe } from "../motor/motor";
   import {
     MAX_RONDAS,
@@ -33,7 +34,11 @@
   import { conMayuscula } from "./texto";
 
   interface Props {
+    /** Abrir el editor de su contenido o crearlo con IA. */
+    contenidos?: { editar: () => void; crearConIA: () => void };
     sesion: Pick<Sesion, "sacarTema">;
+    /** Las del juego más las propias. */
+    tematicas: readonly string[];
     grupo: Grupo;
     decorado: Decorado;
     sonar: Sonidos["tocar"];
@@ -43,9 +48,8 @@
     alternarPantalla: () => void;
     alternarSilencio: () => void;
   }
-  const { sesion, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
+  const { contenidos, sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
 
-  const tematicas = tematicasSubasta();
   $effect.pre(() => {
     if (!tematicas.includes(elegidos.tematica)) elegidos.tematica = tematicas[0]!;
   });
@@ -269,6 +273,7 @@
           {/each}
         </select>
       </div>
+      {#if contenidos}<AccesosContenido {...contenidos} que="tus temas" />{/if}
       <div class="campo">
         <label class="campo__nombre" for="rondas-subasta">
           Rondas

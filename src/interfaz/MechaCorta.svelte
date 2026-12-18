@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  import AccesosContenido from "./AccesosContenido.svelte";
   import { onDestroy } from "svelte";
   import { readable } from "svelte/store";
   import { crearPartidaMecha, type FaseMecha, type Intento } from "../compartido/mecha";
@@ -34,6 +35,8 @@
   import { conMayuscula } from "./texto";
 
   interface Props {
+    /** Abrir el editor de su contenido o crearlo con IA. */
+    contenidos?: { editar: () => void; crearConIA: () => void };
     sesion: Pick<Sesion, "sortearRapidas" | "apuntarVistas">;
     tematicas: readonly string[];
     decorado: Decorado;
@@ -46,7 +49,7 @@
     alternarSilencio: () => void;
     volver: () => void;
   }
-  const { sesion, tematicas, decorado, caraDe, sonar, publicar, pantalla, alternarPantalla, alternarSilencio, volver }: Props =
+  const { contenidos, sesion, tematicas, decorado, caraDe, sonar, publicar, pantalla, alternarPantalla, alternarSilencio, volver }: Props =
     $props();
 
   const TANDA = 10;
@@ -273,6 +276,7 @@
             {#each tematicas as tematica (tematica)}<option value={tematica}>{conMayuscula(tematica)}</option>{/each}
           </select>
         </label>
+        {#if contenidos}<AccesosContenido {...contenidos} />{/if}
         <label class="campo">
           <span class="campo__nombre">Dificultad</span>
           <select class="campo__entrada" bind:value={elegidos.nivel}>

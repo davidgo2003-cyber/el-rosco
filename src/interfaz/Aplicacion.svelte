@@ -13,6 +13,13 @@
   import BotonSonido from "./BotonSonido.svelte";
   import Confeti from "./Confeti.svelte";
   import CrearConIA from "./CrearConIA.svelte";
+  import { tematicasSubasta } from "../datos/subasta";
+  import { tematicasMimica } from "../datos/mimica";
+  import { tematicasAlturas } from "../datos/alturas";
+  import VestuarioEditor from "./Vestuario.svelte";
+  import TallerJuegos from "./TallerJuegos.svelte";
+  import type { Taller } from "./juegosPropios";
+  import type { JuegoPropio } from "../datos/propios";
   import Controles from "./Controles.svelte";
   import Entrada from "./Entrada.svelte";
   import Jugadores from "./Jugadores.svelte";
@@ -54,13 +61,14 @@
     biblioteca: Biblioteca;
     marcador: Marcador;
     vestuario: Vestuario;
+    taller: Taller;
     plantel: Plantel;
   }
-  const { sesion, biblioteca, marcador, vestuario, plantel }: Props = $props();
+  const { sesion, biblioteca, marcador, vestuario, plantel, taller }: Props = $props();
 
   // La sesión no cambia mientras la app está abierta
   // svelte-ignore state_referenced_locally
-  const { motor, preguntas, preguntasRival, ajustes, tematicas } = sesion;
+  const { motor, preguntas, preguntasRival, ajustes, tematicas, contenidos } = sesion;
   // svelte-ignore state_referenced_locally
   const { banco } = biblioteca;
   // svelte-ignore state_referenced_locally
@@ -78,10 +86,10 @@
   let viendoEntrada = $state(preferencias.leerEntrada() && !movimientoReducido());
   $effect(() => preferencias.guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | Nivel | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "ia" | "ajustes" | "jugadores";
+  type Nombre = "entrada" | Nivel | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "vestuario" | "juegos" | "ia" | "ajustes" | "jugadores";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
-  let seccion = $state.raw<{ nombre: Nombre; tematica?: string; jugador?: string; desde?: Nombre }>({
+  let seccion = $state.raw<{ nombre: Nombre; tematica?: string; jugador?: string; desde?: Nombre; juego?: JuegoPropio; conIA?: boolean }>({
     nombre: untrack(() => viendoEntrada) ? "entrada" : "menu"
   });
   let juego = $state<Juego>("rosco");
@@ -94,6 +102,16 @@
   });
   const abrir = (nueva: typeof seccion) => conTransicion(() => (seccion = nueva));
   const ir = (nombre: Nombre) => abrir({ nombre });
+
+  /** Desde la preparación de un juego, a su editor o a crear con IA, y de vuelta al juego. */
+  const delBanco = (desde: Nombre) => ({
+    editar: () => abrir({ nombre: "preguntas", desde }),
+    crearConIA: () => abrir({ nombre: "ia", desde })
+  });
+  const deJuego = (juego: JuegoPropio) => ({
+    editar: () => abrir({ nombre: "juegos", desde: juego, juego }),
+    crearConIA: () => abrir({ nombre: "juegos", desde: juego, juego, conIA: true })
+  });
 
   function elegir(destino: Destino) {
     if (typeof destino === "string") return ir(destino);
@@ -240,12 +258,24 @@
     {:else if seccion.nombre === "estadisticas"}
       <Estadisticas partidas={$puntuaciones} inicial={seccion.jugador} volver={() => ir("puntuaciones")} />
     {:else if seccion.nombre === "preguntas"}
-      <Preguntas {biblioteca} inicial={seccion.tematica} volver={() => ir("taller")} />
+      <Preguntas {biblioteca} inicial={seccion.tematica} volver={() => ir(seccion.desde ?? "taller")} />
+    {:else if seccion.nombre === "vestuario"}
+      <VestuarioEditor
+        {vestuario}
+        puente={window.presentador}
+        crearConIA={() => {
+          juego = "futbol";
+          abrir({ nombre: "ia", desde: "vestuario" });
+        }}
+        volver={() => ir("taller")}
+      />
+    {:else if seccion.nombre === "juegos"}
+      <TallerJuegos {taller} puente={window.presentador} inicial={seccion.juego} conIA={seccion.conIA} volver={() => ir(seccion.desde ?? "taller")} />
     {:else if seccion.nombre === "ia"}
       <CrearConIA
         {biblioteca}
         {vestuario}
-        inicial={seccion.desde === "inicio" ? juego : "rosco"}
+        inicial={seccion.desde === "inicio" || seccion.desde === "vestuario" ? juego : "rosco"}
         volver={() => ir(seccion.desde ?? "taller")}
         jugar={(tematica, elegido) => {
           juego = elegido;
@@ -268,6 +298,7 @@
       <Jugadores {plantel} conocidos={listarJugadores($puntuaciones)} volver={() => ir(seccion.desde ?? "ajustes")} />
     {:else if seccion.nombre === "campanadas"}
       <Campanadas
+        contenidos={delBanco("campanadas")}
         {sesion}
         tematicas={$tematicas}
         {decorado}
@@ -279,6 +310,7 @@
       />
     {:else if seccion.nombre === "arbol"}
       <Arbol
+        contenidos={delBanco("arbol")}
         {sesion}
         tematicas={$tematicas}
         grupo={$grupo}
@@ -291,6 +323,7 @@
       />
     {:else if seccion.nombre === "mecha"}
       <MechaCorta
+        contenidos={delBanco("mecha")}
         {sesion}
         tematicas={$tematicas}
         {decorado}
@@ -304,6 +337,7 @@
       />
     {:else if seccion.nombre === "pulsadores"}
       <Pulsadores
+        contenidos={delBanco("pulsadores")}
         {sesion}
         tematicas={$tematicas}
         grupo={$grupo}
@@ -317,7 +351,9 @@
       />
     {:else if seccion.nombre === "subasta"}
       <Subasta
+        contenidos={deJuego("subasta")}
         {sesion}
+        tematicas={tematicasSubasta($contenidos.subasta)}
         grupo={$grupo}
         {decorado}
         sonar={sonidos.tocar}
@@ -328,7 +364,9 @@
       />
     {:else if seccion.nombre === "mimica"}
       <Mimica
+        contenidos={deJuego("mimica")}
         {sesion}
+        tematicas={tematicasMimica($contenidos.mimica)}
         grupo={$grupo}
         {decorado}
         sonar={sonidos.tocar}
@@ -339,6 +377,7 @@
       />
     {:else if seccion.nombre === "desactiva"}
       <Desactiva
+        contenidos={delBanco("desactiva")}
         {sesion}
         tematicas={$tematicas}
         grupo={$grupo}
@@ -351,6 +390,7 @@
       />
     {:else if seccion.nombre === "enigma"}
       <Enigma
+        contenidos={delBanco("enigma")}
         {sesion}
         tematicas={$tematicas}
         grupo={$grupo}
@@ -363,7 +403,9 @@
       />
     {:else if seccion.nombre === "alturas"}
       <Alturas
+        contenidos={deJuego("alturas")}
         {sesion}
+        tematicas={tematicasAlturas($contenidos.alturas)}
         grupo={$grupo}
         {decorado}
         sonar={sonidos.tocar}
