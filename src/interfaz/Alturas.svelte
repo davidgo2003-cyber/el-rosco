@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import { resultadoDeJuego } from "../motor/noche";
   import AccesosContenido from "./AccesosContenido.svelte";
   import { onDestroy, untrack } from "svelte";
   import { readable } from "svelte/store";
@@ -35,6 +36,8 @@
   import { conMayuscula } from "./texto";
 
   interface Props {
+    /** Dentro de la Noche de concurso: sus equipos y qué hacer al acabar. */
+    noche?: { equipos: readonly string[]; terminar: (resultado: { marcas: number[]; ganadores: number[] }) => void };
     /** Abrir el editor de su contenido o crearlo con IA. */
     contenidos?: { editar: () => void; crearConIA: () => void };
     sesion: Pick<Sesion, "sortearAlturas" | "apuntarVistas">;
@@ -49,7 +52,7 @@
     alternarPantalla: () => void;
     alternarSilencio: () => void;
   }
-  const { contenidos, sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
+  const { noche, contenidos, sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio }: Props = $props();
 
   $effect.pre(() => {
     if (!tematicas.includes(elegidos.tematica)) elegidos.tematica = tematicas[0]!;
@@ -61,6 +64,22 @@
 
   const motor = crearMotorDe(alturasInicial(), reducirAlturas, () => performance.now());
   const partida = readable(motor.obtenerEstado(), (avisar) => motor.suscribir(avisar));
+
+  // En la Noche de concurso, los equipos llegan ya puestos y al acabar se apunta el resultado
+  untrack(() => {
+    if (!noche) return;
+    elegidos.cuantos = noche.equipos.length;
+    elegidos.nombres = [...noche.equipos, "", "", "", ""].slice(0, Math.max(4, noche.equipos.length));
+  });
+  // Los equipos de la noche no cambian dentro de una prueba
+  $effect(() => {
+    if (noche && elegidos.cuantos !== noche.equipos.length) elegidos.cuantos = noche.equipos.length;
+  });
+
+  function acabarNoche() {
+    const resultado = resultadoDeJuego($partida, nombres.map((n) => equipos.find((x) => x.nombre === n)?.id ?? ""));
+    if (resultado) noche?.terminar(resultado);
+  }
   let equipos = $state.raw<{ id: string; nombre: string; cara: Cara }[]>([]);
   let tablero = $state.raw<Tablero>([]);
 
@@ -258,7 +277,11 @@
       {:else if fase === "pausa"}
         {@render boton("Continuar", "Intro", "btn--acierto", () => motor.enviar({ tipo: "reanudar" }))}
       {:else if fase === "fin"}
-        {@render boton("Jugar otra vez", "", "btn--acierto", preparar)}
+        {#if noche}
+          {@render boton("Ver el recuento de la noche", "", "btn--acierto", acabarNoche)}
+        {:else}
+          {@render boton("Jugar otra vez", "", "btn--acierto", preparar)}
+        {/if}
       {:else if paso === "respondiendo"}
         {@render boton("Fallo", "F", "btn--fallo", () => motor.enviar({ tipo: "fallo" }))}
         {@render boton("Acierto", "A", "btn--acierto", () => motor.enviar({ tipo: "acierto" }))}

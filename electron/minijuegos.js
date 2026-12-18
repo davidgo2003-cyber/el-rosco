@@ -583,7 +583,53 @@ function limpiarAlturas(dato) {
   };
 }
 
+const FASES_NOCHE = ["presentacion", "recuento", "fin"];
+const JUEGOS_NOCHE = ["pulsadores", "subasta", "mimica", "desactiva", "enigma", "alturas", "arbol"];
+
+function limpiarNoche(dato) {
+  const { fase, numero, pruebas, doble, equipos, eliminadoAhora, ganadores } = dato;
+  if (!Array.isArray(equipos) || equipos.length < 2 || equipos.length > 4 || !Array.isArray(pruebas)) return null;
+  const esSitio = (sitio) => esEntero(sitio, 0, equipos.length - 1);
+  const esEquipo = (e) =>
+    esPostor(e) &&
+    esEntero(e.puesto, 1, 4) &&
+    typeof e.eliminado === "boolean" &&
+    (e.puestoPrueba === null || esEntero(e.puestoPrueba, 1, 4)) &&
+    (e.ganados === null || esEntero(e.ganados, 0, 20));
+  const valida =
+    FASES_NOCHE.includes(fase) &&
+    pruebas.length >= 2 &&
+    pruebas.length <= 7 &&
+    pruebas.every((p) => JUEGOS_NOCHE.includes(p)) &&
+    esEntero(numero, 0, pruebas.length - 1) &&
+    typeof doble === "boolean" &&
+    equipos.every(esEquipo) &&
+    (eliminadoAhora === null || esSitio(eliminadoAhora)) &&
+    Array.isArray(ganadores) &&
+    ganadores.length <= equipos.length &&
+    ganadores.every(esSitio);
+  if (!valida) return null;
+  return {
+    fase,
+    numero,
+    pruebas: [...pruebas],
+    doble,
+    equipos: equipos.map(({ nombre, cara, puntos, puesto, eliminado, puestoPrueba, ganados }) => ({
+      nombre,
+      cara: copiarCara(cara),
+      puntos,
+      puesto,
+      eliminado,
+      puestoPrueba,
+      ganados
+    })),
+    eliminadoAhora,
+    ganadores: [...ganadores]
+  };
+}
+
 const LIMPIAR = new Map([
+  ["noche", limpiarNoche],
   ["alturas", limpiarAlturas],
   ["arbol", limpiarArbol],
   ["enigma", limpiarEnigma],

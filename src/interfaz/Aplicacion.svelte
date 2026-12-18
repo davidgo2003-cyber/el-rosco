@@ -18,6 +18,8 @@
   import { tematicasAlturas } from "../datos/alturas";
   import VestuarioEditor from "./Vestuario.svelte";
   import TallerJuegos from "./TallerJuegos.svelte";
+  import Noche from "./Noche.svelte";
+  import { JUEGOS_NOCHE, type JuegoNoche } from "../motor/noche";
   import type { Taller } from "./juegosPropios";
   import type { JuegoPropio } from "../datos/propios";
   import Controles from "./Controles.svelte";
@@ -86,7 +88,7 @@
   let viendoEntrada = $state(preferencias.leerEntrada() && !movimientoReducido());
   $effect(() => preferencias.guardarEntrada(conEntrada));
 
-  type Nombre = "entrada" | Nivel | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "vestuario" | "juegos" | "ia" | "ajustes" | "jugadores";
+  type Nombre = "entrada" | Nivel | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "inicio" | "puntuaciones" | "estadisticas" | "preguntas" | "vestuario" | "juegos" | "noche" | "ia" | "ajustes" | "jugadores";
 
   // Qué se ve cuando no hay partida, con qué temática se abre y a dónde se vuelve
   let seccion = $state.raw<{ nombre: Nombre; tematica?: string; jugador?: string; desde?: Nombre; juego?: JuegoPropio; conIA?: boolean }>({
@@ -102,6 +104,9 @@
   });
   const abrir = (nueva: typeof seccion) => conTransicion(() => (seccion = nueva));
   const ir = (nombre: Nombre) => abrir({ nombre });
+
+  type NocheDeJuego = { equipos: readonly string[]; terminar: (r: { marcas: number[]; ganadores: number[] }) => void };
+  const esJuegoNoche = (nombre: Nombre): nombre is JuegoNoche => (JUEGOS_NOCHE as readonly string[]).includes(nombre);
 
   /** Desde la preparación de un juego, a su editor o a crear con IA, y de vuelta al juego. */
   const delBanco = (desde: Nombre) => ({
@@ -308,19 +313,10 @@
         {alternarPantalla}
         {alternarSilencio}
       />
-    {:else if seccion.nombre === "arbol"}
-      <Arbol
-        contenidos={delBanco("arbol")}
-        {sesion}
-        tematicas={$tematicas}
-        grupo={$grupo}
-        {decorado}
-        sonar={sonidos.tocar}
-        publicar={(nueva) => (minijuego = nueva)}
-        {pantalla}
-        {alternarPantalla}
-        {alternarSilencio}
-      />
+    {:else if esJuegoNoche(seccion.nombre)}
+      {@render juegoDeEquipos(seccion.nombre)}
+    {:else if seccion.nombre === "noche"}
+      <Noche grupo={$grupo} prueba={juegoDeEquipos} {decorado} publicar={(nueva) => (minijuego = nueva)} volver={() => ir("jugar")} />
     {:else if seccion.nombre === "mecha"}
       <MechaCorta
         contenidos={delBanco("mecha")}
@@ -334,85 +330,6 @@
         {alternarPantalla}
         {alternarSilencio}
         volver={() => ir("jugar")}
-      />
-    {:else if seccion.nombre === "pulsadores"}
-      <Pulsadores
-        contenidos={delBanco("pulsadores")}
-        {sesion}
-        tematicas={$tematicas}
-        grupo={$grupo}
-        {decorado}
-        sonar={sonidos.tocar}
-        publicar={(nueva) => (minijuego = nueva)}
-        {pantalla}
-        {alternarPantalla}
-        {alternarSilencio}
-        volver={() => ir("jugar")}
-      />
-    {:else if seccion.nombre === "subasta"}
-      <Subasta
-        contenidos={deJuego("subasta")}
-        {sesion}
-        tematicas={tematicasSubasta($contenidos.subasta)}
-        grupo={$grupo}
-        {decorado}
-        sonar={sonidos.tocar}
-        publicar={(nueva) => (minijuego = nueva)}
-        {pantalla}
-        {alternarPantalla}
-        {alternarSilencio}
-      />
-    {:else if seccion.nombre === "mimica"}
-      <Mimica
-        contenidos={deJuego("mimica")}
-        {sesion}
-        tematicas={tematicasMimica($contenidos.mimica)}
-        grupo={$grupo}
-        {decorado}
-        sonar={sonidos.tocar}
-        publicar={(nueva) => (minijuego = nueva)}
-        {pantalla}
-        {alternarPantalla}
-        {alternarSilencio}
-      />
-    {:else if seccion.nombre === "desactiva"}
-      <Desactiva
-        contenidos={delBanco("desactiva")}
-        {sesion}
-        tematicas={$tematicas}
-        grupo={$grupo}
-        {decorado}
-        sonar={sonidos.tocar}
-        publicar={(nueva) => (minijuego = nueva)}
-        {pantalla}
-        {alternarPantalla}
-        {alternarSilencio}
-      />
-    {:else if seccion.nombre === "enigma"}
-      <Enigma
-        contenidos={delBanco("enigma")}
-        {sesion}
-        tematicas={$tematicas}
-        grupo={$grupo}
-        {decorado}
-        sonar={sonidos.tocar}
-        publicar={(nueva) => (minijuego = nueva)}
-        {pantalla}
-        {alternarPantalla}
-        {alternarSilencio}
-      />
-    {:else if seccion.nombre === "alturas"}
-      <Alturas
-        contenidos={deJuego("alturas")}
-        {sesion}
-        tematicas={tematicasAlturas($contenidos.alturas)}
-        grupo={$grupo}
-        {decorado}
-        sonar={sonidos.tocar}
-        publicar={(nueva) => (minijuego = nueva)}
-        {pantalla}
-        {alternarPantalla}
-        {alternarSilencio}
       />
     {:else if seccion.nombre === "inicio"}
       <Inicio
@@ -494,3 +411,106 @@
 {#if confetiPara(enPantalla) > 0}
   <Confeti piezas={confetiPara(enPantalla)} {decorado} />
 {/if}
+
+{#snippet juegoDeEquipos(nombre: JuegoNoche, noche?: NocheDeJuego)}
+  {#if nombre === "arbol"}
+    <Arbol
+      {noche}
+      contenidos={delBanco("arbol")}
+      {sesion}
+      tematicas={$tematicas}
+      grupo={$grupo}
+      {decorado}
+      sonar={sonidos.tocar}
+      publicar={(nueva) => (minijuego = nueva)}
+      {pantalla}
+      {alternarPantalla}
+      {alternarSilencio}
+    />
+  {:else if nombre === "pulsadores"}
+    <Pulsadores
+      {noche}
+      contenidos={delBanco("pulsadores")}
+      {sesion}
+      tematicas={$tematicas}
+      grupo={$grupo}
+      {decorado}
+      sonar={sonidos.tocar}
+      publicar={(nueva) => (minijuego = nueva)}
+      {pantalla}
+      {alternarPantalla}
+      {alternarSilencio}
+      volver={() => ir("jugar")}
+    />
+  {:else if nombre === "subasta"}
+    <Subasta
+      {noche}
+      contenidos={deJuego("subasta")}
+      {sesion}
+      tematicas={tematicasSubasta($contenidos.subasta)}
+      grupo={$grupo}
+      {decorado}
+      sonar={sonidos.tocar}
+      publicar={(nueva) => (minijuego = nueva)}
+      {pantalla}
+      {alternarPantalla}
+      {alternarSilencio}
+    />
+  {:else if nombre === "mimica"}
+    <Mimica
+      {noche}
+      contenidos={deJuego("mimica")}
+      {sesion}
+      tematicas={tematicasMimica($contenidos.mimica)}
+      grupo={$grupo}
+      {decorado}
+      sonar={sonidos.tocar}
+      publicar={(nueva) => (minijuego = nueva)}
+      {pantalla}
+      {alternarPantalla}
+      {alternarSilencio}
+    />
+  {:else if nombre === "desactiva"}
+    <Desactiva
+      {noche}
+      contenidos={delBanco("desactiva")}
+      {sesion}
+      tematicas={$tematicas}
+      grupo={$grupo}
+      {decorado}
+      sonar={sonidos.tocar}
+      publicar={(nueva) => (minijuego = nueva)}
+      {pantalla}
+      {alternarPantalla}
+      {alternarSilencio}
+    />
+  {:else if nombre === "enigma"}
+    <Enigma
+      {noche}
+      contenidos={delBanco("enigma")}
+      {sesion}
+      tematicas={$tematicas}
+      grupo={$grupo}
+      {decorado}
+      sonar={sonidos.tocar}
+      publicar={(nueva) => (minijuego = nueva)}
+      {pantalla}
+      {alternarPantalla}
+      {alternarSilencio}
+    />
+  {:else if nombre === "alturas"}
+    <Alturas
+      {noche}
+      contenidos={deJuego("alturas")}
+      {sesion}
+      tematicas={tematicasAlturas($contenidos.alturas)}
+      grupo={$grupo}
+      {decorado}
+      sonar={sonidos.tocar}
+      publicar={(nueva) => (minijuego = nueva)}
+      {pantalla}
+      {alternarPantalla}
+      {alternarSilencio}
+    />
+  {/if}
+{/snippet}

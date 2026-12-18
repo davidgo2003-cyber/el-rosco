@@ -310,6 +310,18 @@ No admite estilos en línea ni recursos `data:` salvo imágenes. En Svelte, usar
 - Teclas: Intro empieza y pasa al siguiente; A o flecha derecha, acierto; F o flecha izquierda, fallo (o nadie roba); P pausa; Ctrl+Z corrige.
 - En Jugar, con la L. No se guarda en Puntuaciones. Pendiente, si David lo pide: la apuesta final.
 
+### Noche de concurso (lógica)
+
+- Pedido por David: primero la lógica entera y después la interfaz (Etapa B). La pantalla actual es sencilla, sin el diseño.
+- **Reglas** (`motor/noche.ts`): de 2 a 4 equipos y de 2 a 7 pruebas en el orden elegido (se puede sortear), entre Pulsadores, La Subasta, Mímica, Desactiva la Bomba, Enigma, Cinco alturas y El árbol. Cada prueba se juega con sus reglas y sus ajustes de siempre. Puntos de la noche por puesto: 5, 3, 2 y 1; los empatados comparten el puesto mejor. La última vale doble (opcional).
+- Desempates de la noche: más primeros puestos y después quién quedó mejor en la última prueba en la que no empataron. Si siguen igual, comparten la victoria.
+- **Eliminación** (opcional, con 3 o más equipos): al acabar la penúltima prueba se va el último, salvo empate en ese puesto. No juega la final.
+- Fases: configuración → presentación → prueba → recuento → … → fin. «Repetir la prueba» (`corregir`) vuelve a la prueba recién apuntada, también desde el final.
+- **Cada juego en modo noche** recibe `noche` (sus equipos y `terminar`): los equipos llegan puestos y no se puede cambiar cuántos; al acabar, «Ver el recuento de la noche» pasa sus marcas con `resultadoDeJuego`. Los ganadores del juego (por ejemplo, tras su desempate) van siempre delante. Pulsadores se juega con el teclado.
+- `Noche.svelte` (presentador) dibuja cada prueba con el mismo `juegoDeEquipos` de `Aplicacion.svelte`. La noche sigue viva al salir al menú, hasta cerrar la app.
+- **Pantalla grande:** entre pruebas, `VistaNoche` (`compartido/noche.ts`, revisada en `electron/minijuegos.js`) y `MesaNoche.svelte`; durante la prueba, la vista del juego.
+- En Jugar, con la N. No se guarda en Puntuaciones.
+
 ### Contenidos propios de cada juego
 
 - Pedido por David: todos los juegos se pueden personalizar y crear con IA. Los que usan el banco (rosco, campanadas, árbol, Mecha corta, Pulsadores, Desactiva la Bomba y Enigma) ya lo tenían con Preguntas; bajo su temática, `AccesosContenido.svelte` lleva a Preguntas o a Crear con IA y se vuelve al juego (`delBanco` en `Aplicacion.svelte`).

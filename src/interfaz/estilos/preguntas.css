@@ -534,3 +534,37 @@
   font-size: 0.9em;
   color: var(--ink-soft);
 }
+
+/* Noche de concurso (pantalla sencilla del presentador; el diseño llega en la Etapa B) */
+.noche__fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.noche__pruebas {
+  display: grid;
+  gap: 0.3rem;
+  padding-left: 1.4rem;
+}
+
+.noche__pruebas li span {
+  margin-right: 0.6rem;
+}
+
+.noche__opcion {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.noche__titular {
+  font-size: 1.4em;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.noche__puntos {
+  font-size: 1.6em;
+  color: var(--gold);
+}

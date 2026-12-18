@@ -6,7 +6,7 @@ import type { Juego, Modo } from "./sesion";
 export type Nivel = "menu" | "jugar" | "modos" | "futbol" | "taller";
 export type Destino =
   | Exclude<Nivel, "menu">
-  | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "puntuaciones" | "preguntas" | "vestuario" | "juegos" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
+  | "noche" | "campanadas" | "arbol" | "mecha" | "pulsadores" | "subasta" | "mimica" | "desactiva" | "enigma" | "alturas" | "puntuaciones" | "preguntas" | "vestuario" | "juegos" | "ia" | "ajustes" | { juego: Juego; modo: Modo };
 
 export interface Opcion {
   /** Ficha que la representa. No se puede repetir dentro del mismo nivel. */
@@ -35,6 +35,7 @@ export const OPCIONES: Record<Nivel, readonly Opcion[]> = {
     { letra: "A", nombre: "Ajustes", detalle: "Tema visual, cámara y sonido", color: "#ff9f5a", va: "ajustes" }
   ],
   jugar: [
+    { letra: "N", nombre: "Noche de concurso", detalle: "Varias pruebas seguidas y un marcador de la noche", color: "#ffc53a", va: "noche" },
     { letra: "R", nombre: "El rosco", detalle: "25 letras contra el reloj", color: "#ffc53a", va: "modos" },
     { letra: "F", nombre: "Fútbol", detalle: "Adivina un once, del portero al delantero", color: "#4fd8c0", va: "futbol" },
     { letra: "M", nombre: "Mecha corta", detalle: "Pasa la bomba, cada uno con su móvil", color: "#ff9f5a", va: "mecha" },

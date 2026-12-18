@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+  import { resultadoDeJuego } from "../motor/noche";
   import AccesosContenido from "./AccesosContenido.svelte";
   import { onDestroy, untrack } from "svelte";
   import { readable } from "svelte/store";
@@ -41,6 +42,8 @@
   import { conMayuscula } from "./texto";
 
   interface Props {
+    /** Dentro de la Noche de concurso: sus equipos y qué hacer al acabar. */
+    noche?: { equipos: readonly string[]; terminar: (resultado: { marcas: number[]; ganadores: number[] }) => void };
     /** Abrir el editor de su contenido o crearlo con IA. */
     contenidos?: { editar: () => void; crearConIA: () => void };
     sesion: Pick<Sesion, "sortearRapidas" | "apuntarVistas">;
@@ -55,7 +58,7 @@
     alternarSilencio: () => void;
     volver: () => void;
   }
-  const { contenidos, sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio, volver }: Props =
+  const { noche, contenidos, sesion, tematicas, grupo, decorado, sonar, publicar, pantalla, alternarPantalla, alternarSilencio, volver }: Props =
     $props();
 
   const TANDA = 10;
@@ -68,6 +71,24 @@
 
   const motor = crearMotorDe(pulsadoresInicial(), reducirPulsadores, () => performance.now());
   const partida = readable(motor.obtenerEstado(), (avisar) => motor.suscribir(avisar));
+
+  // En la Noche de concurso, los equipos llegan ya puestos y al acabar se apunta el resultado
+  untrack(() => {
+    if (!noche) return;
+    elegidos.cuantos = noche.equipos.length;
+    elegidos.nombres = [...noche.equipos, "", "", "", ""].slice(0, Math.max(4, noche.equipos.length));
+    // En la noche se juega con el teclado: los equipos ya están puestos y caben 4
+    elegidos.con = "teclas";
+  });
+  // Los equipos de la noche no cambian dentro de una prueba
+  $effect(() => {
+    if (noche && elegidos.cuantos !== noche.equipos.length) elegidos.cuantos = noche.equipos.length;
+  });
+
+  function acabarNoche() {
+    const resultado = resultadoDeJuego($partida, nombres.map((n) => participantes.find((x) => x.nombre === n)?.id ?? ""));
+    if (resultado) noche?.terminar(resultado);
+  }
   const fase = $derived($partida.fase);
   const puente = window.presentador;
 
@@ -258,7 +279,11 @@
   <div class="controles" role="group" aria-label="Controles del presentador">
     <div class="controles__fila controles__fila--principal">
       {#if fase === "fin"}
-        {@render boton("Jugar otra vez", "", "btn--acierto", empezar, sePuede)}
+        {#if noche}
+          {@render boton("Ver el recuento de la noche", "", "btn--acierto", acabarNoche)}
+        {:else}
+          {@render boton("Jugar otra vez", "", "btn--acierto", empezar, sePuede)}
+        {/if}
       {:else if fase === "pausa"}
         {@render boton("Continuar", "P", "btn--acierto", () => motor.enviar({ tipo: "reanudar" }))}
       {:else if $partida.paso === "leyendo"}
@@ -286,15 +311,17 @@
   <section class="inicio inicio--sala">
     <h1 class="inicio__titulo inicio__titulo--largo">Pulsadores</h1>
 
-    <div class="opciones" role="radiogroup" aria-label="Con qué se pulsa">
-      {#each [{ valor: "moviles", texto: "Con los móviles", detalle: "Hasta 8 jugadores" }, { valor: "teclas", texto: "Con el teclado", detalle: "Hasta 4, sin wifi" }] as const as { valor, texto, detalle } (valor)}
-        <label class="opcion">
-          <input class="visually-hidden" type="radio" name="con" value={valor} bind:group={elegidos.con} />
-          {texto}
-          <span class="opcion__detalle">{detalle}</span>
-        </label>
-      {/each}
-    </div>
+    {#if !noche}
+      <div class="opciones" role="radiogroup" aria-label="Con qué se pulsa">
+        {#each [{ valor: "moviles", texto: "Con los móviles", detalle: "Hasta 8 jugadores" }, { valor: "teclas", texto: "Con el teclado", detalle: "Hasta 4, sin wifi" }] as const as { valor, texto, detalle } (valor)}
+          <label class="opcion">
+            <input class="visually-hidden" type="radio" name="con" value={valor} bind:group={elegidos.con} />
+            {texto}
+            <span class="opcion__detalle">{detalle}</span>
+          </label>
+        {/each}
+      </div>
+    {/if}
 
     {#if !conMoviles}
       <div class="inicio__equipos">
